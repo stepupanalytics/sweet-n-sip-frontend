@@ -1,7 +1,13 @@
+import About from "../components/About/About";
+import Hero from "../components/Hero/Hero";
+import Menu from "../components/Menu/Menu";
+
 export default function HomePage() {
   return (
-    <div className="">
-      <h1 className="text-center">HomePage</h1>
-    </div>
+    <>
+      <Hero />
+      <About />
+      <Menu />
+    </>
   );
 }
