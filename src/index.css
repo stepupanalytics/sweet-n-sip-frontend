@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  color: #000;
-  background-color: #fff;
+  --color-background: #faf4eb;
+  --color-text-main: #2a1e1f;
+  --color-text-highlight: #e18925;
+  --color-highlight: #5c1723;
+  --color-component-background: #e4d4c8;
 }
 
 *,
@@ -21,6 +24,9 @@ body {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
+
+  /* color: var(--color-text-main); */
+  background-color: var(--color-background);
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;

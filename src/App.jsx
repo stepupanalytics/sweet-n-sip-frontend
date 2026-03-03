@@ -4,6 +4,7 @@ import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navabar/Navbar";
 import Footer from "./components/Footer/Footer";
+import Banner from "./components/Banner/Banner";
 
 function App() {
   const navigate = useNavigate();
@@ -54,6 +55,7 @@ function App() {
 
   return (
     <>
+      <Banner />
       <Navbar navigateToSection={navigateToSection} />
       <Routes>
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
