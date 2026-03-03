@@ -1,13 +1,6 @@
 import { LuPhoneCall, LuUtensilsCrossed } from "react-icons/lu";
 import { Restaurant_Phone } from "../../utils/constants";
-
-const navItems = [
-  { id: "home", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "menu", label: "Menu" },
-  { id: "gallery", label: "Gallery" },
-  { id: "contact", label: "Contact" },
-];
+import { navItems } from "../../utils/navigation";
 
 export default function Navbar({ navigateToSection }) {
   return (

@@ -60,7 +60,7 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
       </Routes>
-      <Footer />
+      <Footer navigateToSection={navigateToSection} />
     </>
   );
 }
