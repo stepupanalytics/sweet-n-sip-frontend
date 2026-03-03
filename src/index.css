@@ -1,11 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --color-background: #faf4eb;
+  /* From Logo */
+  --color-background: #faf1e8;
   --color-text-main: #2a1e1f;
-  --color-text-highlight: #e18925;
-  --color-highlight: #5c1723;
+  --color-text-highlight: #ea8c25;
+  --color-highlight: #571020;
   --color-component-background: #e4d4c8;
+
+  /* Previous */
+  /* --color-background: #faf4eb; */
+  /* --color-text-highlight: #e18925; */
+  /* --color-highlight: #5c1723; */
 }
 
 *,
