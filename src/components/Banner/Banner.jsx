@@ -3,7 +3,7 @@ import { Instagram_Url, Restaurant_Address, Restaurant_Phone } from "../../utils
 import SocialIcon from "../SocialIcon/SocialIcon";
 import { MdCall, MdLocationOn } from "react-icons/md";
 
-export default function Banner() {
+export default function Banner({ navigateToSection }) {
   return (
     <div className="w-full  bg-(--color-highlight) flex px-2 sm:px-10 py-2 items-center justify-center md:justify-between flex-wrap gap-3">
       <div className="flex gap-2 sm:gap-6 text-(--color-background) text-sm flex-col sm:flex-row items-center">
@@ -13,7 +13,10 @@ export default function Banner() {
             Call Us: {Restaurant_Phone}
           </p>
         </a>
-        <p className="flex items-center gap-2">
+        <p
+          className="flex items-center gap-2 cursor-pointer"
+          onClick={() => navigateToSection("contact")}
+        >
           <MdLocationOn size={18} />
           {Restaurant_Address}
         </p>

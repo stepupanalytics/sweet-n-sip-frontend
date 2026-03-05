@@ -55,7 +55,7 @@ function App() {
 
   return (
     <>
-      <Banner />
+      <Banner navigateToSection={navigateToSection} />
       <Navbar navigateToSection={navigateToSection} />
       <Routes>
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
