@@ -77,7 +77,7 @@ export default function Reservation() {
 
               <p className="mt-4 max-w-[38ch] text-(--color-text-main)/82 sm:text-lg">
                 Book in advance and enjoy a calm, personalized dining experience inspired by warm
-                Arabian hospitality.
+                Yemeni hospitality.
               </p>
 
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
