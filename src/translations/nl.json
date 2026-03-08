@@ -1,0 +1,15 @@
+{
+  "navbar": {
+    "home": "Startpagina",
+    "about": "Over ons",
+    "menu": "Menukaart",
+    "gallery": "Galerij",
+    "contact": "Contact",
+    "reservationBtn": "Reserveer een tafel"
+  },
+  "footer": {
+    "navigation": "Navigatie",
+    "followUs": "Volg ons",
+    "developedBy": "Website gemaakt met 💛 door Step Up Analytics © {{currYear}}, alle rechten voorbehouden"
+  }
+}

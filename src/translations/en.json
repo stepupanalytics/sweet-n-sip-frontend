@@ -1,0 +1,15 @@
+{
+  "navbar": {
+    "home": "Home",
+    "about": "About",
+    "menu": "Menu",
+    "gallery": "Gallery",
+    "contact": "Contact",
+    "reservationBtn": "Reserve a Table"
+  },
+  "footer": {
+    "navigation": "Navigation",
+    "followUs": "Follow Us",
+    "developedBy": "Website Made With 💛 By Step Up Analytics © {{currYear}}, All Rights Reserved"
+  }
+}

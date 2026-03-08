@@ -1,8 +1,36 @@
+import { useState } from "react";
 import { LuPhoneCall, LuUtensilsCrossed } from "react-icons/lu";
-import { Restaurant_Phone } from "../../utils/constants";
-import { navItems } from "../../utils/navigation";
+import { navSections, Restaurant_Phone } from "../../utils/constants";
+import setAppLanguage from "../../utils/i18nHelper";
+import { useTranslation } from "react-i18next";
+import LangDropdown from "../LangDropdown/LangDropdown";
+
+const languages = [
+  {
+    code: "en",
+    shortLabel: "EN",
+    label: "English",
+    flagSrc: "/flag-gb.png",
+    flagAlt: "English",
+  },
+  {
+    code: "nl",
+    shortLabel: "NL",
+    label: "Dutch",
+    flagSrc: "/flag-nl.png",
+    flagAlt: "Nederlands",
+  },
+];
 
 export default function Navbar({ navigateToSection }) {
+  const { t } = useTranslation();
+  const [lang, setLang] = useState(localStorage.getItem("lang") || "en");
+
+  const handleLangChange = language => {
+    setLang(language);
+    setAppLanguage(language);
+  };
+
   return (
     <nav
       id="navbar"
@@ -23,16 +51,16 @@ export default function Navbar({ navigateToSection }) {
         </button>
 
         <div className="hidden flex-1 items-center justify-center gap-7 lg:flex">
-          {navItems.map(item => (
+          {navSections.map(section => (
             <button
-              key={item.id}
+              key={section}
               type="button"
-              onClick={() => navigateToSection(item.id)}
+              onClick={() => navigateToSection(section)}
               className={
                 "cursor-pointer text-lg font-semibold tracking-wide transition-colors duration-200 text-(--color-text-main) hover:text-(--color-text-highlight)"
               }
             >
-              <span className="inline-flex items-center gap-1">{item.label}</span>
+              <span className="inline-flex items-center gap-1">{t(`navbar.${section}`)}</span>
             </button>
           ))}
         </div>
@@ -43,7 +71,7 @@ export default function Navbar({ navigateToSection }) {
             onClick={() => navigateToSection("reservation")}
             className="cursor-pointer rounded-2xl bg-(--color-highlight) px-10 py-4 text-lg font-semibold text-(--color-background) shadow-[0_12px_25px_rgba(87,16,32,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(87,16,32,0.32)]"
           >
-            Reserve a Table
+            {t("navbar.reservationBtn")}
           </button>
 
           <a
@@ -63,6 +91,13 @@ export default function Navbar({ navigateToSection }) {
           </a>
         </div>
 
+        <LangDropdown
+          value={lang}
+          options={languages}
+          onChange={handleLangChange}
+          className="hidden lg:block"
+        />
+
         <div className="flex items-center gap-2 lg:hidden">
           <a
             href={`tel:${Restaurant_Phone}`}
@@ -76,23 +111,25 @@ export default function Navbar({ navigateToSection }) {
             onClick={() => navigateToSection("menu")}
             className="cursor-pointer rounded-xl bg-(--color-highlight) px-4 py-2 text-sm font-semibold text-(--color-background) shadow-[0_8px_15px_rgba(87,16,32,0.25)]"
           >
-            Reserve a Table
+            {t("navbar.reservationBtn")}
           </button>
+
+          <LangDropdown compact value={lang} options={languages} onChange={handleLangChange} />
         </div>
       </div>
 
       <div className="border-t border-black/5 px-3 pb-3 pt-2 lg:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          {navItems.map(item => (
+          {navSections.map(section => (
             <button
-              key={item.id}
+              key={section}
               type="button"
-              onClick={() => navigateToSection(item.id)}
+              onClick={() => navigateToSection(section)}
               className={
                 "cursor-pointer text-sm font-semibold tracking-wide text-(--color-text-main)"
               }
             >
-              {item.label}
+              {t(`navbar.${section}`)}
             </button>
           ))}
         </div>

@@ -1,11 +1,13 @@
 import { LuFacebook, LuInstagram, LuMail, LuMapPin, LuPhone, LuTwitter } from "react-icons/lu";
 import {
   Instagram_Url,
+  navSections,
   Restaurant_Address,
   Restaurant_Email,
+  Restaurant_Name,
   Restaurant_Phone,
 } from "../../utils/constants";
-import { navItems } from "../../utils/navigation";
+import { useTranslation } from "react-i18next";
 
 const socialLinks = [
   { label: "Instagram", href: Instagram_Url, icon: <LuInstagram size={20} /> },
@@ -14,6 +16,7 @@ const socialLinks = [
 ];
 
 export default function Footer({ navigateToSection }) {
+  const { t } = useTranslation();
   const currYear = new Date().getFullYear();
   const handleNavigate = (event, id) => {
     if (!navigateToSection) return;
@@ -40,7 +43,9 @@ export default function Footer({ navigateToSection }) {
                 alt="Belqees logo"
                 className="h-16 w-16 rounded-full border-2 border-white/55 object-cover shadow-[0_10px_26px_rgba(0,0,0,0.3)]"
               />
-              <span className="text-xl font-semibold tracking-wide">Belqees Restaurant</span>
+              <span className="text-xl font-semibold tracking-wide capitalize">
+                {Restaurant_Name}
+              </span>
             </a>
 
             <div className="space-y-3 text-sm text-(--color-background)/90 sm:text-base">
@@ -67,17 +72,17 @@ export default function Footer({ navigateToSection }) {
 
           <div>
             <h3 className="text-lg font-semibold tracking-wide text-(--color-text-highlight)">
-              Navigation
+              {t("footer.navigation")}
             </h3>
             <div className="mt-4 flex flex-col gap-2.5">
-              {navItems.map(item => (
+              {navSections.map(section => (
                 <a
-                  key={item.id}
-                  href={`/#${item.id}`}
-                  onClick={event => handleNavigate(event, item.id)}
+                  key={section}
+                  href={`/#${section}`}
+                  onClick={event => handleNavigate(event, section)}
                   className="w-fit text-sm font-medium tracking-wide text-(--color-background)/90 transition-colors duration-200 hover:text-(--color-text-highlight) sm:text-base"
                 >
-                  {item.label}
+                  {t(`navbar.${section}`)}
                 </a>
               ))}
             </div>
@@ -85,7 +90,7 @@ export default function Footer({ navigateToSection }) {
 
           <div>
             <h3 className="text-lg font-semibold tracking-wide text-(--color-text-highlight)">
-              Follow Us
+              {t("footer.followUs")}
             </h3>
             <div className="mt-4 flex items-center gap-3">
               {socialLinks.map(({ label, href, icon }) => (
@@ -107,7 +112,7 @@ export default function Footer({ navigateToSection }) {
         <div className="h-px w-full bg-white/20" />
 
         <p className="text-center text-xs tracking-wide text-(--color-background)/85 sm:text-sm">
-          Website Made With 💛 By Step Up Analytics © {currYear}, All Rights Reserved
+          {t("footer.developedBy", { currYear })}
         </p>
       </div>
     </footer>
