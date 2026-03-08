@@ -7,6 +7,79 @@
     "contact": "Contact",
     "reservationBtn": "Reserveer een tafel"
   },
+  "about": {
+    "eyebrow": "Over Belqees",
+    "heading": "Jemenitische smaken, geserveerd met traditie",
+    "videoAriaLabel": "Sfeer in restaurant Belqees",
+    "storyLabel": "Culinair Verhaal",
+    "storyHeading": "Geworteld in Jemen, elegant opgemaakt",
+    "storyParagraphOne": "Belqees is gebouwd op de herinnering aan Jemenitische eettafels, waar eten royaal is, kruiden gelaagd zijn en elke gast als familie wordt ontvangen.",
+    "storyParagraphTwo": "Onze chefs bewaren die identiteit met langzame bereidingsmethoden, met de hand samengestelde kruiden en recepten die traditie eren in een verfijnde, moderne setting.",
+    "flavorPillars": [
+      {
+        "title": "Langzaam Gegaarde Diepte",
+        "detail": "Traditioneel garen op laag vuur zorgt voor malsheid en een rijkere, gelaagde geur in elke portie."
+      },
+      {
+        "title": "Kruidenbalans",
+        "detail": "Versgemalen hawaij, zwarte peper en warme kardemom worden geblend voor karakter, niet alleen voor pittigheid."
+      },
+      {
+        "title": "Erfgoed in Service",
+        "detail": "Gerechten zijn ontworpen om te delen, zoals Jemenitische maaltijden familie en gesprekken samenbrengen."
+      }
+    ],
+    "signatureLabel": "Kenmerkende Elementen",
+    "signatureTouches": [
+      "Geurige Rijst",
+      "Vers Platbrood",
+      "Schalen om te Delen",
+      "Jemenitische Gastvrijheid"
+    ]
+  },
+  "gallery": {
+    "eyebrow": "Galerij",
+    "heading": "Warme sfeer, rijke gerechten",
+    "description": "Sfeer en smaak - Ontdek chef-bereide gerechten, seizoensingredienten en gezellige eetmomenten die ons restaurant tot leven brengen.",
+    "imageAlt": "{{name}} bij Belqees"
+  },
+  "contactSection": {
+    "kvkLabel": "KVK-nummer",
+    "details": {
+      "address": "Adres",
+      "email": "E-mail",
+      "phone": "Telefoon"
+    },
+    "mapTitle": "Locatiekaart van Belqees Restaurant"
+  },
+  "reservationSection": {
+    "eyebrow": "Tafelreservering",
+    "heading": "Reserveer jouw perfecte avond",
+    "badge": "Samengestelde Beleving",
+    "sideHeading": "Een tafel voor jouw mooiste momenten",
+    "sideDescription": "Reserveer vooraf en geniet van een rustige, persoonlijke dinerervaring, geinspireerd door warme Jemenitische gastvrijheid.",
+    "celebrationMoments": ["Jubilea", "Familiediners", "Zakelijke lunches", "Verjaardagsavonden"],
+    "tipsLabel": "Reserveringstips",
+    "tipsText": "Voor groepen van 6+ gasten, vermeld details in je bericht zodat ons team de tafelopstelling vooraf kan voorbereiden.",
+    "form": {
+      "nameLabel": "Naam",
+      "namePlaceholder": "Je volledige naam",
+      "emailLabel": "E-mail",
+      "emailPlaceholder": "jij@voorbeeld.nl",
+      "phoneLabel": "Telefoon",
+      "phonePlaceholder": "+0 0000000",
+      "dateLabel": "Datum",
+      "timeLabel": "Tijd",
+      "personsLabel": "Aantal personen",
+      "personOptionOne": "{{count}} persoon",
+      "personOptionMany": "{{count}} personen",
+      "personOptionPlus": "{{count}}+ personen",
+      "messageLabel": "Bericht",
+      "messagePlaceholder": "Laat ons weten of je dieetwensen of een speciale gelegenheid hebt.",
+      "submitButton": "Verstuur reserveringsverzoek",
+      "successMessage": "Bedankt. Je reserveringsverzoek is ontvangen."
+    }
+  },
   "footer": {
     "navigation": "Navigatie",
     "followUs": "Volg ons",

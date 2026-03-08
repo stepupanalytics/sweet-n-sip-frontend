@@ -7,6 +7,84 @@
     "contact": "Contact",
     "reservationBtn": "Reserve a Table"
   },
+  "about": {
+    "eyebrow": "About Belqees",
+    "heading": "Yemeni Flavours, Served With Tradition",
+    "videoAriaLabel": "Belqees restaurant ambience",
+    "storyLabel": "Culinary Story",
+    "storyHeading": "Rooted In Yemen, Plated With Elegance",
+    "storyParagraphOne": "Belqees is built around the memory of Yemeni home tables where food is generous, spices are layered, and every guest is treated like family.",
+    "storyParagraphTwo": "Our chefs preserve that identity with slow methods, hand-prepared seasonings, and recipes that honor tradition while presenting them in a refined modern setting.",
+    "flavorPillars": [
+      {
+        "title": "Slow-Cooked Depth",
+        "detail": "Traditional low-flame cooking creates tenderness and a richer, layered aroma in every serving."
+      },
+      {
+        "title": "Spice Balance",
+        "detail": "House-ground hawaij, black pepper, and warm cardamom are blended for character, not heat alone."
+      },
+      {
+        "title": "Heritage Service",
+        "detail": "Plates are designed for sharing, reflecting how Yemeni meals bring conversation and family together."
+      }
+    ],
+    "signatureLabel": "Signature Elements",
+    "signatureTouches": [
+      "Fragrant Rice",
+      "Fresh Flatbread",
+      "Shared Platters",
+      "Yemeni Hospitality"
+    ]
+  },
+  "gallery": {
+    "eyebrow": "Gallery",
+    "heading": "Warm Space, Rich Plates",
+    "description": "Ambience and appetite - Explore chef-crafted plates, seasonal ingredients, and cozy dining moments that bring our restaurant to life.",
+    "imageAlt": "{{name}} at Belqees"
+  },
+  "contactSection": {
+    "kvkLabel": "KVK Number",
+    "details": {
+      "address": "Address",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "mapTitle": "Belqees Restaurant location map"
+  },
+  "reservationSection": {
+    "eyebrow": "Table Booking",
+    "heading": "Reserve Your Perfect Evening",
+    "badge": "Curated Dining",
+    "sideHeading": "A Seat Saved For Your Best Moments",
+    "sideDescription": "Book in advance and enjoy a calm, personalized dining experience inspired by warm Yemeni hospitality.",
+    "celebrationMoments": [
+      "Anniversaries",
+      "Family dinners",
+      "Business lunches",
+      "Birthday evenings"
+    ],
+    "tipsLabel": "Booking Tips",
+    "tipsText": "For groups of 6+ guests, please mention details in your message so our team can prepare your table setting in advance.",
+    "form": {
+      "nameLabel": "Name",
+      "namePlaceholder": "Your full name",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@example.com",
+      "phoneLabel": "Phone",
+      "phonePlaceholder": "+0 0000000",
+      "dateLabel": "Date",
+      "timeLabel": "Time",
+      "personsLabel": "No. of Persons",
+      "personOptionOne": "{{count}} person",
+      "personOptionMany": "{{count}} persons",
+      "personOptionPlus": "{{count}}+ persons",
+      "messageLabel": "Message",
+      "messagePlaceholder": "Tell us if you have dietary preferences or a special occasion.",
+      "submitButton": "Send Reservation Request",
+      "successMessage": "Thanks. Your reservation request has been received."
+    }
+  },
   "footer": {
     "navigation": "Navigation",
     "followUs": "Follow Us",

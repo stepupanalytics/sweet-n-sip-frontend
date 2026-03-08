@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { LuCalendarDays, LuChevronDown, LuClock3, LuUsers } from "react-icons/lu";
+import { useTranslation } from "react-i18next";
 
 const initialForm = {
   name: "",
@@ -11,16 +12,11 @@ const initialForm = {
   message: "",
 };
 
-const celebrationMoments = [
-  "Anniversaries",
-  "Family dinners",
-  "Business lunches",
-  "Birthday evenings",
-];
-
 export default function Reservation() {
+  const { t } = useTranslation();
   const [form, setForm] = useState(initialForm);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const celebrationMoments = t("reservationSection.celebrationMoments", { returnObjects: true });
 
   const minDate = useMemo(() => {
     const today = new Date();
@@ -57,10 +53,10 @@ export default function Reservation() {
       <div className="relative mx-auto w-full max-w-7xl">
         <div className="mb-8 text-center sm:mb-10">
           <p className="text-sm font-semibold uppercase tracking-[0.26em] text-(--color-text-highlight) sm:text-base">
-            Table Booking
+            {t("reservationSection.eyebrow")}
           </p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
-            Reserve Your Perfect Evening
+            {t("reservationSection.heading")}
           </h2>
         </div>
 
@@ -68,20 +64,19 @@ export default function Reservation() {
           <aside className="overflow-hidden rounded-4xl border border-(--color-highlight)/15 bg-(--color-component-background) shadow-[0_24px_40px_rgba(87,16,32,0.16)]">
             <div className="h-full bg-linear-to-br from-(--color-component-background) via-(--color-background)/70 to-white/55 p-6 sm:p-8 lg:p-10">
               <p className="inline-flex items-center rounded-full border border-(--color-highlight)/15 bg-white/55 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-(--color-highlight)">
-                Curated Dining
+                {t("reservationSection.badge")}
               </p>
 
               <h3 className="mt-5 text-2xl font-semibold text-(--color-text-main) sm:text-3xl">
-                A Seat Saved For Your Best Moments
+                {t("reservationSection.sideHeading")}
               </h3>
 
               <p className="mt-4 max-w-[38ch] text-(--color-text-main)/82 sm:text-lg">
-                Book in advance and enjoy a calm, personalized dining experience inspired by warm
-                Yemeni hospitality.
+                {t("reservationSection.sideDescription")}
               </p>
 
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                {celebrationMoments.map(item => (
+                {(Array.isArray(celebrationMoments) ? celebrationMoments : []).map(item => (
                   <div
                     key={item}
                     className="rounded-2xl border border-(--color-highlight)/12 bg-white/60 px-4 py-3 text-sm font-semibold text-(--color-text-main)"
@@ -93,11 +88,10 @@ export default function Reservation() {
 
               <div className="mt-8 space-y-3 rounded-2xl border border-(--color-highlight)/14 bg-(--color-highlight) px-5 py-5 text-(--color-background) shadow-[0_16px_30px_rgba(87,16,32,0.24)]">
                 <p className="text-sm uppercase tracking-[0.18em] text-(--color-text-highlight)">
-                  Booking Tips
+                  {t("reservationSection.tipsLabel")}
                 </p>
                 <p className="text-sm leading-relaxed text-(--color-background)/92">
-                  For groups of 8+ guests, please mention details in your message so our team can
-                  prepare your table setting in advance.
+                  {t("reservationSection.tipsText")}
                 </p>
               </div>
             </div>
@@ -107,27 +101,27 @@ export default function Reservation() {
             <form onSubmit={handleSubmit} className="grid gap-5">
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                  Name
+                  {t("reservationSection.form.nameLabel")}
                   <input
                     type="text"
                     name="name"
                     value={form.name}
                     onChange={handleChange}
                     required
-                    placeholder="Your full name"
+                    placeholder={t("reservationSection.form.namePlaceholder")}
                     className="rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 px-4 py-3 text-(--color-text-main) outline-none transition duration-200 placeholder:text-(--color-text-main)/55 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                   />
                 </label>
 
                 <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                  Email
+                  {t("reservationSection.form.emailLabel")}
                   <input
                     type="email"
                     name="email"
                     value={form.email}
                     onChange={handleChange}
                     required
-                    placeholder="you@example.com"
+                    placeholder={t("reservationSection.form.emailPlaceholder")}
                     className="rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 px-4 py-3 text-(--color-text-main) outline-none transition duration-200 placeholder:text-(--color-text-main)/55 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                   />
                 </label>
@@ -135,20 +129,20 @@ export default function Reservation() {
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                  Phone
+                  {t("reservationSection.form.phoneLabel")}
                   <input
                     type="tel"
                     name="phone"
                     value={form.phone}
                     onChange={handleChange}
                     required
-                    placeholder="+0 0000000"
+                    placeholder={t("reservationSection.form.phonePlaceholder")}
                     className="rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 px-4 py-3 text-(--color-text-main) outline-none transition duration-200 placeholder:text-(--color-text-main)/55 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                   />
                 </label>
 
                 <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                  Date
+                  {t("reservationSection.form.dateLabel")}
                   <span className="relative">
                     <LuCalendarDays
                       size={17}
@@ -169,7 +163,7 @@ export default function Reservation() {
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                  Time
+                  {t("reservationSection.form.timeLabel")}
                   <span className="relative">
                     <LuClock3
                       size={17}
@@ -187,7 +181,7 @@ export default function Reservation() {
                 </label>
 
                 <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                  No. of Persons
+                  {t("reservationSection.form.personsLabel")}
                   <span className="relative">
                     <LuUsers
                       size={17}
@@ -200,9 +194,13 @@ export default function Reservation() {
                       required
                       className="w-full appearance-none rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 py-3 pl-10 pr-10 text-(--color-text-main) outline-none transition duration-200 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                     >
-                      {Array.from({ length: 12 }, (_, index) => index + 1).map(count => (
+                      {Array.from({ length: 6 }, (_, index) => index + 1).map(count => (
                         <option key={count} value={count}>
-                          {count} {count === 1 ? "person" : "persons"}
+                          {count === 1
+                            ? t("reservationSection.form.personOptionOne", { count })
+                            : count === 6
+                              ? t("reservationSection.form.personOptionPlus", { count })
+                              : t("reservationSection.form.personOptionMany", { count })}
                         </option>
                       ))}
                     </select>
@@ -215,14 +213,14 @@ export default function Reservation() {
               </div>
 
               <label className="flex flex-col gap-2 text-sm font-semibold text-(--color-text-main)">
-                Message
+                {t("reservationSection.form.messageLabel")}
                 <textarea
                   name="message"
                   value={form.message}
                   onChange={handleChange}
                   rows={4}
                   required
-                  placeholder="Tell us if you have dietary preferences or a special occasion."
+                  placeholder={t("reservationSection.form.messagePlaceholder")}
                   className="resize-none rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 px-4 py-3 text-(--color-text-main) outline-none transition duration-200 placeholder:text-(--color-text-main)/55 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                 />
               </label>
@@ -231,7 +229,7 @@ export default function Reservation() {
                 type="submit"
                 className="mt-1 cursor-pointer rounded-xl bg-(--color-highlight) px-6 py-3.5 text-base font-semibold text-(--color-background) shadow-[0_14px_24px_rgba(87,16,32,0.24)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_rgba(87,16,32,0.32)]"
               >
-                Send Reservation Request
+                {t("reservationSection.form.submitButton")}
               </button>
             </form>
 
@@ -241,7 +239,7 @@ export default function Reservation() {
               }`}
               aria-live="polite"
             >
-              Thanks. Your reservation request has been received.
+              {t("reservationSection.form.successMessage")}
             </p>
           </div>
         </div>

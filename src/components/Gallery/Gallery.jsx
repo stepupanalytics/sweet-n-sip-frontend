@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 const bigImages = ["ambience1.jpg", "food16.jpg"];
 const smallImages = [
   "food3.jpg",
@@ -31,6 +33,8 @@ const formatMediaLabel = fileName =>
     .replace(/\b\w/g, character => character.toUpperCase());
 
 export default function Gallery() {
+  const { t } = useTranslation();
+
   const galleryBlocks = bigImages.map((heroImage, blockIndex) => ({
     heroImage,
     frameImages: smallImages.slice(
@@ -52,14 +56,13 @@ export default function Gallery() {
       <div className="relative mx-auto w-full max-w-7xl space-y-10 sm:space-y-12">
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
-            Gallery
+            {t("gallery.eyebrow")}
           </p>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
-            Warm Space, Rich Plates
+            {t("gallery.heading")}
           </h2>
           <p className="mt-4 text-base leading-relaxed text-(--color-text-main)/75 sm:text-lg">
-            Ambience & Appetite — Explore chef-crafted plates, seasonal ingredients, and cozy dining
-            moments that bring our restaurant to life.
+            {t("gallery.description")}
           </p>
         </header>
 
@@ -81,7 +84,7 @@ export default function Gallery() {
                     <div className="relative aspect-9/16 overflow-hidden rounded-[1.25rem]">
                       <img
                         src={`/Images/${heroImage}`}
-                        alt={`${formatMediaLabel(heroImage)} at Belqees`}
+                        alt={t("gallery.imageAlt", { name: formatMediaLabel(heroImage) })}
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
@@ -100,7 +103,7 @@ export default function Gallery() {
                       >
                         <img
                           src={`/Images/${fileName}`}
-                          alt={`${formatMediaLabel(fileName)} at Belqees`}
+                          alt={t("gallery.imageAlt", { name: formatMediaLabel(fileName) })}
                           loading="lazy"
                           className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] rounded-2xl object-cover transition duration-500 group-hover:scale-[1.05]"
                         />
