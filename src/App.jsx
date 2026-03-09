@@ -5,7 +5,6 @@ import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navabar/Navbar";
 import Footer from "./components/Footer/Footer";
 import Banner from "./components/Banner/Banner";
-import Strip2 from "./components/Strip/Strip2";
 
 function App() {
   const navigate = useNavigate();
@@ -61,7 +60,6 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
       </Routes>
-      <Strip2 />
       <Footer navigateToSection={navigateToSection} />
     </>
   );

@@ -7,6 +7,41 @@
     "contact": "Contact",
     "reservationBtn": "Reserveer een tafel"
   },
+  "hero": {
+    "primaryCta": "Reserveer een tafel",
+    "secondaryCta": "Bekijk galerij",
+    "currentSlideLabel": "Nu Uitgelicht",
+    "slideIndicatorAria": "Toon slide {{index}}",
+    "slides": [
+      {
+        "eyebrow": "Jemenitisch Fine Dining",
+        "title": "Traditie Op Het Bord, Elegantie In Elke Hap",
+        "description": "Stap binnen bij Belqees voor langzaam gegaarde Jemenitische klassiekers, attente service en een warme tafel voor memorabele diners.",
+        "pillars": ["Langzaam Gegaarde Signatures", "Versgemalen Kruiden", "Warme Gastvrijheid"],
+        "badge": "Chef Signature",
+        "note": "Lamsmandi en geurende basmatirijst met saffraan en hawaij.",
+        "imageAlt": "Belqees signature mandi schotel"
+      },
+      {
+        "eyebrow": "Avondsfeer",
+        "title": "Een Rustige Ruimte Voor Samenkomen, Vieringen En Gesprekken",
+        "description": "Van familiediners tot speciale momenten: onze eetruimte is ontworpen voor comfort, ritme en een verfijnde avond.",
+        "pillars": ["Intieme Zitplekken", "Verfijnde Service", "Zachte Verlichting"],
+        "badge": "Dining Ambience",
+        "note": "Warme texturen en zorgvuldig interieur zorgen voor een uitnodigende sfeer.",
+        "imageAlt": "Interieur van restaurant Belqees"
+      },
+      {
+        "eyebrow": "Samengestelde Menukaart",
+        "title": "Van Houtskool Gegrilde Klassiekers Tot Langzaam Gestoofde Comfortgerechten",
+        "description": "Elke menusectie balanceert diepte, frisheid en erfgoed zodat elke gang compleet en doordacht aanvoelt.",
+        "pillars": ["Dagvers Platbrood", "Gebalanceerde Kruiden", "Schalen Om Te Delen"],
+        "badge": "Favoriet Van Gasten",
+        "note": "Mixed grills, rijke stoofgerechten en verse bijgerechten worden dagelijks bereid.",
+        "imageAlt": "Belqees gegrilde specialiteiten"
+      }
+    ]
+  },
   "about": {
     "eyebrow": "Over Belqees",
     "heading": "Jemenitische smaken, geserveerd met traditie",

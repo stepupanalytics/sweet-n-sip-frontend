@@ -7,6 +7,41 @@
     "contact": "Contact",
     "reservationBtn": "Reserve a Table"
   },
+  "hero": {
+    "primaryCta": "Reserve a Table",
+    "secondaryCta": "Explore Gallery",
+    "currentSlideLabel": "Featured Right Now",
+    "slideIndicatorAria": "Show slide {{index}}",
+    "slides": [
+      {
+        "eyebrow": "Yemeni Fine Dining",
+        "title": "Tradition On The Plate, Elegance In Every Bite",
+        "description": "Step into Belqees for slow-cooked Yemeni classics, thoughtful service, and a warm table made for memorable meals.",
+        "pillars": ["Slow-Cooked Signatures", "House-Ground Spices", "Warm Hospitality"],
+        "badge": "Chef Signature",
+        "note": "Lamb mandi and aromatic basmati layered with saffron and hawaij.",
+        "imageAlt": "Belqees signature mandi platter"
+      },
+      {
+        "eyebrow": "Evening Ambience",
+        "title": "A Calm Space For Gatherings, Celebrations, And Conversations",
+        "description": "From family dinners to special moments, our dining room is designed for comfort, rhythm, and a refined evening.",
+        "pillars": ["Intimate Seating", "Refined Service", "Soft Lighting"],
+        "badge": "Dining Ambience",
+        "note": "Crafted interiors and warm textures create an inviting atmosphere.",
+        "imageAlt": "Belqees restaurant interior"
+      },
+      {
+        "eyebrow": "Curated Menu",
+        "title": "From Charcoal-Grilled Classics To Slow-Braised Comforts",
+        "description": "Each section of our menu balances depth, freshness, and heritage so every course feels complete and intentional.",
+        "pillars": ["Fresh Flatbread", "Balanced Spices", "Shareable Platters"],
+        "badge": "Guest Favorite",
+        "note": "Mix grills, rich stews, and fresh sides prepared daily.",
+        "imageAlt": "Belqees grilled specialties"
+      }
+    ]
+  },
   "about": {
     "eyebrow": "About Belqees",
     "heading": "Yemeni Flavours, Served With Tradition",
