@@ -72,6 +72,16 @@
       "Jemenitische Gastvrijheid"
     ]
   },
+  "menu": {
+    "title": "Jemenitische Klassiekers, Dagelijks Vers Bereid",
+    "tabs": {
+      "starters": "Voorgerechten",
+      "main_dishes": "Hoofdgerechten",
+      "desserts": "Desserts",
+      "cold_drinks": "Koude Dranken",
+      "hot_drinks": "Warme Dranken"
+    }
+  },
   "gallery": {
     "eyebrow": "Galerij",
     "heading": "Warme sfeer, rijke gerechten",

@@ -72,6 +72,16 @@
       "Yemeni Hospitality"
     ]
   },
+  "menu": {
+    "title": "Yemeni Classics, Crafted Fresh Daily",
+    "tabs": {
+      "starters": "Starters",
+      "main_dishes": "Main Dishes",
+      "desserts": "Desserts",
+      "cold_drinks": "Cold Drinks",
+      "hot_drinks": "Hot Drinks"
+    }
+  },
   "gallery": {
     "eyebrow": "Gallery",
     "heading": "Warm Space, Rich Plates",
