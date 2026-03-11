@@ -129,5 +129,66 @@
     "navigation": "Navigatie",
     "followUs": "Volg ons",
     "developedBy": "Website gemaakt met 💛 door Step Up Analytics © {{currYear}}, alle rechten voorbehouden"
+  },
+  "privacy-policy": {
+    "title": "Privacybeleid",
+    "badge": "Nederlandse privacyverklaring",
+    "intro": "Dit privacybeleid legt uit hoe {{restaurantName}} persoonsgegevens verwerkt via deze website, in overeenstemming met de Algemene Verordening Gegevensbescherming (AVG/GDPR) en Nederlandse privacyregels.",
+    "labels": {
+      "restaurant": "Restaurant",
+      "kvk": "KVK",
+      "address": "Adres",
+      "phone": "Telefoon",
+      "email": "E-mail"
+    },
+    "sections": {
+      "controller": {
+        "title": "1. Verwerkingsverantwoordelijke",
+        "body": "{{restaurantName}} is de verwerkingsverantwoordelijke voor de verwerking van persoonsgegevens via deze website en restaurantgerelateerde contactkanalen in Nederland."
+      },
+      "personalData": {
+        "title": "2. Welke Persoonsgegevens Wij Verwerken",
+        "items": [
+          "Reserveringsgegevens: naam, e-mailadres, telefoonnummer, datum, tijd, aantal personen en je optionele bericht.",
+          "Gegevens uit contactverzoeken wanneer je ons e-mailt of belt.",
+          "Basis technische gegevens zoals IP-adres, browsertype en beveiligingslogs voor websitebescherming.",
+          "Cookievoorkeuren en geanonimiseerde analysedata waar van toepassing."
+        ]
+      },
+      "purposes": {
+        "title": "3. Waarom Wij Je Gegevens Verwerken",
+        "body": "Wij verwerken persoonsgegevens alleen wanneer daar een rechtsgrond voor bestaat onder artikel 6 AVG. Dit omvat het afhandelen van reserveringen, het beantwoorden van vragen, het beveiligen van de website, het naleven van Nederlandse wettelijke verplichtingen en het vragen van toestemming waar dat nodig is voor optionele cookies of vergelijkbare tools."
+      },
+      "retention": {
+        "title": "4. Bewaartermijn",
+        "body": "Wij bewaren persoonsgegevens niet langer dan nodig is. Reserverings-, aanvraag- en servicegegevens worden alleen bewaard voor operationele opvolging, administratie en eventuele wettelijke verplichtingen die onder Nederlands recht gelden. Daarna worden deze verwijderd of geanonimiseerd."
+      },
+      "sharing": {
+        "title": "5. Delen van Gegevens",
+        "body": "Wij verkopen geen persoonsgegevens. Wanneer nodig delen wij beperkte informatie met zorgvuldig geselecteerde dienstverleners, zoals partijen voor hosting, communicatie, reserveringen of websiteondersteuning. De website is ontwikkeld door Step Up Analytics, dat kan optreden als technische dienstverlener namens {{restaurantName}} wanneer onderhoud of ondersteuning nodig is. Waar van toepassing werken zulke partijen onder contractuele verplichtingen voor gegevensverwerking."
+      },
+      "transfers": {
+        "title": "6. Internationale Doorgiften",
+        "body": "Als een dienstverlener persoonsgegevens buiten de Europese Economische Ruimte verwerkt, worden passende waarborgen gebruikt, zoals goedgekeurde contractuele beschermingsmaatregelen en redelijke beveiligingsbeoordelingen."
+      },
+      "rights": {
+        "title": "7. Jouw Rechten",
+        "body": "Onder de AVG/GDPR kun je, waar van toepassing, verzoeken om inzage, correctie, verwijdering, beperking, bezwaar en overdraagbaarheid van je gegevens. Je kunt ook toestemming intrekken voor verwerkingen die op toestemming zijn gebaseerd.",
+        "contactPrefix": "Verzoeken kunnen worden gestuurd naar",
+        "contactSuffix": ". Je hebt ook het recht om een klacht in te dienen bij de Autoriteit Persoonsgegevens."
+      },
+      "cookies": {
+        "title": "8. Cookies",
+        "body": "Noodzakelijke cookies kunnen worden gebruikt om de website veilig en functioneel te houden. Optionele analyses of vergelijkbare technologieen mogen alleen worden gebruikt waar dat wettelijk is toegestaan en, waar nodig, op basis van jouw toestemming. Je kunt cookies ook beheren via de instellingen van je browser."
+      },
+      "security": {
+        "title": "9. Beveiliging",
+        "body": "Er worden redelijke technische en organisatorische maatregelen genomen om persoonsgegevens te beschermen tegen ongeoorloofde toegang, verlies, misbruik of onrechtmatige openbaarmaking."
+      },
+      "changes": {
+        "title": "10. Wijzigingen in Dit Beleid",
+        "body": "Dit privacybeleid kan worden aangepast wanneer operationele behoeften, dienstverleners of wettelijke vereisten veranderen. De versie die op deze pagina is gepubliceerd, is de versie die van toepassing is."
+      }
+    }
   }
 }

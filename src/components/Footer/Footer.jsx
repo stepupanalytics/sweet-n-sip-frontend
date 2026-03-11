@@ -1,18 +1,23 @@
 import { LuFacebook, LuInstagram, LuMail, LuMapPin, LuPhone, LuTwitter } from "react-icons/lu";
+import { TbBrandTiktok } from "react-icons/tb";
 import {
+  Facebook_Url,
   Instagram_Url,
   navSections,
   Restaurant_Address,
   Restaurant_Email,
   Restaurant_Name,
   Restaurant_Phone,
+  Tiktok_Url,
+  Twitter_Url,
 } from "../../utils/constants";
 import { useTranslation } from "react-i18next";
 
 const socialLinks = [
   { label: "Instagram", href: Instagram_Url, icon: <LuInstagram size={20} /> },
-  { label: "Facebook", href: Instagram_Url, icon: <LuFacebook size={20} /> },
-  { label: "Twitter", href: Instagram_Url, icon: <LuTwitter size={20} /> },
+  { label: "Tiktok", href: Tiktok_Url, icon: <TbBrandTiktok size={20} /> },
+  { label: "Facebook", href: Facebook_Url, icon: <LuFacebook size={20} /> },
+  { label: "Twitter", href: Twitter_Url, icon: <LuTwitter size={20} /> },
 ];
 
 export default function Footer({ navigateToSection }) {
@@ -49,10 +54,14 @@ export default function Footer({ navigateToSection }) {
             </a>
 
             <div className="space-y-3 text-sm text-(--color-background)/90 sm:text-base">
-              <p className="flex items-start gap-3 leading-relaxed">
+              <a
+                href={`/#contact`}
+                onClick={event => handleNavigate(event, "contact")}
+                className="flex items-center gap-3 transition-colors duration-200 hover:text-(--color-text-highlight)"
+              >
                 <LuMapPin size={18} className="mt-0.5 shrink-0 text-(--color-text-highlight)" />
                 {Restaurant_Address}
-              </p>
+              </a>
               <a
                 href={`mailto:${Restaurant_Email}`}
                 className="flex items-center gap-3 transition-colors duration-200 hover:text-(--color-text-highlight)"
@@ -85,6 +94,13 @@ export default function Footer({ navigateToSection }) {
                   {t(`navbar.${section}`)}
                 </a>
               ))}
+              <a
+                key={"privacy-policy"}
+                href={`/privacy-policy`}
+                className="w-fit text-sm font-medium tracking-wide text-(--color-background)/90 transition-colors duration-200 hover:text-(--color-text-highlight) sm:text-base"
+              >
+                {t(`privacy-policy.title`)}
+              </a>
             </div>
           </div>
 
@@ -112,7 +128,14 @@ export default function Footer({ navigateToSection }) {
         <div className="h-px w-full bg-white/20" />
 
         <p className="text-center text-xs tracking-wide text-(--color-background)/85 sm:text-sm">
-          {t("footer.developedBy", { currYear })}
+          <a
+            href="https://stepupanalytics.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cursor-pointer"
+          >
+            {t("footer.developedBy", { currYear })}
+          </a>
         </p>
       </div>
     </footer>

@@ -1,5 +1,13 @@
 import { LuFacebook, LuInstagram, LuMapPin, LuPhoneCall, LuTwitter } from "react-icons/lu";
-import { Instagram_Url, Restaurant_Address, Restaurant_Phone } from "../../utils/constants";
+import { TbBrandTiktok } from "react-icons/tb";
+import {
+  Facebook_Url,
+  Instagram_Url,
+  Restaurant_Address,
+  Restaurant_Phone,
+  Tiktok_Url,
+  Twitter_Url,
+} from "../../utils/constants";
 
 export default function Banner({ navigateToSection }) {
   const handleContactNavigate = event => {
@@ -47,7 +55,16 @@ export default function Banner({ navigateToSection }) {
             <LuInstagram size={16} />
           </a>
           <a
-            href={Instagram_Url}
+            href={Tiktok_Url}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Instagram"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-(--color-background)/35 bg-(--color-background)/10 transition duration-200 hover:-translate-y-0.5 hover:bg-(--color-background) hover:text-(--color-highlight)"
+          >
+            <TbBrandTiktok size={16} />
+          </a>
+          <a
+            href={Facebook_Url}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Facebook"
@@ -56,7 +73,7 @@ export default function Banner({ navigateToSection }) {
             <LuFacebook size={16} />
           </a>
           <a
-            href={Instagram_Url}
+            href={Twitter_Url}
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Twitter"

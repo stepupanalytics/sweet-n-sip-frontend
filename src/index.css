@@ -63,9 +63,18 @@ section {
 }
 @media (max-width: 768px) {
   section {
-    scroll-margin-top: 60px;
+    scroll-margin-top: 100px;
   }
 }
 
 @media (prefers-color-scheme: light) {
+}
+
+::selection {
+  background: var(--color-text-highlight);
+  color: var(--color-background);
+}
+::-moz-selection {
+  background: var(--color-text-highlight);
+  color: var(--color-background);
 }

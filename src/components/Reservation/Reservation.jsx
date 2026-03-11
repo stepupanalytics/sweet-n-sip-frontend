@@ -26,7 +26,8 @@ export default function Reservation() {
 
   const handleChange = event => {
     const { name, value } = event.target;
-    setForm(prev => ({ ...prev, [name]: value }));
+    const nextValue = name === "time" && value ? `${value.slice(0, 2)}:00` : value;
+    setForm(prev => ({ ...prev, [name]: nextValue }));
 
     if (isSubmitted) {
       setIsSubmitted(false);
@@ -175,6 +176,7 @@ export default function Reservation() {
                       value={form.time}
                       onChange={handleChange}
                       required
+                      step="3600" // 1 hour
                       className="w-full rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 py-3 pl-10 pr-4 text-(--color-text-main) outline-none transition duration-200 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                     />
                   </span>

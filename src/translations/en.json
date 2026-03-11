@@ -134,5 +134,66 @@
     "navigation": "Navigation",
     "followUs": "Follow Us",
     "developedBy": "Website Made With 💛 By Step Up Analytics © {{currYear}}, All Rights Reserved"
+  },
+  "privacy-policy": {
+    "title": "Privacy Policy",
+    "badge": "Netherlands Privacy Notice",
+    "intro": "This privacy policy explains how {{restaurantName}} processes personal data through its website in line with the General Data Protection Regulation (GDPR/AVG) and Dutch privacy requirements.",
+    "labels": {
+      "restaurant": "Restaurant",
+      "kvk": "KVK",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email"
+    },
+    "sections": {
+      "controller": {
+        "title": "1. Data Controller",
+        "body": "{{restaurantName}} is the controller responsible for the processing of personal data through this website and restaurant-related contact channels in the Netherlands."
+      },
+      "personalData": {
+        "title": "2. Personal Data We Collect",
+        "items": [
+          "Reservation details: name, email, phone number, date, time, party size, and your optional message.",
+          "Contact request information when you email or call us.",
+          "Basic technical data such as IP address, browser type, and security logs for website protection.",
+          "Cookie preferences and anonymized analytics data where applicable."
+        ]
+      },
+      "purposes": {
+        "title": "3. Why We Process Your Data",
+        "body": "We process personal data only where a lawful basis under Article 6 GDPR applies. This includes fulfilling reservations, responding to questions, maintaining website security, complying with Dutch legal obligations, and using consent where that is required for optional cookies or similar tools."
+      },
+      "retention": {
+        "title": "4. Retention",
+        "body": "We do not keep personal data longer than necessary. Reservation, enquiry, and service records are retained only for operational follow-up, administration, and any legal obligations that apply under Dutch law, after which they are deleted or anonymized."
+      },
+      "sharing": {
+        "title": "5. Sharing of Data",
+        "body": "We do not sell personal data. Where necessary, we share limited information with carefully selected service providers such as hosting, communication, booking, or website support partners. The website is developed by Step Up Analytics, which may act as a technical service provider on behalf of {{restaurantName}} where maintenance or support access is required. Where applicable, such providers operate under contractual data processing obligations."
+      },
+      "transfers": {
+        "title": "6. International Transfers",
+        "body": "If any service provider processes personal data outside the European Economic Area, appropriate safeguards will be used, such as approved contractual protections and reasonable security assessments."
+      },
+      "rights": {
+        "title": "7. Your Rights",
+        "body": "Under GDPR/AVG, you may request access to your data, correction, deletion, restriction, objection, and data portability where applicable. You may also withdraw consent for consent-based processing at any time.",
+        "contactPrefix": "Requests can be sent to",
+        "contactSuffix": ". You also have the right to submit a complaint to the Dutch Data Protection Authority, the Autoriteit Persoonsgegevens."
+      },
+      "cookies": {
+        "title": "8. Cookies",
+        "body": "Necessary cookies may be used to keep the website secure and functional. Optional analytics or similar technologies should only be used where legally permitted and, where required, based on your consent. Browser settings can also be used to manage cookies."
+      },
+      "security": {
+        "title": "9. Security",
+        "body": "Reasonable technical and organizational measures are used to protect personal data against unauthorized access, loss, misuse, or unlawful disclosure."
+      },
+      "changes": {
+        "title": "10. Policy Changes",
+        "body": "This privacy policy may be revised when operational needs, service providers, or legal requirements change. The version published on this page is the version that applies."
+      }
+    }
   }
 }

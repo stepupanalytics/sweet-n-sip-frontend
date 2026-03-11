@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage";
 import Navbar from "./components/Navabar/Navbar";
 import Footer from "./components/Footer/Footer";
 import Banner from "./components/Banner/Banner";
+import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 
 function App() {
   const navigate = useNavigate();
@@ -14,7 +15,7 @@ function App() {
     const element = document.getElementById(id);
     if (!element) return false;
 
-    const navbarHeight = window.innerWidth <= 768 ? 72 : 0.15 * window.innerHeight;
+    const navbarHeight = window.innerWidth <= 768 ? 90 : 0.15 * window.innerHeight;
 
     window.scrollTo({
       top: element.offsetTop - navbarHeight,
@@ -59,6 +60,7 @@ function App() {
       <Navbar navigateToSection={navigateToSection} />
       <Routes>
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
       </Routes>
       <Footer navigateToSection={navigateToSection} />
     </>

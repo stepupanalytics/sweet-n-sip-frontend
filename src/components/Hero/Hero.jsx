@@ -96,7 +96,7 @@ export default function Hero({ navigateToSection }) {
     >
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_22%,rgba(234,140,37,0.1),transparent_36%),radial-gradient(circle_at_84%_74%,rgba(87,16,32,0.11),transparent_44%)]" />
-        <div className="absolute inset-0 opacity-[0.125] [background-image:linear-gradient(to_right,rgba(87,16,32,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(87,16,32,0.05)_1px,transparent_1px)] [background-size:34px_34px]" />
+        <div className="absolute inset-0 opacity-[0.125] bg-[linear-gradient(to_right,rgba(87,16,32,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(87,16,32,0.05)_1px,transparent_1px)] bg-size-[34px_34px]" />
       </div>
 
       <div
@@ -110,7 +110,7 @@ export default function Hero({ navigateToSection }) {
             src={slide.imageSrc}
             alt={slide.imageAlt}
             loading={index === 0 ? "eager" : "lazy"}
-            className={`absolute inset-0 h-full w-full object-cover transition-all duration-[1400ms] ${
+            className={`absolute inset-0 h-full w-full object-cover transition-all duration-1400 ${
               activeSlideIndex === index ? "scale-100 opacity-100" : "scale-110 opacity-0"
             }`}
           />
@@ -120,7 +120,7 @@ export default function Hero({ navigateToSection }) {
         <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-(--color-highlight)/20 via-(--color-highlight)/6 to-(--color-text-highlight)/10" />
 
         <div className="relative z-10 h-[80vh]">
-          <div className="relative mx-auto h-full w-full max-w-[112rem] px-6 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-10 lg:px-16 lg:pb-12 lg:pt-12">
+          <div className="relative mx-auto h-full w-full max-w-448 px-6 pb-8 pt-8 sm:px-10 sm:pb-10 sm:pt-10 lg:px-16 lg:pb-12 lg:pt-12">
             {slides.map((slide, index) => (
               <article
                 key={`${slide.title}-${index}`}
@@ -139,7 +139,7 @@ export default function Hero({ navigateToSection }) {
                     </p>
                   </div>
 
-                  <h1 className="mx-auto mt-7 max-w-[22ch] text-[clamp(1.45rem,3.85vw,3.8rem)] font-bold leading-[0.92] tracking-tight text-(--color-text-main) [text-wrap:balance]">
+                  <h1 className="mx-auto mt-7 max-w-[22ch] text-[clamp(1.45rem,3.85vw,3.8rem)] font-bold leading-[0.92] tracking-tight text-(--color-text-main) text-balance">
                     {slide.title}
                   </h1>
                 </div>
@@ -193,7 +193,7 @@ export default function Hero({ navigateToSection }) {
                           <span
                             className={`block h-full bg-(--color-text-highlight) ${
                               activeSlideIndex === indicatorIndex
-                                ? "w-full transition-[width] duration-[10000ms] ease-linear"
+                                ? "w-full transition-[width] duration-10000 ease-linear"
                                 : "w-0 transition-none"
                             }`}
                           />
