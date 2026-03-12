@@ -1,11 +1,13 @@
-import { useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
-import HomePage from "./pages/HomePage";
-import Navbar from "./components/Navabar/Navbar";
-import Footer from "./components/Footer/Footer";
 import Banner from "./components/Banner/Banner";
+import Navbar from "./components/Navabar/Navbar";
+import HomePage from "./pages/HomePage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
+import FooterSkeleton from "./components/Footer/FooterSkeleton";
+
+const Footer = lazy(() => import("./components/Footer/Footer"));
 
 function App() {
   const navigate = useNavigate();
@@ -62,7 +64,9 @@ function App() {
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
       </Routes>
-      <Footer navigateToSection={navigateToSection} />
+      <Suspense fallback={<FooterSkeleton />}>
+        <Footer navigateToSection={navigateToSection} />
+      </Suspense>
     </>
   );
 }

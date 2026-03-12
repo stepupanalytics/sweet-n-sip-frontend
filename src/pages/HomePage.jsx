@@ -1,25 +1,43 @@
-import About from "../components/About/About";
-import Contact from "../components/Contact/Contact";
-import Gallery from "../components/Gallery/Gallery";
+import { lazy, Suspense } from "react";
 import Hero from "../components/Hero/Hero";
-import Menu from "../components/Menu/Menu";
-import Reservation from "../components/Reservation/Reservation";
 import Strip from "../components/Strip/Strip";
 import Strip2 from "../components/Strip/Strip2";
+
+import AboutSkeleton from "../components/About/AboutSkeleton";
+import MenuSkeleton from "../components/Menu/MenuSkeleton";
+import GallerySkeleton from "../components/Gallery/GallerySkeleton";
+import ReservationSkeleton from "../components/Reservation/ReservationSkeleton";
+import ContactSkeleton from "../components/Contact/ContactSkeleton";
+
+const About = lazy(() => import("../components/About/About"));
+const Menu = lazy(() => import("../components/Menu/Menu"));
+const Gallery = lazy(() => import("../components/Gallery/Gallery"));
+const Reservation = lazy(() => import("../components/Reservation/Reservation"));
+const Contact = lazy(() => import("../components/Contact/Contact"));
 
 export default function HomePage({ navigateToSection }) {
   return (
     <>
       <Hero navigateToSection={navigateToSection} />
-      <About />
+      <Suspense fallback={<AboutSkeleton />}>
+        <About />
+      </Suspense>
       <Strip2 />
-      <Menu />
+      <Suspense fallback={<MenuSkeleton />}>
+        <Menu />
+      </Suspense>
       <Strip />
-      <Gallery />
+      <Suspense fallback={<GallerySkeleton />}>
+        <Gallery />
+      </Suspense>
       <Strip />
-      <Reservation />
+      <Suspense fallback={<ReservationSkeleton />}>
+        <Reservation />
+      </Suspense>
       <Strip />
-      <Contact />
+      <Suspense fallback={<ContactSkeleton />}>
+        <Contact />
+      </Suspense>
     </>
   );
 }
