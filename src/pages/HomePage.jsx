@@ -26,7 +26,7 @@ export default function HomePage({ navigateToSection }) {
       <Suspense fallback={<MenuSkeleton />}>
         <Menu />
       </Suspense>
-      <Strip />
+      <Strip2 />
       <Suspense fallback={<GallerySkeleton />}>
         <Gallery />
       </Suspense>

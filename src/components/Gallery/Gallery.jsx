@@ -47,11 +47,10 @@ export default function Gallery() {
   return (
     <section
       id="gallery"
-      className="relative overflow-hidden bg-(--color-component-background) px-4 py-16 sm:px-6 lg:px-10"
+      className="relative overflow-hidden bg-linear-to-b from-(--color-component-background) via-(--color-component-background) to-(--color-background) px-4 py-16 sm:px-6 lg:px-10"
     >
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute left-[-8%] top-10 h-60 w-60 rounded-full bg-(--color-text-highlight)/18 blur-3xl" />
-        <div className="absolute right-[-6%] bottom-16 h-72 w-72 rounded-full bg-(--color-highlight)/20 blur-3xl" />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl space-y-10 sm:space-y-12">

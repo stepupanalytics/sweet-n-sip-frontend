@@ -21,7 +21,6 @@ export default function About() {
     >
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-20 top-8 h-56 w-56 rounded-full bg-(--color-text-highlight)/25 blur-3xl" />
-        <div className="absolute -right-20 bottom-10 h-64 w-64 rounded-full bg-(--color-highlight)/24 blur-3xl" />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl">

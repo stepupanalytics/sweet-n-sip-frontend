@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { LuPhoneCall, LuUtensilsCrossed } from "react-icons/lu";
-import { navSections, Restaurant_Phone } from "../../utils/constants";
+import { navSections } from "../../utils/constants";
 import setAppLanguage from "../../utils/i18nHelper";
 import { useTranslation } from "react-i18next";
 import LangDropdown from "../LangDropdown/LangDropdown";

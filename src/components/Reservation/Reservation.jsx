@@ -48,7 +48,6 @@ export default function Reservation() {
     >
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-28 top-12 h-64 w-64 rounded-full bg-(--color-text-highlight)/24 blur-3xl" />
-        <div className="absolute -right-24 bottom-12 h-72 w-72 rounded-full bg-(--color-highlight)/22 blur-3xl" />
         <div className="absolute inset-x-0 top-1/2 h-px bg-linear-to-r from-transparent via-(--color-highlight)/18 to-transparent" />
       </div>
 
