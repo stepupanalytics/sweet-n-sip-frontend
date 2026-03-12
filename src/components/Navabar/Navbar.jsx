@@ -101,7 +101,7 @@ export default function Navbar({ navigateToSection }) {
           </a>
           <button
             type="button"
-            onClick={() => navigateToSection("menu")}
+            onClick={() => navigateToSection("reservation")}
             className="cursor-pointer rounded-xl bg-(--color-highlight) px-4 py-2 text-sm font-semibold text-(--color-background) shadow-[0_8px_15px_rgba(87,16,32,0.25)]"
           >
             {t("navbar.reservationBtn")}
