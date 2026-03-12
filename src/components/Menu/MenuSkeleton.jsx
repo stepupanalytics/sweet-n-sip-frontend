@@ -42,7 +42,7 @@ export default function MenuSkeleton() {
 
         <div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
           <aside className="order-1">
-            <div className="flex flex-wrap gap-2.5 motion-safe:animate-pulse sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2">
+            <div className="flex flex-wrap gap-2.5 motion-safe:animate-pulse sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 justify-center">
               {categoryWidths.map((width, index) => (
                 <div
                   key={index}

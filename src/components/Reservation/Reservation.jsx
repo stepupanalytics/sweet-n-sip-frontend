@@ -178,6 +178,8 @@ export default function Reservation() {
                       onChange={handleChange}
                       required
                       step="3600" // 1 hour
+                      min="16:00"
+                      max="23:00"
                       className="w-full rounded-xl border border-(--color-highlight)/18 bg-(--color-background)/55 py-3 pl-10 pr-4 text-(--color-text-main) outline-none transition duration-200 focus:border-(--color-text-highlight) focus:ring-2 focus:ring-(--color-text-highlight)/35"
                     />
                   </span>
