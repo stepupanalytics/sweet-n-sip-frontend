@@ -66,29 +66,21 @@ export default function Navbar({ navigateToSection }) {
         </div>
 
         <div className="hidden items-center gap-7 xl:flex">
+          <a
+            href="https://www.thuisbezorgd.nl/menu/belqees-restaurant-cafe-mtaam-okafyh-blkys?pemid=mini"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-12 cursor-pointer rounded-2xl bg-(--color-highlight) px-5 py-2 text-lg font-semibold text-(--color-background) shadow-[0_12px_25px_rgba(87,16,32,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(87,16,32,0.32)]"
+          >
+            <img src="/thuisbezorgd-logo-white.svg" className="h-full w-full" />
+          </a>
           <button
             type="button"
             onClick={() => navigateToSection("reservation")}
-            className="cursor-pointer rounded-2xl bg-(--color-highlight) px-10 py-4 text-lg font-semibold text-(--color-background) shadow-[0_12px_25px_rgba(87,16,32,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(87,16,32,0.32)]"
+            className="h-12 cursor-pointer rounded-2xl bg-(--color-highlight) px-5 py-2 text-lg font-semibold text-(--color-background) shadow-[0_12px_25px_rgba(87,16,32,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(87,16,32,0.32)]"
           >
             {t("navbar.reservationBtn")}
           </button>
-
-          <a
-            href={`tel:${Restaurant_Phone}`}
-            className="flex items-center gap-3 text-(--color-highlight)"
-            aria-label={`Call ${Restaurant_Phone}`}
-          >
-            <span className="rounded-full border border-(--color-highlight)/20 bg-white/40 p-2.5">
-              <LuUtensilsCrossed size={21} />
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-xs font-medium uppercase tracking-[0.16em] text-(--color-text-main)/55">
-                Call Now
-              </span>
-              <span className="text-[2rem] font-bold tracking-tight">{Restaurant_Phone}</span>
-            </span>
-          </a>
         </div>
 
         <LangDropdown
@@ -100,11 +92,12 @@ export default function Navbar({ navigateToSection }) {
 
         <div className="flex items-center gap-2 lg:hidden">
           <a
-            href={`tel:${Restaurant_Phone}`}
-            aria-label={`Call ${Restaurant_Phone}`}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-(--color-highlight)/25 text-(--color-highlight)"
+            href="https://www.thuisbezorgd.nl/menu/belqees-restaurant-cafe-mtaam-okafyh-blkys?pemid=mini"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="h-9 cursor-pointer rounded-2xl bg-(--color-highlight) px-5 py-2 text-lg font-semibold text-(--color-background) shadow-[0_12px_25px_rgba(87,16,32,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(87,16,32,0.32)]"
           >
-            <LuPhoneCall size={17} />
+            <img src="/thuisbezorgd-logo-white.svg" className="h-full w-full" />
           </a>
           <button
             type="button"
@@ -113,25 +106,26 @@ export default function Navbar({ navigateToSection }) {
           >
             {t("navbar.reservationBtn")}
           </button>
-
-          <LangDropdown compact value={lang} options={languages} onChange={handleLangChange} />
         </div>
       </div>
 
-      <div className="border-t border-black/5 px-3 pb-3 pt-2 lg:hidden">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
+      <div className="border-t border-black/5 px-3 pb-3 pt-2 lg:hidden overflow-x-auto overflow-y-hidden">
+        <div className="mx-auto flex min-w-max max-w-7xl flex-nowrap items-center justify-start gap-4 whitespace-nowrap">
           {navSections.map(section => (
             <button
               key={section}
               type="button"
               onClick={() => navigateToSection(section)}
               className={
-                "cursor-pointer text-sm font-semibold tracking-wide text-(--color-text-main)"
+                "shrink-0 cursor-pointer text-sm font-semibold tracking-wide text-(--color-text-main)"
               }
             >
               {t(`navbar.${section}`)}
             </button>
           ))}
+          <div className="shrink-0">
+            <LangDropdown compact value={lang} options={languages} onChange={handleLangChange} />
+          </div>
         </div>
       </div>
     </nav>

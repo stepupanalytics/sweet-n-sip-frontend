@@ -43,7 +43,7 @@
     ]
   },
   "about": {
-    "eyebrow": "Over Belqees",
+    "eyebrow": "Over",
     "heading": "Jemenitische smaken, geserveerd met traditie",
     "videoAriaLabel": "Sfeer in restaurant Belqees",
     "storyLabel": "Culinair Verhaal",
@@ -73,6 +73,7 @@
     ]
   },
   "menu": {
+    "eyebrow": "Menu",
     "title": "Jemenitische Klassiekers, Dagelijks Vers Bereid",
     "tabs": {
       "starters": "Voorgerechten",

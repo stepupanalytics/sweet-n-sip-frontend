@@ -51,9 +51,9 @@ export default function Contact() {
             <p className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
               {t("contactSection.kvkLabel")} {Restaurant_KVK}
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
+            <h1 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
               {displayRestaurantName}
-            </h2>
+            </h1>
           </div>
 
           <div className="mt-10 rounded-2xl border border-(--color-highlight)/10 bg-(--color-background)/55 px-5 py-6 sm:px-7">

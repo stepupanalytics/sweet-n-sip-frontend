@@ -43,7 +43,7 @@
     ]
   },
   "about": {
-    "eyebrow": "About Belqees",
+    "eyebrow": "About",
     "heading": "Yemeni Flavours, Served With Tradition",
     "videoAriaLabel": "Belqees restaurant ambience",
     "storyLabel": "Culinary Story",
@@ -73,6 +73,7 @@
     ]
   },
   "menu": {
+    "eyebrow": "Menu",
     "title": "Yemeni Classics, Crafted Fresh Daily",
     "tabs": {
       "starters": "Starters",

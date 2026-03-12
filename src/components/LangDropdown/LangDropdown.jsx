@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { LuChevronDown, LuChevronUp } from "react-icons/lu";
 
 const defaultOptions = [
@@ -27,6 +28,9 @@ export default function LangDropdown({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const buttonRef = useRef(null);
+  const menuRef = useRef(null);
+  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0, width: 0 });
 
   const selectedLanguage = useMemo(
     () => options.find(language => language.code === value) || options[0],
@@ -35,7 +39,10 @@ export default function LangDropdown({
 
   useEffect(() => {
     const handleOutsideClick = event => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      const clickedTrigger = containerRef.current?.contains(event.target);
+      const clickedMenu = menuRef.current?.contains(event.target);
+
+      if (!clickedTrigger && !clickedMenu) {
         setIsOpen(false);
       }
     };
@@ -64,9 +71,90 @@ export default function LangDropdown({
     setIsOpen(false);
   };
 
+  useLayoutEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const updateMenuPosition = () => {
+      const rect = buttonRef.current?.getBoundingClientRect();
+
+      if (!rect) {
+        return;
+      }
+
+      const viewportPadding = compact ? 8 : 12;
+      const menuWidth = Math.min(compact ? 224 : 240, window.innerWidth - viewportPadding * 2);
+      const left = Math.min(
+        window.innerWidth - menuWidth - viewportPadding,
+        Math.max(viewportPadding, rect.right - menuWidth)
+      );
+
+      setMenuPosition({
+        top: rect.bottom + 8,
+        left,
+        width: menuWidth,
+      });
+    };
+
+    updateMenuPosition();
+    window.addEventListener("resize", updateMenuPosition);
+    window.addEventListener("scroll", updateMenuPosition, true);
+
+    return () => {
+      window.removeEventListener("resize", updateMenuPosition);
+      window.removeEventListener("scroll", updateMenuPosition, true);
+    };
+  }, [compact, isOpen]);
+
+  const menu = (
+    <div
+      ref={menuRef}
+      role="menu"
+      className="fixed z-60 rounded-[1.4rem] border border-[#d8cdbe] bg-[#f2f0eb] p-2 shadow-[0_18px_36px_rgba(42,30,31,0.18)]"
+      style={{
+        top: menuPosition.top,
+        left: menuPosition.left,
+        width: menuPosition.width,
+      }}
+    >
+      {options.map(language => {
+        const isSelected = selectedLanguage.code === language.code;
+
+        return (
+          <button
+            key={language.code}
+            type="button"
+            role="menuitem"
+            onClick={() => handleSelectLanguage(language.code)}
+            className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-(--color-text-main) transition duration-200 ${
+              isSelected ? "bg-[#e7e2d6]" : "hover:bg-[#eae5da]"
+            }`}
+          >
+            <span
+              className={`inline-flex items-center justify-center rounded-full bg-white shadow-[0_4px_10px_rgba(87,16,32,0.08)] ${
+                compact ? "h-6 w-6" : "h-7 w-7"
+              }`}
+            >
+              <img
+                src={language.flagSrc}
+                alt={language.flagAlt}
+                className={`${compact ? "h-3.5 w-4" : "h-4 w-5"} rounded-sm`}
+              />
+            </span>
+            <span className={`${compact ? "text-[0.98rem]" : "text-[1.06rem]"} font-medium`}>
+              {language.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <div ref={containerRef} className={`relative ${className}`}>
       <button
+        ref={buttonRef}
         type="button"
         aria-label="Select language"
         aria-expanded={isOpen}
@@ -98,48 +186,7 @@ export default function LangDropdown({
           <LuChevronDown size={compact ? 16 : 18} className="text-(--color-text-main)/75" />
         )}
       </button>
-
-      <div
-        role="menu"
-        className={`absolute right-0 z-50 mt-2 rounded-[1.4rem] border border-[#d8cdbe] bg-[#f2f0eb] p-2 shadow-[0_18px_36px_rgba(42,30,31,0.18)] transition duration-200 ${
-          compact ? "w-[min(14rem,calc(100vw-1rem))]" : "w-[min(15rem,calc(100vw-1.5rem))]"
-        } ${
-          isOpen
-            ? "pointer-events-auto translate-y-0 opacity-100"
-            : "pointer-events-none -translate-y-1 opacity-0"
-        }`}
-      >
-        {options.map(language => {
-          const isSelected = selectedLanguage.code === language.code;
-
-          return (
-            <button
-              key={language.code}
-              type="button"
-              role="menuitem"
-              onClick={() => handleSelectLanguage(language.code)}
-              className={`flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-left text-(--color-text-main) transition duration-200 ${
-                isSelected ? "bg-[#e7e2d6]" : "hover:bg-[#eae5da]"
-              }`}
-            >
-              <span
-                className={`inline-flex items-center justify-center rounded-full bg-white shadow-[0_4px_10px_rgba(87,16,32,0.08)] ${
-                  compact ? "h-6 w-6" : "h-7 w-7"
-                }`}
-              >
-                <img
-                  src={language.flagSrc}
-                  alt={language.flagAlt}
-                  className={`${compact ? "h-3.5 w-4" : "h-4 w-5"} rounded-sm`}
-                />
-              </span>
-              <span className={`${compact ? "text-[0.98rem]" : "text-[1.06rem]"} font-medium`}>
-                {language.label}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+      {isOpen ? createPortal(menu, document.body) : null}
     </div>
   );
 }

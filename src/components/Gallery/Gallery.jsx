@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { Restaurant_Name } from "../../utils/constants";
 
 const bigImages = ["ambience1.jpg", "food16.jpg"];
 const smallImages = [
@@ -55,9 +56,9 @@ export default function Gallery() {
 
       <div className="relative mx-auto w-full max-w-7xl space-y-10 sm:space-y-12">
         <header className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
-            {t("gallery.eyebrow")}
-          </p>
+          <h1 className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
+            {Restaurant_Name} {t("gallery.eyebrow")}
+          </h1>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
             {t("gallery.heading")}
           </h2>

@@ -1,5 +1,6 @@
 import { LuCookingPot, LuLeaf, LuTimer } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
+import { Restaurant_Name } from "../../utils/constants";
 
 const flavorIcons = [LuTimer, LuLeaf, LuCookingPot];
 
@@ -25,9 +26,9 @@ export default function About() {
 
       <div className="relative mx-auto w-full max-w-7xl">
         <header className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-(--color-text-highlight) sm:text-base">
-            {t("about.eyebrow")}
-          </p>
+          <h1 className="text-sm font-semibold uppercase tracking-[0.25em] text-(--color-text-highlight) sm:text-base">
+            {t("about.eyebrow")} {Restaurant_Name}
+          </h1>
           <h2 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
             {t("about.heading")}
           </h2>

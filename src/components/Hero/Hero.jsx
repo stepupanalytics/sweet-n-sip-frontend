@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowRight, LuSparkles } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 
-const AUTO_PLAY_DELAY = 10000;
+const AUTO_PLAY_DELAY = 5000;
 
 const slideMedia = [
   { imageSrc: "/hero-bg1.png" },
@@ -48,6 +48,7 @@ export default function Hero({ navigateToSection }) {
   const translatedSlides = t("hero.slides", { returnObjects: true });
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const hasStartedAutoplayRef = useRef(false);
 
   const slides = useMemo(() => {
     const sourceSlides = Array.isArray(translatedSlides) ? translatedSlides : fallbackSlides;
@@ -70,6 +71,7 @@ export default function Hero({ navigateToSection }) {
     if (isPaused) return undefined;
 
     const intervalId = window.setInterval(() => {
+      hasStartedAutoplayRef.current = true;
       setActiveSlideIndex(previous => (previous + 1) % slides.length);
     }, AUTO_PLAY_DELAY);
 
@@ -88,6 +90,15 @@ export default function Hero({ navigateToSection }) {
     setActiveSlideIndex(index);
   };
 
+  const handleMouseEnter = () => {
+    if (!hasStartedAutoplayRef.current) return;
+    setIsPaused(true);
+  };
+
+  const handleMouseLeave = () => {
+    setIsPaused(false);
+  };
+
   return (
     <section
       id="home"
@@ -101,8 +112,8 @@ export default function Hero({ navigateToSection }) {
 
       <div
         className="relative h-[80vh] w-full overflow-hidden bg-(--color-component-background)"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
         {slides.map((slide, index) => (
           <img
@@ -196,6 +207,11 @@ export default function Hero({ navigateToSection }) {
                                 ? "w-full transition-[width] duration-10000 ease-linear"
                                 : "w-0 transition-none"
                             }`}
+                            style={
+                              activeSlideIndex === indicatorIndex
+                                ? { transitionDuration: `${AUTO_PLAY_DELAY}ms` }
+                                : undefined
+                            }
                           />
                         </span>
                       </button>

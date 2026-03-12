@@ -17,7 +17,7 @@ function App() {
     const element = document.getElementById(id);
     if (!element) return false;
 
-    const navbarHeight = window.innerWidth <= 768 ? 90 : 0.15 * window.innerHeight;
+    const navbarHeight = window.innerWidth <= 768 ? 110 : 0.15 * window.innerHeight;
 
     window.scrollTo({
       top: element.offsetTop - navbarHeight,
