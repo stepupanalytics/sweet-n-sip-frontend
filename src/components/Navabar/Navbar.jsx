@@ -71,7 +71,11 @@ export default function Navbar({ navigateToSection }) {
             rel="noopener noreferrer"
             className="h-12 cursor-pointer rounded-2xl bg-(--color-highlight) px-5 py-2 text-lg font-semibold text-(--color-background) shadow-[0_12px_25px_rgba(87,16,32,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_30px_rgba(87,16,32,0.32)]"
           >
-            <img src="/thuisbezorgd-logo-white.svg" className="h-full w-full" />
+            <img
+              src="/thuisbezorgd-logo-white.svg"
+              alt="Thuisbezorgd logo"
+              className="h-full w-full"
+            />
           </a>
           <button
             type="button"
