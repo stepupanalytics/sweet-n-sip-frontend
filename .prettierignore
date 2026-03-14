@@ -9,6 +9,6 @@
 
 .gitignore
 .git
-deploye.yml
+deploy.yml
 
 /public

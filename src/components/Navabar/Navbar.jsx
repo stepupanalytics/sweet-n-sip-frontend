@@ -35,7 +35,7 @@ export default function Navbar({ navigateToSection }) {
       id="navbar"
       className="sticky top-0 z-50 border-b border-black/5 bg-(--color-background)/95 backdrop-blur-md"
     >
-      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 md:gap-4 px-4 py-3 sm:px-6 lg:px-10">
         <button
           type="button"
           className="cursor-pointer rounded-full"
@@ -86,13 +86,6 @@ export default function Navbar({ navigateToSection }) {
           </button>
         </div>
 
-        <LangDropdown
-          value={lang}
-          options={languages}
-          onChange={handleLangChange}
-          className="hidden lg:block"
-        />
-
         <div className="flex items-center gap-2 lg:hidden">
           <a
             href="https://www.thuisbezorgd.nl/menu/belqees-restaurant-cafe-mtaam-okafyh-blkys?pemid=mini"
@@ -110,25 +103,30 @@ export default function Navbar({ navigateToSection }) {
             {t("navbar.reservationBtn")}
           </button>
         </div>
+
+        <LangDropdown
+          value={lang}
+          options={languages}
+          onChange={handleLangChange}
+          compactOnMobile
+          className="shrink-0"
+        />
       </div>
 
-      <div className="border-t border-black/5 px-3 pb-3 pt-2 lg:hidden overflow-x-auto overflow-y-hidden">
-        <div className="mx-auto flex min-w-max max-w-7xl flex-nowrap items-center justify-start gap-4 whitespace-nowrap">
+      <div className="border-t border-black/5 px-3 pb-3 pt-2 lg:hidden">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
           {navSections.map(section => (
             <button
               key={section}
               type="button"
               onClick={() => navigateToSection(section)}
               className={
-                "shrink-0 cursor-pointer text-sm font-semibold tracking-wide text-(--color-text-main)"
+                "cursor-pointer text-sm font-semibold tracking-wide text-(--color-text-main)"
               }
             >
               {t(`navbar.${section}`)}
             </button>
           ))}
-          <div className="shrink-0">
-            <LangDropdown compact value={lang} options={languages} onChange={handleLangChange} />
-          </div>
         </div>
       </div>
     </nav>

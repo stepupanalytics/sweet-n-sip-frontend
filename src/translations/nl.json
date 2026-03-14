@@ -5,10 +5,10 @@
     "menu": "Menukaart",
     "gallery": "Galerij",
     "contact": "Contact",
-    "reservationBtn": "Reserveer een tafel"
+    "reservationBtn": "Reservering"
   },
   "hero": {
-    "primaryCta": "Reserveer een tafel",
+    "primaryCta": "Reservering",
     "secondaryCta": "Bekijk galerij",
     "currentSlideLabel": "Nu Uitgelicht",
     "slideIndicatorAria": "Toon slide {{index}}",

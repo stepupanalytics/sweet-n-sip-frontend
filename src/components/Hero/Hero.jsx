@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowRight, LuSparkles } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 
-const AUTO_PLAY_DELAY = 5000;
+const AUTO_PLAY_DELAY = 10000;
 
 const slideMedia = [
   { imageSrc: "/hero-bg1.png" },

@@ -5,10 +5,10 @@
     "menu": "Menu",
     "gallery": "Gallery",
     "contact": "Contact",
-    "reservationBtn": "Reserve a Table"
+    "reservationBtn": "Reservation"
   },
   "hero": {
-    "primaryCta": "Reserve a Table",
+    "primaryCta": "Reservation",
     "secondaryCta": "Explore Gallery",
     "currentSlideLabel": "Featured Right Now",
     "slideIndicatorAria": "Show slide {{index}}",

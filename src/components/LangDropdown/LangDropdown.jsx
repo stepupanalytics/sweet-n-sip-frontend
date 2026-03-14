@@ -24,6 +24,7 @@ export default function LangDropdown({
   options = defaultOptions,
   onChange,
   compact = false,
+  compactOnMobile = false,
   className = "",
 }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -83,8 +84,12 @@ export default function LangDropdown({
         return;
       }
 
-      const viewportPadding = compact ? 8 : 12;
-      const menuWidth = Math.min(compact ? 224 : 240, window.innerWidth - viewportPadding * 2);
+      const isCompactViewport = compact || (compactOnMobile && window.innerWidth < 1024);
+      const viewportPadding = isCompactViewport ? 8 : 12;
+      const menuWidth = Math.min(
+        isCompactViewport ? 224 : 240,
+        window.innerWidth - viewportPadding * 2
+      );
       const left = Math.min(
         window.innerWidth - menuWidth - viewportPadding,
         Math.max(viewportPadding, rect.right - menuWidth)
@@ -105,7 +110,7 @@ export default function LangDropdown({
       window.removeEventListener("resize", updateMenuPosition);
       window.removeEventListener("scroll", updateMenuPosition, true);
     };
-  }, [compact, isOpen]);
+  }, [compact, compactOnMobile, isOpen]);
 
   const menu = (
     <div
@@ -133,16 +138,26 @@ export default function LangDropdown({
           >
             <span
               className={`inline-flex items-center justify-center rounded-full bg-white shadow-[0_4px_10px_rgba(87,16,32,0.08)] ${
-                compact ? "h-6 w-6" : "h-7 w-7"
+                compact ? "h-6 w-6" : compactOnMobile ? "h-6 w-6 lg:h-7 lg:w-7" : "h-7 w-7"
               }`}
             >
               <img
                 src={language.flagSrc}
                 alt={language.flagAlt}
-                className={`${compact ? "h-3.5 w-4" : "h-4 w-5"} rounded-sm`}
+                className={`${
+                  compact ? "h-3.5 w-4" : compactOnMobile ? "h-3.5 w-4 lg:h-4 lg:w-5" : "h-4 w-5"
+                } rounded-sm`}
               />
             </span>
-            <span className={`${compact ? "text-[0.98rem]" : "text-[1.06rem]"} font-medium`}>
+            <span
+              className={`${
+                compact
+                  ? "text-[0.98rem]"
+                  : compactOnMobile
+                    ? "text-[0.98rem] lg:text-[1.06rem]"
+                    : "text-[1.06rem]"
+              } font-medium`}
+            >
               {language.label}
             </span>
           </button>
@@ -161,29 +176,51 @@ export default function LangDropdown({
         aria-haspopup="menu"
         onClick={() => setIsOpen(prev => !prev)}
         className={`inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#d8cdbe] bg-[#ece7dc] text-(--color-text-main) shadow-[0_6px_14px_rgba(87,16,32,0.08)] transition duration-200 hover:border-(--color-highlight)/30 hover:bg-[#f1ece2] ${
-          compact ? "px-2.5 py-1.5" : "px-4 py-2.5"
+          compact
+            ? "px-2.5 py-1.5"
+            : compactOnMobile
+              ? "px-2.5 py-1.5 lg:px-4 lg:py-2.5"
+              : "px-4 py-2.5"
         }`}
       >
         <span
           className={`inline-flex items-center justify-center rounded-full bg-white shadow-[0_4px_10px_rgba(87,16,32,0.08)] ${
-            compact ? "h-6 w-6" : "h-7 w-7"
+            compact ? "h-6 w-6" : compactOnMobile ? "h-6 w-6 lg:h-7 lg:w-7" : "h-7 w-7"
           }`}
         >
           <img
             src={selectedLanguage.flagSrc}
             alt={selectedLanguage.flagAlt}
-            className={`${compact ? "h-3.5 w-4" : "h-4 w-5"} rounded-sm`}
+            className={`${
+              compact ? "h-3.5 w-4" : compactOnMobile ? "h-3.5 w-4 lg:h-4 lg:w-5" : "h-4 w-5"
+            } rounded-sm`}
           />
         </span>
 
-        <span className={`font-semibold tracking-wide ${compact ? "text-sm" : "text-[1.05rem]"}`}>
-          {selectedLanguage.shortLabel}
-        </span>
+        {!compact ? (
+          <span
+            className={
+              compactOnMobile
+                ? "hidden text-[1.05rem] font-semibold tracking-wide lg:inline"
+                : "text-[1.05rem] font-semibold tracking-wide"
+            }
+          >
+            {selectedLanguage.shortLabel}
+          </span>
+        ) : null}
 
         {isOpen ? (
-          <LuChevronUp size={compact ? 16 : 18} className="text-(--color-text-main)/75" />
+          <LuChevronUp
+            className={`text-(--color-text-main)/75 ${
+              compact ? "h-4 w-4" : compactOnMobile ? "h-4 w-4 lg:h-4.5 lg:w-4.5" : "h-4.5 w-4.5"
+            }`}
+          />
         ) : (
-          <LuChevronDown size={compact ? 16 : 18} className="text-(--color-text-main)/75" />
+          <LuChevronDown
+            className={`text-(--color-text-main)/75 ${
+              compact ? "h-4 w-4" : compactOnMobile ? "h-4 w-4 lg:h-4.5 lg:w-4.5" : "h-4.5 w-4.5"
+            }`}
+          />
         )}
       </button>
       {isOpen ? createPortal(menu, document.body) : null}

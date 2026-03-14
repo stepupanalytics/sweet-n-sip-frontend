@@ -1,7 +1,6 @@
-import { LuFacebook, LuInstagram, LuMail, LuMapPin, LuPhone, LuTwitter } from "react-icons/lu";
-import { TbBrandTiktok } from "react-icons/tb";
+import { LuInstagram, LuMail, LuMapPin, LuPhone } from "react-icons/lu";
+import { TbBrandTiktok, TbBrandWhatsapp } from "react-icons/tb";
 import {
-  Facebook_Url,
   Instagram_Url,
   navSections,
   Restaurant_Address,
@@ -9,15 +8,14 @@ import {
   Restaurant_Name,
   Restaurant_Phone,
   Tiktok_Url,
-  Twitter_Url,
+  Whatsapp_Url,
 } from "../../utils/constants";
 import { useTranslation } from "react-i18next";
 
 const socialLinks = [
   { label: "Instagram", href: Instagram_Url, icon: <LuInstagram size={20} /> },
   { label: "Tiktok", href: Tiktok_Url, icon: <TbBrandTiktok size={20} /> },
-  { label: "Facebook", href: Facebook_Url, icon: <LuFacebook size={20} /> },
-  { label: "Twitter", href: Twitter_Url, icon: <LuTwitter size={20} /> },
+  { label: "Whatsapp", href: Whatsapp_Url, icon: <TbBrandWhatsapp size={20} /> },
 ];
 
 export default function Footer({ navigateToSection }) {
