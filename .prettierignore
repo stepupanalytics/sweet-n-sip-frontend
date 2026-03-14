@@ -3,10 +3,12 @@
 .env.*
 
 /node_modules
+/.github
 
 ./dist
 
 .gitignore
 .git
+deploye.yml
 
 /public
