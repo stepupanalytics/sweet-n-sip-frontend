@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Image } from "antd";
 import { useTranslation } from "react-i18next";
 import MENU_TABS from "../../utils/menuData";
 import { Restaurant_Name } from "../../utils/constants";
@@ -62,52 +61,35 @@ export default function Menu() {
               })}
             </h3>
 
-            <Image.PreviewGroup>
-              <div className="grid grid-cols-1 gap-4 sm:gap-5 xl:grid-cols-2">
-                {selectedCategoryTab.items.map((item, index) => (
-                  <article
-                    key={`${activeCategory}-${item.id}`}
-                    className="group relative h-44 overflow-hidden rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/72 shadow-[0_14px_28px_rgba(87,16,32,0.13)] backdrop-blur-sm transition-colors duration-200 hover:border-(--color-highlight)/25 sm:h-48 lg:h-50"
-                  >
-                    <div className="flex h-full flex-row-reverse items-stretch justify-between">
-                      <div className="relative h-full w-32 shrink-0 border-l border-(--color-highlight)/14 sm:w-36 lg:w-44">
-                        <Image
-                          src={item.image}
-                          alt={t(`menu.${activeCategory}.${item.name}`, {
-                            defaultValue: item.name,
-                          })}
-                          preview
-                          fallback={`/Images/food${(index % 21) + 1}.jpg`}
-                          rootClassName="!block h-full w-full"
-                          style={{
-                            width: "100%",
-                            height: "100%",
-                            objectFit: "cover",
-                          }}
-                          className="h-full w-full brightness-[0.97] transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                      </div>
-
-                      <div className="flex flex-1 flex-col gap-1 p-2.5 sm:p-3 lg:p-4">
-                        <h4 className="m-0 text-[1.12rem] leading-tight font-semibold text-(--color-text-main) lg:text-[1.2rem]">
-                          {t(`menu.${activeCategory}.${item.name}`, { defaultValue: item.name })}
-                        </h4>
-
-                        <p className="m-0 text-[1.95rem] leading-none font-bold text-(--color-highlight) lg:text-2xl">
-                          &euro; {Number(item.price).toFixed(2)}
-                        </p>
-
-                        <p className="mt-0.5 max-w-[32ch] text-[0.95rem] leading-relaxed text-(--color-text-main)/80 lg:text-[0.98rem]">
-                          {t(`menu.${activeCategory}.${item.description}`, {
-                            defaultValue: item.description,
-                          })}
-                        </p>
-                      </div>
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-2">
+              {selectedCategoryTab.items.map(item => (
+                <article
+                  key={`${activeCategory}-${item.id}`}
+                  className="group relative flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-linear-to-br from-(--color-background)/90 to-(--color-background)/70 shadow-[0_8px_24px_rgba(87,16,32,0.12)] backdrop-blur-sm transition-all duration-300 hover:shadow-[0_16px_36px_rgba(87,16,32,0.2)] hover:border-(--color-highlight)/30 hover:scale-105"
+                >
+                  {/* Header Section */}
+                  <div className="flex items-center gap-2 justify-between border-b border-(--color-highlight)/10 px-3 py-2 sm:px-4 sm:py-2.5">
+                    <h4 className="m-0 flex-1 text-sm font-bold tracking-tight text-(--color-text-main) sm:text-base">
+                      {t(`menu.${activeCategory}.${item.name}`, { defaultValue: item.name })}
+                    </h4>
+                    <div className="shrink-0 rounded-lg bg-(--color-highlight)/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
+                      <p className="m-0 whitespace-nowrap text-sm font-bold text-(--color-highlight) sm:text-base">
+                        &euro; {Number(item.price).toFixed(2)}
+                      </p>
                     </div>
-                  </article>
-                ))}
-              </div>
-            </Image.PreviewGroup>
+                  </div>
+
+                  {/* Description Section */}
+                  <div className="flex-1 px-3 py-2 sm:px-4 sm:py-2.5">
+                    <p className="m-0 text-xs leading-relaxed text-(--color-text-main)/85 line-clamp-2 sm:text-[0.85rem]">
+                      {t(`menu.${activeCategory}.${item.description}`, {
+                        defaultValue: item.description,
+                      })}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </div>
