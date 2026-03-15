@@ -1,4 +1,4 @@
-{
+﻿{
   "navbar": {
     "home": "Startpagina",
     "about": "Over ons",
@@ -191,5 +191,77 @@
         "body": "Dit privacybeleid kan worden aangepast wanneer operationele behoeften, dienstverleners of wettelijke vereisten veranderen. De versie die op deze pagina is gepubliceerd, is de versie die van toepassing is."
       }
     }
+  },
+  "reviews": {
+    "eyebrow": "Gastrecensies",
+    "heading": "Wat gasten het meest bijblijft",
+    "description": "Een verzameling mooie woorden van gasten die terugdenken aan de sfeer, de gastvrijheid en het comfort van de Jemenitische keuken.",
+    "featuredLabel": "Uitgelichte recensie",
+    "stats": {
+      "shown": "Getoonde recensies",
+      "fiveStar": "Vijfsterrenreviews",
+      "average": "Gemiddelde in deze set"
+    },
+    "controls": {
+      "previous": "Vorige recensies",
+      "next": "Volgende recensies"
+    },
+    "summary": {
+      "label": "Momentopname van Google-recensies",
+      "avgRating": "4.8",
+      "totalReviews": "1078 Google-recensies"
+    },
+    "data": [
+      {
+        "name": "rabia Zulfiqar",
+        "rating": "5",
+        "message": "Ik ontdekte dit prachtige restaurant tijdens mijn korte trip naar Amsterdam en het maakte de verwachtingen waar... geweldige vibe en authentiek Jemenitisch eten en Adeni chai. De service was ook dik in orde, waardoor de hele ervaring een prachtige afsluiting van mijn reis was. Kom zeker terug als ik de kans krijg."
+      },
+      {
+        "name": "Mohammad Fadhl",
+        "rating": "5",
+        "message": "Eigenlijk is het een geweldig restaurant; de sfeer is erg prettig, het heeft een mix van traditionele inrichting, Jemenitische en Europese stijl en interessante details. De medewerkers begroetten ons op een aangename en oprechte manier - warm maar niet overdreven. Zijn aanpak was professioneel, rustig en gaf een gevoel van vertrouwen en respect. Zijn ontvangst toonde echte professionaliteit en liet ons welkom voelen zonder formaliteiten of overdreven gedrag. Het eten is heerlijk; ik probeerde het ZURBIAN-gerecht, AREEKA en YEMENI THEE. Ik raad je aan het restaurant te bezoeken."
+      },
+      {
+        "name": "Dheya Albarhami",
+        "rating": "5",
+        "message": "Een onvergetelijke ervaring, mijn eerste en zeker niet mijn laatste. De zeevruchten en voorgerechten waren buitengewoon, en de rijst was echt iets bijzonders. Je voelde je alsof je in Jemen of Saoedi-Arabie was. Dank aan het personeel en de leiding van het restaurant."
+      },
+      {
+        "name": "Mike Lohse",
+        "rating": "5",
+        "message": "Het eten was absoluut heerlijk en de prijzen zijn redelijk. De service was goed en vriendelijk. Het restaurant heeft een meer informele, lokale sfeer in plaats van een chique ambiance, wat ik persoonlijk prettig vond. Ik zou het zeker aanraden aan iedereen die van zeevruchten met rijst houdt. Als er een pittige tomatensaus beschikbaar zou zijn, zou het eten nog beter zijn."
+      },
+      {
+        "name": "Cat 80",
+        "rating": "5",
+        "message": "Ik zag dit restaurant voorbijlopen en was nieuwsgierig. De eerste keer dat we erheen gingen waren we stomverbaasd over het eten; het was heerlijk. Een paar keer afgehaald en de kwaliteit van het eten is altijd consequent goed geweest! Het personeel is aardig en vriendelijk en ik kan alleen aanraden het zelf uit te proberen; je zult niet teleurgesteld zijn."
+      },
+      {
+        "name": "Mina Ghadimi",
+        "rating": "4",
+        "message": "Het eten was geweldig! Heerlijk! Er waren wel wat problemen met de service: sommige gerechten waren niet beschikbaar en sommige gerechten kwamen erg laat omdat we met een grote groep waren. Ze waren echter erg vriendelijk en probeerden de situatie goed op te lossen. Hun grote gemengde voorgerechtenbord en hun brood waren fantastisch! Mis het niet om het te proberen!"
+      },
+      {
+        "name": "Suzanne Rastovac",
+        "rating": "5",
+        "message": "Mijn vriendin en ik hadden een absoluut geweldige ervaring bij het Jemenitische restaurant Belqees. De sfeer is warm en uitnodigend, met prachtige decoraties en muziek die je het gevoel geven dat je iemands gezellige woonkamer bezoekt in plaats van een restaurant. Het eten is echt fantastisch. Elk gerecht zat vol smaak en was met veel zorg bereid. De gastvrijheid was vriendelijk en oprecht, waardoor we ons de hele avond zeer welkom voelden. Speciale vermelding voor het platbrood: perfect gebakken, heerlijk gekruid en zo royaal van portie dat we de restjes dagenlang thuis konden eten. Belqees is een absolute parel en heeft meteen een plek veroverd bovenaan mijn lijst met favoriete restaurants. Ik kan het van harte aanraden aan iedereen die op zoek is naar authentiek, heerlijk eten en een warme, memorabele eetervaring."
+      },
+      {
+        "name": "David P.",
+        "rating": "5",
+        "message": "De plek voor heerlijk Jemenitisch eten! Ik ben er twee keer geweest en beide keren was de ervaring geweldig. De porties zijn royaal, het vlees zo mals en het brood fenomenaal. Ondanks dat ik een paar Jemenitische restaurants in Saoedi-Arabie heb geprobeerd, is deze met afstand de beste."
+      },
+      {
+        "name": "Fahad Siddiqui",
+        "rating": "5",
+        "message": "Heb de Madfoon geprobeerd (ja, ik weet dat het meestal met gewone witte rijst wordt geserveerd, maar ik ging rebels en combineerde het met Mandi-rijst). Geen spijt - het eten was heerlijk en de service van Usama was perfect. Eerlijk gezegd had ik niet meer kunnen vragen... behalve misschien een tweede maag."
+      },
+      {
+        "name": "Hassan Mneimneh",
+        "rating": "5",
+        "message": "De beste plek die ik in Amsterdam heb bezocht; het neemt je mee naar een andere eetervaring die niet te weerstaan is."
+      }
+    ]
   }
 }

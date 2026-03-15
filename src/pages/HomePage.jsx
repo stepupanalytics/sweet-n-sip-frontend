@@ -8,12 +8,14 @@ import MenuSkeleton from "../components/Menu/MenuSkeleton";
 import GallerySkeleton from "../components/Gallery/GallerySkeleton";
 import ReservationSkeleton from "../components/Reservation/ReservationSkeleton";
 import ContactSkeleton from "../components/Contact/ContactSkeleton";
+import ReviewsSkeleton from "../components/Reviews/ReviewsSkeleton";
 
 const About = lazy(() => import("../components/About/About"));
 const Menu = lazy(() => import("../components/Menu/Menu"));
 const Gallery = lazy(() => import("../components/Gallery/Gallery"));
 const Reservation = lazy(() => import("../components/Reservation/Reservation"));
 const Contact = lazy(() => import("../components/Contact/Contact"));
+const Reviews = lazy(() => import("../components/Reviews/Reviews"));
 
 export default function HomePage({ navigateToSection }) {
   return (
@@ -37,6 +39,10 @@ export default function HomePage({ navigateToSection }) {
       <Strip />
       <Suspense fallback={<ContactSkeleton />}>
         <Contact />
+      </Suspense>
+      <Strip />
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <Reviews />
       </Suspense>
     </>
   );

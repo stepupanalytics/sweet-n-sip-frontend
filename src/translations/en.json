@@ -1,4 +1,4 @@
-{
+﻿{
   "navbar": {
     "home": "Home",
     "about": "About",
@@ -196,5 +196,77 @@
         "body": "This privacy policy may be revised when operational needs, service providers, or legal requirements change. The version published on this page is the version that applies."
       }
     }
+  },
+  "reviews": {
+    "eyebrow": "Guest Reviews",
+    "heading": "What Guests Remember Most",
+    "description": "A collection of kind words from diners who stayed for the atmosphere, the hospitality, and the comfort of Yemeni cooking.",
+    "featuredLabel": "Guest favorite",
+    "stats": {
+      "shown": "Testimonials shown",
+      "fiveStar": "Five-star reviews",
+      "average": "Average in this set"
+    },
+    "controls": {
+      "previous": "Previous reviews",
+      "next": "Next reviews"
+    },
+    "summary": {
+      "label": "Google review snapshot",
+      "avgRating": "4.8",
+      "totalReviews": "1078 Google Reviews"
+    },
+    "data": [
+      {
+        "name": "rabia Zulfiqar",
+        "rating": "5",
+        "message": "Found this lovely restaurant on my short trip to Amsterdam and it lived up to the expectation... amazing vibes and authentic Yemeni food and Adeni chai. The service was on point as well, making the whole experience a wonderful way to end my trip. Will defo come back to visit again if I have the opportunity."
+      },
+      {
+        "name": "Mohammad Fadhl",
+        "rating": "5",
+        "message": "Actually, its amazing restaurant, the restaurant atmosphere is so nice, it has mix traditional decoration, Yemeni style European style and interesting details. The employees greeted us with a pleasant and genuine manner - warm but not exaggerated. His approach was professional, calm, and gave a sense of confidence and respect. His reception reflected true professionalism and made us feel welcomed without any formality or overacting. The food is delicious, I tried ZURBIAN dish, AREEKA, YEMENI TEA. I recommend you visit the restaurant."
+      },
+      {
+        "name": "Dheya Albarhami",
+        "rating": "5",
+        "message": "An unforgettable experience, my first and certainly not my last. The seafood and appetizers were beyond amazing, and the rice was something else entirely. You felt like you were in Yemen or Saudi Arabia. Thank you to the restaurant staff and management."
+      },
+      {
+        "name": "Mike Lohse",
+        "rating": "5",
+        "message": "The food was absolutely delicious, and the prices are reasonable. The service was good and friendly. The restaurant has a more casual, local vibe rather than a fancy atmosphere, which I personally liked. I would definitely recommend it to anyone who enjoys seafood dishes with rice. If a spicy tomato-based sauce were available, the food would be even better."
+      },
+      {
+        "name": "Cat 80",
+        "rating": "5",
+        "message": "I've noticed this restaurant passing by and was curious about it. First time we went there we have been amazed by the food, it was delicious. Ordered a few times to take away and the quality of the food has always been consistently great! The staff is nice and friendly and I can only recommend to try it out by yourself, you will not be disappointed."
+      },
+      {
+        "name": "Mina Ghadimi",
+        "rating": "4",
+        "message": "The food was amazing! Delicious! There were some difficulties with the service, some food not available and some food coming very late as we were with a big group. However, they were so nice and tried to handle the situation well. Their large mixed appetiser plate and their bread were amazing! Don't miss trying it!"
+      },
+      {
+        "name": "Suzanne Rastovac",
+        "rating": "5",
+        "message": "My friend and I had an absolutely wonderful experience at Yemeni restaurant Belqees. The atmosphere is warm and inviting, with lovely decorations and music that make you feel as if you are visiting someone's cozy living room rather than a restaurant. The food is truly fantastic. Every dish was full of flavor and prepared with great care. The hospitality was friendly and genuine, making us feel very welcome throughout the evening. A special mention goes to the flatbread: perfectly baked, deliciously seasoned, and so generous in portion that we were able to enjoy the leftovers at home for days. Belqees is an absolute gem and has immediately earned a place at the very top of my list of favorite restaurants. I can wholeheartedly recommend it to anyone looking for authentic, delicious food and a warm, memorable dining experience."
+      },
+      {
+        "name": "David P.",
+        "rating": "5",
+        "message": "The place to go for delicious Yemeni food! I went twice, and both times the experience was great. The portions are generous, the meat so tender and the bread phenomenal. Despite having tried a few Yemeni restaurants in Saudi, this one is by far the best."
+      },
+      {
+        "name": "Fahad Siddiqui",
+        "rating": "5",
+        "message": "Tried the Madfoon (yes, I know it usually comes with plain white rice, but I went rogue and paired it with Mandi rice). Zero regrets - the food was delicious, and the service by Usama was spot on. Honestly, couldn't have asked for more... except maybe a second stomach."
+      },
+      {
+        "name": "Hassan Mneimneh",
+        "rating": "5",
+        "message": "The best place i visited in Amesterdam he will takento defrent experience of food which can not be resisted"
+      }
+    ]
   }
 }
