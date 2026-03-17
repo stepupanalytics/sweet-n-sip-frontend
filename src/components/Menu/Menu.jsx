@@ -33,22 +33,20 @@ export default function Menu() {
         </header>
 
         <div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
-          <aside className="order-1">
-            <div className="flex flex-wrap gap-2.5 sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 justify-center">
+          <aside className="order-1 min-w-0 max-w-full sm:overflow-hidden lg:w-fit lg:overflow-visible">
+            <div className="flex flex-nowrap gap-2.5 overflow-x-auto sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 lg:overflow-visible">
               {categories.map(cat => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setActiveCategory(cat)}
-                  className={`w-fit cursor-pointer rounded-xl border border-transparent px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 sm:px-5 lg:w-full lg:rounded-2xl lg:px-4 lg:py-3 ${
+                  className={`w-fit shrink-0 cursor-pointer rounded-xl border border-transparent px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 sm:px-5 lg:w-full lg:shrink lg:rounded-2xl lg:px-4 lg:py-3 ${
                     activeCategory === cat
-                      ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) shadow-[0_12px_20px_rgba(87,16,32,0.2)]"
+                      ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) md:shadow-[0_12px_20px_rgba(87,16,32,0.2)]"
                       : "border-(--color-highlight)/14 bg-(--color-background)/55 text-(--color-text-main)/86 hover:border-(--color-highlight)/30 hover:bg-(--color-background) hover:text-(--color-highlight)"
                   }`}
                 >
-                  {t(`menu.tabs.${cat}`, {
-                    defaultValue: cat.replaceAll("_", " "),
-                  })}
+                  {t(`menu.tabs.${cat}`)}
                 </button>
               ))}
             </div>
@@ -56,9 +54,7 @@ export default function Menu() {
 
           <div className="order-2">
             <h3 className="mb-4 border-b border-(--color-highlight)/14 pb-2 text-2xl font-semibold text-(--color-text-main) lg:mb-6">
-              {t(`menu.tabs.${activeCategory}`, {
-                defaultValue: activeCategory.replaceAll("_", " "),
-              })}
+              {t(`menu.tabs.${activeCategory}`)}
             </h3>
 
             <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-2">

@@ -72,17 +72,6 @@
       "Jemenitische Gastvrijheid"
     ]
   },
-  "menu": {
-    "eyebrow": "Menu",
-    "title": "Jemenitische Klassiekers, Dagelijks Vers Bereid",
-    "tabs": {
-      "starters": "Voorgerechten",
-      "main_dishes": "Hoofdgerechten",
-      "desserts": "Desserts",
-      "cold_drinks": "Koude Dranken",
-      "hot_drinks": "Warme Dranken"
-    }
-  },
   "gallery": {
     "eyebrow": "Galerij",
     "heading": "Warme sfeer, rijke gerechten",
@@ -263,5 +252,24 @@
         "message": "De beste plek die ik in Amsterdam heb bezocht; het neemt je mee naar een andere eetervaring die niet te weerstaan is."
       }
     ]
+  },
+
+  "menu": {
+    "eyebrow": "Menu",
+    "title": "Jemenitische Klassiekers, Dagelijks Vers Bereid",
+    "tabs": {
+      "salads": "Salades",
+      "side_dishes": "Bijgerechten",
+      "sharing_platters": "Deelplateaus",
+      "side_sharing_platters": "Bijgerecht Deelplateaus",
+      "meat_dishes": "Vleesgerechten",
+      "chicken_dishes": "Kipgerechten",
+      "fish_dishes": "Visgerechten",
+      "desserts": "Desserts",
+      "drinks": "Dranken",
+      "fresh_juices": "Verse Sappen",
+      "warm_drinks": "Warme Dranken",
+      "catering_and_whole_meals": "Catering en Complete Maaltijden"
+    }
   }
 }

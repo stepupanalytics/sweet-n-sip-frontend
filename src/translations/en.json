@@ -72,17 +72,6 @@
       "Yemeni Hospitality"
     ]
   },
-  "menu": {
-    "eyebrow": "Menu",
-    "title": "Yemeni Classics, Crafted Fresh Daily",
-    "tabs": {
-      "starters": "Starters",
-      "main_dishes": "Main Dishes",
-      "desserts": "Desserts",
-      "cold_drinks": "Cold Drinks",
-      "hot_drinks": "Hot Drinks"
-    }
-  },
   "gallery": {
     "eyebrow": "Gallery",
     "heading": "Warm Space, Rich Plates",
@@ -268,5 +257,24 @@
         "message": "The best place i visited in Amesterdam he will takento defrent experience of food which can not be resisted"
       }
     ]
+  },
+
+  "menu": {
+    "eyebrow": "Menu",
+    "title": "Yemeni Classics, Crafted Fresh Daily",
+    "tabs": {
+      "salads": "Salads",
+      "side_dishes": "Side Dishes",
+      "sharing_platters": "Sharing Platters",
+      "side_sharing_platters": "Side Sharing Platters",
+      "meat_dishes": "Meat Dishes",
+      "chicken_dishes": "Chicken Dishes",
+      "fish_dishes": "Fish Dishes",
+      "desserts": "Desserts",
+      "drinks": "Drinks",
+      "fresh_juices": "Fresh Juices",
+      "warm_drinks": "Warm Drinks",
+      "catering_and_whole_meals": "Catering and Whole Meals"
+    }
   }
 }
