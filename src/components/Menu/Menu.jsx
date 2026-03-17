@@ -13,6 +13,10 @@ export default function Menu() {
   const selectedCategoryTab = MENU_TABS.find(item => item.id === activeCategory) ??
     MENU_TABS[0] ?? { items: [] };
 
+  function openPdf() {
+    window.open("./belqees-menu.pdf", "_blank");
+  }
+
   return (
     <section
       className="relative min-h-screen overflow-hidden bg-(--color-component-background) px-4 py-10 sm:px-6 sm:py-12 md:px-8 lg:px-10 lg:py-16"
@@ -35,6 +39,15 @@ export default function Menu() {
         <div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
           <aside className="order-1 min-w-0 max-w-full sm:overflow-hidden lg:w-fit lg:overflow-visible">
             <div className="flex flex-nowrap gap-2.5 overflow-x-auto sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 lg:overflow-visible">
+              <button
+                type="button"
+                onClick={openPdf}
+                className={
+                  "w-fit shrink-0 cursor-pointer rounded-xl border px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 sm:px-5 lg:w-full lg:shrink lg:rounded-2xl lg:px-4 lg:py-3 border-(--color-highlight)/14 bg-(--color-background)/55 text-(--color-text-main)/86 hover:border-(--color-highlight)/30 hover:bg-(--color-background) hover:text-(--color-highlight) "
+                }
+              >
+                {t("menu.tabs.open_pdf")}
+              </button>
               {categories.map(cat => (
                 <button
                   key={cat}
@@ -66,7 +79,7 @@ export default function Menu() {
                   {/* Header Section */}
                   <div className="flex items-center gap-2 justify-between border-b border-(--color-highlight)/10 px-3 py-2 sm:px-4 sm:py-2.5">
                     <h4 className="m-0 flex-1 text-sm font-bold tracking-tight text-(--color-text-main) sm:text-base">
-                      {t(`menu.${activeCategory}.${item.name}`, { defaultValue: item.name })}
+                      {t(`menu.${activeCategory}.${item.name}`)}
                     </h4>
                     <div className="shrink-0 rounded-lg bg-(--color-highlight)/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
                       <p className="m-0 whitespace-nowrap text-sm font-bold text-(--color-highlight) sm:text-base">
@@ -78,9 +91,7 @@ export default function Menu() {
                   {/* Description Section */}
                   <div className="flex-1 px-3 py-2 sm:px-4 sm:py-2.5">
                     <p className="m-0 text-xs leading-relaxed text-(--color-text-main)/85 line-clamp-2 sm:text-[0.85rem]">
-                      {t(`menu.${activeCategory}.${item.description}`, {
-                        defaultValue: item.description,
-                      })}
+                      {t(`menu.${activeCategory}.${item.description}`)}
                     </p>
                   </div>
                 </article>
