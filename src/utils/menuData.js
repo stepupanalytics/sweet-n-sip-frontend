@@ -389,13 +389,13 @@ const MENU_TABS = [
       {
         id: 11,
         name: "name11",
-        price: null,
+        price: "per kg",
         description: "desc11",
       },
       {
         id: 12,
         name: "name12",
-        price: null,
+        price: "per kg",
         description: "desc12",
       },
     ],

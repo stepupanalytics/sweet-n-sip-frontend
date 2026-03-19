@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { LuCalendarDays, LuChevronDown, LuClock3, LuUsers } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
-import { Restaurant_Name } from "../../utils/constants";
+import { backendUrl, Restaurant_Name } from "../../utils/constants";
 
 const initialForm = {
   name: "",
@@ -16,7 +16,9 @@ const initialForm = {
 export default function Reservation() {
   const { t } = useTranslation();
   const [form, setForm] = useState(initialForm);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [success, setSuccess] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [apiError, setApiError] = useState("");
   const celebrationMoments = t("reservationSection.celebrationMoments", { returnObjects: true });
 
   const minDate = useMemo(() => {
@@ -30,15 +32,47 @@ export default function Reservation() {
     const nextValue = name === "time" && value ? `${value.slice(0, 2)}:00` : value;
     setForm(prev => ({ ...prev, [name]: nextValue }));
 
-    if (isSubmitted) {
-      setIsSubmitted(false);
+    if (success) {
+      setSuccess(false);
     }
   };
 
-  const handleSubmit = event => {
+  const handleSubmit = async event => {
     event.preventDefault();
-    setIsSubmitted(true);
-    setForm(initialForm);
+    setLoading(true);
+    setApiError("");
+    setSuccess(false);
+    let timeoutId;
+
+    try {
+      const controller = new AbortController();
+      timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+      const res = await fetch(`${backendUrl}/whatsapp/belqees`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+        signal: controller.signal,
+      });
+
+      window.clearTimeout(timeoutId);
+      const data = await res.json();
+
+      if (!res.ok) {
+        setApiError(data?.message || "Submission failed");
+        return;
+      }
+
+      setSuccess(true);
+      setForm(initialForm);
+    } catch (error) {
+      setApiError(error.message || "Error occured, Please try again");
+    } finally {
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+      }
+      setLoading(false);
+    }
   };
 
   return (
@@ -233,18 +267,23 @@ export default function Reservation() {
                 type="submit"
                 className="mt-1 cursor-pointer rounded-xl bg-(--color-highlight) px-6 py-3.5 text-base font-semibold text-(--color-background) shadow-[0_14px_24px_rgba(87,16,32,0.24)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_28px_rgba(87,16,32,0.32)]"
               >
-                {t("reservationSection.form.submitButton")}
+                {t(`reservationSection.form.${loading ? "loadingMsg" : "submitButton"}`)}
               </button>
             </form>
 
             <p
               className={`mt-4 min-h-6 text-sm font-medium ${
-                isSubmitted ? "text-(--color-highlight)" : "text-transparent"
+                success ? "text-(--color-highlight)" : "text-transparent"
               }`}
               aria-live="polite"
             >
               {t("reservationSection.form.successMessage")}
             </p>
+            {apiError && (
+              <p className={"mt-4 min-h-6 text-sm font-medium text-red-500"} aria-live="polite">
+                {apiError}
+              </p>
+            )}
           </div>
         </div>
       </div>

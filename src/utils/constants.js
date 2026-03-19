@@ -10,3 +10,6 @@ export const Whatsapp_Url =
   "https://wa.me/31622222675?text=Hello%2C%20I%20would%20like%20to%20make%20a%20reservation%20at%20Belqees.%20Could%20you%20please%20let%20me%20know%20the%20availability%3F%20Thank%20you.";
 
 export const navSections = ["home", "about", "menu", "gallery", "contact"];
+
+// todo - replace with actual url
+export const backendUrl = "http://email.stepupanalytics.com/api/v1";

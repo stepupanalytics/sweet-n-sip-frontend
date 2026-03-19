@@ -83,7 +83,7 @@ export default function Menu() {
                     </h4>
                     <div className="shrink-0 rounded-lg bg-(--color-highlight)/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
                       <p className="m-0 whitespace-nowrap text-sm font-bold text-(--color-highlight) sm:text-base">
-                        &euro; {Number(item.price).toFixed(2)}
+                        &euro; {item.price}
                       </p>
                     </div>
                   </div>
