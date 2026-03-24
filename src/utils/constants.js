@@ -12,4 +12,4 @@ export const Whatsapp_Url =
 export const navSections = ["home", "about", "menu", "gallery", "contact"];
 
 // todo - replace with actual url
-export const backendUrl = "http://email.stepupanalytics.com/api/v1";
+export const backendUrl = "https://email.stepupanalytics.com/api/v1";

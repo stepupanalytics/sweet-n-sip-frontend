@@ -48,7 +48,7 @@ export default function Reservation() {
       const controller = new AbortController();
       timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
-      const res = await fetch(`${backendUrl}/whatsapp/belqees`, {
+      const res = await fetch(`${backendUrl}/email/belqees`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
