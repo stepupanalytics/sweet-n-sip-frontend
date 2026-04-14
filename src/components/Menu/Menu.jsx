@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+// import { useTranslation } from "react-i18next"; // TODO: re-enable for translations
+import enTranslations from "../../translations/en.json";
 import MENU_TABS from "../../utils/menuData";
 import { Restaurant_Name } from "../../utils/constants";
 
@@ -8,7 +9,8 @@ export default function Menu() {
   const [activeCategory, setActiveCategory] = useState(
     MENU_TABS.find(tab => tab.id === "main_dishes")?.id ?? MENU_TABS[0]?.id ?? ""
   );
-  const { t } = useTranslation();
+  // const { t } = useTranslation(); // TODO: re-enable for translations
+  const t = key => key.split(".").reduce((obj, k) => obj?.[k], enTranslations) ?? key;
 
   const selectedCategoryTab = MENU_TABS.find(item => item.id === activeCategory) ??
     MENU_TABS[0] ?? { items: [] };
