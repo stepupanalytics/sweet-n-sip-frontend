@@ -280,9 +280,9 @@
     },
     "salads": {
       "name1": "Large Mixed Appetizer",
-      "desc1": "Large Appetizer Platter — a selection of popular appetizers served in larger portions for several people.",
+      "desc1": "Large Appetizer Platter — a selection of our most popular appetizers, perfect for sharing.",
       "name2": "Small Mixed Appetizer",
-      "desc2": "Small Appetizer Platter. A selection of our most popular appetizers, perfect for sharing.",
+      "desc2": "Small Appetizer Platter - a selection of our most popular appetizers, perfect for sharing.",
       "name3": "Large Arabic Salad",
       "desc3": "Fresh cucumber, tomato, and lettuce with a lemon dressing.",
       "name4": "Arabic Salad Small",
@@ -300,7 +300,7 @@
       "name10": "Fattoush",
       "desc10": "Levantine salad with fresh veggies, toasted bread, olive oil, and lemon juice.",
       "name11": "Arugula Salad",
-      "desc11": "Fresh arugula with tomatoes and onions dressed with olive oil and lemon.",
+      "desc11": "Fresh arugula with tomatoes, onions, olive oil and lemon.",
       "name12": "Tabbouleh",
       "desc12": "Levantine salad with bulgur, parsley, tomatoes, green onions, and mint, dressed with olive oil and lemon.",
       "name13": "Sahaweq",
@@ -313,31 +313,31 @@
       "name1": "Grilled vegetables",
       "desc1": "Vegetable Edam (Yemeni vegetable stew), Mixed vegetable cooked in traditional Yemeni style.",
       "name2": "Marq",
-      "desc2": "Flavorful liquid made by simmering meat, vegetables, or bones.",
+      "desc2": "Traditional Yemeni broth.",
       "name3": "Foul",
-      "desc3": "Beans are added to the onions andd tomatoes in the manner of the Yemeni Kashna style and cooked in a clay pot.",
-      "name4": "Beans",
-      "desc4": "Red or white beans cooked with tomatoes and onions in Yemeni Kashna style.",
-      "name5": "Mandy Rice",
-      "desc5": "Fragrant rice cooked with aromatic spices, often served with meat or chicken.",
+      "desc3": "Fava beans cooked with tomato, onion, and Yemeni spices.",
+      "name4": "Fasolia Beans",
+      "desc4": "Red or white beans cooked with tomato and onion.",
+      "name5": "Mandi Rice",
+      "desc5": "Fragrant basmati rice with Yemeni spices.",
       "name6": "White Rice",
       "desc6": "Fluffy steamed rice, a versatile side dish.",
       "name7": "Moulkhia",
-      "desc7": "Green leafy dish made from jute leaves cooked in a slightly slimy soup, often served with rice or bread.",
+      "desc7": "Traditional jute leaf stew.",
       "name8": "Kibda",
-      "desc8": "Sheep liver dish with fresh onions, garlic, and tomatoes.",
+      "desc8": "Lamb liver sauteed with onions, garlic, and tomatoes.",
       "name9": "Yemeni Oat & Beef Soup",
-      "desc9": "Smooth and hearty oat soup with tender beef, delicately seasoned.",
+      "desc9": "Hearty oat soup with tender beef.",
       "name10": "Shakshoka",
-      "desc10": "A dish of dewatered scrambled egg mix, cooked with tomato sauce.",
+      "desc10": "Eggs cooked in tomato sauce with spices.",
       "name11": "Shakshoka with cheese",
-      "desc11": "Eggs cooked in a rich tomato sauce topped with melted cheese.",
+      "desc11": "Eggs cooked in a rich tomato sauce, topped with melted cheese.",
       "name12": "Patat",
-      "desc12": "Potato dish: Fresh potatoes cooked or fried, seasoned to taste.",
-      "name13": "Hummus with lahm",
-      "desc13": "Hummus with Meat - Mashed chickpeas with tahini, topped with spiced meat and pine nuts, served warm.",
+      "desc12": "Crispy fried potatoes.",
+      "name13": "Hummus with lamb",
+      "desc13": "Hummus topped with spiced lamb and pine nuts.",
       "name14": "Moulawah",
-      "desc14": "A popular Middle Eastern leafy dish made from jute leaves cooked in a slightly slimy soup or stew, often served with rice or bread."
+      "desc14": "Traditional Yemeni flatbread."
     },
 
     "sharing_platters": {
@@ -346,9 +346,9 @@
       "name2": "Belqees Express",
       "desc2": "Small mix appetizers, 2 marq, 2 chicken dishes, chicken akdah, 2 cold drinks.",
       "name3": "Seafood Platter for 2 People",
-      "desc3": "Grilled or fried dorado fish, sayyadiyah rice, white rice, fried shrimp, crispy calamari, tahini and spicy red sauce.",
+      "desc3": "Grilled or fried 1x dorado fish, sayyadiyah rice, white rice, fried shrimp, crispy calamari, tahini and spicy red sauce.",
       "name4": "Belqees Seafood Platter (For 4 Persons)",
-      "desc4": "Grilled or fried dorado fish, sayyadiyah rice, white rice, fried shrimp (approx. 15 pcs), crispy calamari, tahini sauce, spicy red sauce."
+      "desc4": "Grilled & fried dorado fish, sayyadiyah rice, white rice, fried shrimp (approx. 15 pcs), crispy calamari, tahini sauce, spicy red sauce."
     },
 
     "side_sharing_platters": {
@@ -383,7 +383,7 @@
       "name2": "Zurbian Chicken",
       "desc2": "Fresh chicken cooked in a the southern way with a mixture of spices and special spices. (weekends only)",
       "name3": "Chicken Haneeth",
-      "desc3": "Slow-cooked chicken prepared in traditional Tihami style, wrapped in banana leaves for rich flavor.",
+      "desc3": "Slow-cooked chicken prepared in traditional Tihami way, wrapped in banana leaves for rich flavor.",
       "name4": "Akdah Chicken",
       "desc4": "Fresh chicken mashed and cooked with onions, garlic, tomatoes, potatoes, and special spices.",
       "name5": "Chicken Dish (Without Rice)",
@@ -398,7 +398,7 @@
       "name2": "Sayadiyah Fish",
       "desc2": "Crispy fried fish served in the traditional Sayadiyah style.",
       "name3": "Fried Shrimp",
-      "desc3": "Fresh shrimp marinated with spices, fried crispy and served with sauces.",
+      "desc3": "Fried shrimp with rice, crispy shrimp marinated with spices, served with sauces.",
       "name4": "Sanouna Fish",
       "desc4": "Fish cooked in tomato and spice sauce.",
       "name5": "Sanouna Shrimp",
@@ -410,13 +410,13 @@
       "name8": "Grilled Jumbo Shrimp",
       "desc8": "Juicy jumbo shrimp grilled to perfection with flavorful spices.",
       "name9": "Sayadiyah Rice",
-      "desc9": "Sayadiyah rice cooked with seafood flavors like shrimp and fish with spices.",
+      "desc9": "Sayadiyah rice cooked with seafood like shrimp and fish, seasoned with spices.",
       "name10": "Fried Jumbo Shrimp",
-      "desc10": "Crispy outside and tender inside, served with a delicious sauce.",
+      "desc10": "Crispy jumbo shrimp fried to perfection.",
       "name11": "Brown Grouper",
-      "desc11": "Fresh brown grouper served grilled or fried, accompanied by Sayadiyah rice or white rice.",
+      "desc11": "Fresh brown grouper served grilled or fried, accompanied by your choice of Sayadiyah rice or white rice.",
       "name12": "Fresh Parrotfish",
-      "desc12": "Fresh whole parrotfish grilled or fried to perfection, served with Sayadiyah rice or steamed white rice."
+      "desc12": "Grilled or fried, served with Sayadiyah or white rice."
     },
 
     "desserts": {
@@ -437,7 +437,7 @@
       "name8": "Bint AlSahn",
       "desc8": "Flatbread baked with egg yolk, nigella seeds and honey, traditionally served with tea. (Available on Saturday and Sunday)",
       "name9": "Belqees Cup",
-      "desc9": "Creamy caramel or pistachio Muhallebi served in a dessert cup."
+      "desc9": "Muhallebi dessert cup with caramel or pistachio."
     },
 
     "drinks": {
