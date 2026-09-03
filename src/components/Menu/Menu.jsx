@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 import { useMenu } from "../../hooks/useMenu";
+import MenuItemCard from "./MenuItemCard";
 import MenuSkeleton from "./MenuSkeleton";
 
 /*
@@ -112,15 +113,6 @@ export function LegacyMenu() {
 // ============================================================================
 */
 
-function formatPrice(price) {
-  if (price === undefined || price === null || price === "") return "";
-  const num = Number(price);
-  if (!isNaN(num) && typeof price !== "boolean") {
-    return `€ ${num.toFixed(2)}`;
-  }
-  return String(price).startsWith("€") ? String(price) : `€ ${price}`;
-}
-
 export default function Menu() {
   const { t } = useTranslation();
   const {
@@ -221,35 +213,7 @@ export default function Menu() {
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-2">
                   {selectedCategoryTab.items.map(item => (
-                    <article
-                      key={item.id}
-                      data-product-id={item.id}
-                      data-variant-id={item.variant_id}
-                      className="group relative flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-linear-to-br from-(--color-background)/90 to-(--color-background)/70 shadow-[0_8px_24px_rgba(87,16,32,0.12)] backdrop-blur-sm transition-all duration-300 hover:shadow-[0_16px_36px_rgba(87,16,32,0.2)] hover:border-(--color-highlight)/30 hover:scale-105"
-                    >
-                      {/* Header Section */}
-                      <div className="flex items-center gap-2 justify-between border-b border-(--color-highlight)/10 px-3 py-2 sm:px-4 sm:py-2.5">
-                        <h4 className="m-0 flex-1 text-sm font-bold tracking-tight text-(--color-text-main) sm:text-base">
-                          {item.name}
-                        </h4>
-                        <div className="shrink-0 rounded-lg bg-(--color-highlight)/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
-                          <p className="m-0 whitespace-nowrap text-sm font-bold text-(--color-highlight) sm:text-base">
-                            {formatPrice(item.price)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Description Section */}
-                      {item.description ? (
-                        <div className="flex-1 px-3 py-2 sm:px-4 sm:py-2.5">
-                          <p className="m-0 text-xs leading-relaxed text-(--color-text-main)/85 line-clamp-2 sm:text-[0.85rem]">
-                            {item.description}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="flex-1 min-h-[1.5rem]" />
-                      )}
-                    </article>
+                    <MenuItemCard key={item.id} item={item} />
                   ))}
                 </div>
               )}

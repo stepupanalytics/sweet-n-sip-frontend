@@ -1,4 +1,4 @@
-﻿{
+{
   "navbar": {
     "home": "Startpagina",
     "about": "Over ons",
@@ -257,6 +257,9 @@
   "menu": {
     "eyebrow": "Menu",
     "title": "Jemenitische klassiekers, vers bereid elke dag",
+    "unavailable": "Niet beschikbaar",
+    "item_unavailable": "Dit gerecht is momenteel niet beschikbaar",
+    "remove_from_cart": "Verwijderen uit winkelwagen",
     "tabs": {
       "open_pdf": "PDF openen",
       "salads": "Salades",

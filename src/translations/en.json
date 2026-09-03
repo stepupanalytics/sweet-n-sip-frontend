@@ -1,4 +1,4 @@
-﻿{
+{
   "navbar": {
     "home": "Home",
     "about": "About",
@@ -263,6 +263,9 @@
   "menu": {
     "eyebrow": "Menu",
     "title": "Yemeni Classics, Crafted Fresh Daily",
+    "unavailable": "Unavailable",
+    "item_unavailable": "This dish is currently unavailable",
+    "remove_from_cart": "Remove from cart",
     "tabs": {
       "open_pdf": "Open PDF",
       "salads": "Salads",
