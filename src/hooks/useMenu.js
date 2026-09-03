@@ -1,69 +1,41 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getStoreMenu, normalizeLocale } from "../services/menuService";
+import { getStoreMenu } from "../services/menuService";
 
 export function useMenu() {
   const { i18n } = useTranslation();
-  const currentLocale = normalizeLocale(i18n.language);
-
-  const [menuData, setMenuData] = useState({ locale: currentLocale, categories: [] });
+  const [categories, setCategories] = useState([]);
   const [activeCategoryId, setActiveCategoryId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const fetchMenu = useCallback(async (localeToFetch, isCurrent = () => true) => {
+  const fetchMenu = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const data = await getStoreMenu(localeToFetch);
-      if (!isCurrent()) return;
-      const categories = Array.isArray(data?.categories) ? data.categories : [];
-      setMenuData({
-        locale: data?.locale || localeToFetch,
-        categories,
-      });
-
-      // Maintain or set active category
-      setActiveCategoryId(prevId => {
-        if (!categories.length) return "";
-        const exists = categories.find(c => c.id === prevId || c.handle === prevId);
-        if (exists) return exists.id;
-        return categories[0]?.id || "";
+      const data = await getStoreMenu(i18n.language);
+      const cats = data?.categories || [];
+      setCategories(cats);
+      setActiveCategoryId(prev => {
+        const found = cats.find(c => c.id === prev || c.handle === prev);
+        return found ? found.id : cats[0]?.id || "";
       });
     } catch (err) {
-      if (!isCurrent()) return;
       console.error("Failed to fetch menu:", err);
       setError(err);
     } finally {
-      if (isCurrent()) {
-        setLoading(false);
-      }
+      setLoading(false);
     }
-  }, []);
+  }, [i18n.language]);
 
   useEffect(() => {
-    let isSubscribed = true;
-    fetchMenu(currentLocale, () => isSubscribed);
+    fetchMenu();
+  }, [fetchMenu]);
 
-    return () => {
-      isSubscribed = false;
-    };
-  }, [currentLocale, fetchMenu]);
-
-  const categories = useMemo(() => menuData.categories || [], [menuData.categories]);
-
-  const selectedCategoryTab = useMemo(() => {
-    if (!categories.length) return null;
-    return (
-      categories.find(c => c.id === activeCategoryId || c.handle === activeCategoryId) ||
-      categories[0] ||
-      null
-    );
-  }, [categories, activeCategoryId]);
-
-  const reload = useCallback(() => {
-    fetchMenu(currentLocale);
-  }, [fetchMenu, currentLocale]);
+  const selectedCategoryTab =
+    categories.find(c => c.id === activeCategoryId || c.handle === activeCategoryId) ||
+    categories[0] ||
+    null;
 
   return {
     categories,
@@ -72,8 +44,7 @@ export function useMenu() {
     selectedCategoryTab,
     loading,
     error,
-    reload,
-    locale: menuData.locale,
+    reload: fetchMenu,
   };
 }
 
