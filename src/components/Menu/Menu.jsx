@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 import { useMenu } from "../../hooks/useMenu";
+import { useCart } from "../../context/CartContext";
 import MenuItemCard from "./MenuItemCard";
 import MenuSkeleton from "./MenuSkeleton";
 
@@ -124,6 +125,17 @@ export default function Menu() {
     error,
     reload,
   } = useMenu();
+  const { addToCart } = useCart();
+
+  function handleAddToCart(item) {
+    // Map menu API item → CartItem shape expected by CartContext
+    addToCart({
+      product_id: item.id,
+      variant_id: item.variant_id,
+      title: item.name,
+      unit_price: Number(item.price),
+    });
+  }
 
   function openPdf() {
     window.open("./belqees-menu.pdf", "_blank");
@@ -213,7 +225,7 @@ export default function Menu() {
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-2">
                   {selectedCategoryTab.items.map(item => (
-                    <MenuItemCard key={item.id} item={item} />
+                    <MenuItemCard key={item.id} item={item} onAddToCart={handleAddToCart} />
                   ))}
                 </div>
               )}

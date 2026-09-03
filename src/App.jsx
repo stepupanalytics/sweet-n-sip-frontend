@@ -6,6 +6,8 @@ import Navbar from "./components/Navabar/Navbar";
 import HomePage from "./pages/HomePage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import FooterSkeleton from "./components/Footer/FooterSkeleton";
+import { CartProvider } from "./context/CartContext";
+import CartDrawer from "./components/Cart/CartDrawer";
 
 const Footer = lazy(() => import("./components/Footer/Footer"));
 
@@ -57,7 +59,7 @@ function App() {
   }, [goToSection, location.hash, location.pathname]);
 
   return (
-    <>
+    <CartProvider>
       <Banner navigateToSection={navigateToSection} />
       <Navbar navigateToSection={navigateToSection} />
       <Routes>
@@ -67,7 +69,8 @@ function App() {
       <Suspense fallback={<FooterSkeleton />}>
         <Footer navigateToSection={navigateToSection} />
       </Suspense>
-    </>
+      <CartDrawer />
+    </CartProvider>
   );
 }
 

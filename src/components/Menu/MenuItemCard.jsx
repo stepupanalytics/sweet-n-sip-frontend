@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LuShoppingCart, LuCheck, LuCircleAlert } from "react-icons/lu";
 
 function formatPrice(price) {
   if (price === undefined || price === null || price === "") return "";
@@ -9,9 +11,21 @@ function formatPrice(price) {
   return String(price).startsWith("€") ? String(price) : `€ ${price}`;
 }
 
-export default function MenuItemCard({ item }) {
+/**
+ * @param {{ item: object, onAddToCart?: (item: object) => void }} props
+ */
+export default function MenuItemCard({ item, onAddToCart }) {
   const { t } = useTranslation();
   const isAvailable = item.available !== false;
+  const [added, setAdded] = useState(false);
+
+  function handleAdd() {
+    if (!onAddToCart || added) return;
+    onAddToCart(item);
+    // Brief "Added ✓" flash feedback
+    setAdded(true);
+    setTimeout(() => setAdded(false), 1200);
+  }
 
   if (!isAvailable) {
     return (
@@ -49,18 +63,7 @@ export default function MenuItemCard({ item }) {
         {/* Bottom Unavailable Notice Banner */}
         <div className="mt-auto px-3 pb-2.5 pt-1 sm:px-4 sm:pb-3">
           <div className="flex items-center gap-1.5 rounded-lg border border-(--color-highlight)/15 bg-(--color-highlight)/6 px-2.5 py-1.5 text-xs font-medium text-(--color-highlight)">
-            <svg
-              className="h-3.5 w-3.5 shrink-0"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                fillRule="evenodd"
-                d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-5a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0v-4.5A.75.75 0 0110 5zm0 10a1 1 0 100-2 1 1 0 000 2z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <LuCircleAlert className="h-3.5 w-3.5 shrink-0" />
             <span>
               {t("menu.item_unavailable", {
                 defaultValue: "This dish is currently unavailable",
@@ -100,6 +103,35 @@ export default function MenuItemCard({ item }) {
         </div>
       ) : (
         <div className="flex-1 min-h-[1.5rem]" />
+      )}
+
+      {/* Add to Cart + flash feedback */}
+      {onAddToCart && (
+        <div className="mt-auto px-3 pb-2.5 pt-1 sm:px-4 sm:pb-3">
+          <button
+            id={`add-to-cart-${item.id}`}
+            type="button"
+            disabled={added}
+            onClick={handleAdd}
+            className={`flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs font-semibold shadow-[0_4px_12px_rgba(87,16,32,0.22)] transition-all duration-200 disabled:cursor-default ${
+              added
+                ? "bg-green-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.25)]"
+                : "bg-(--color-highlight) text-(--color-background) hover:opacity-90 hover:shadow-[0_6px_16px_rgba(87,16,32,0.32)]"
+            }`}
+          >
+            {added ? (
+              <>
+                <LuCheck className="h-3.5 w-3.5 shrink-0" />
+                {t("cart.added", { defaultValue: "Added!" })}
+              </>
+            ) : (
+              <>
+                <LuShoppingCart className="h-3.5 w-3.5 shrink-0" />
+                {t("cart.add_to_cart", { defaultValue: "Add to cart" })}
+              </>
+            )}
+          </button>
+        </div>
       )}
     </article>
   );

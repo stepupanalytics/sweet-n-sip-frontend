@@ -27,12 +27,20 @@ export async function request(path, options = {}) {
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);
-    throw new Error(
+    const err = new Error(
       errorData?.message || `Request failed with status ${response.status}: ${response.statusText}`
     );
+    err.status = response.status;
+    err.type = errorData?.type ?? null;
+    throw err;
   }
 
-  return response.json();
+  // DELETE /store/carts/:id/line-items/:id returns { success: true } (no JSON body issue)
+  const contentType = response.headers.get("content-type") || "";
+  if (contentType.includes("application/json")) {
+    return response.json();
+  }
+  return null;
 }
 
 export const apiClient = {
@@ -44,6 +52,7 @@ export const apiClient = {
       headers: { "Content-Type": "application/json", ...options?.headers },
       body: JSON.stringify(body),
     }),
+  delete: (path, options) => request(path, { ...options, method: "DELETE" }),
   request,
 };
 
