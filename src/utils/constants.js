@@ -13,3 +13,8 @@ export const navSections = ["home", "about", "menu", "gallery", "contact"];
 
 // todo - replace with actual url
 export const backendUrl = "https://email.api.stepupanalytics.com/api/v1";
+
+export const Belqees_Storefront_X_Publishable_Api_Key =
+  "pk_ee8d6f13e5e169cb533ca965388561cf566d728675487e1f0a40a75f7865159a";
+
+export const Belqees_Backend_Url = "http://localhost:9000/";
