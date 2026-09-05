@@ -21,6 +21,7 @@ export async function request(path, options = {}) {
   }
 
   const response = await fetch(url, {
+    credentials: "include",
     ...options,
     headers,
   });
@@ -32,6 +33,8 @@ export async function request(path, options = {}) {
     );
     err.status = response.status;
     err.type = errorData?.type ?? null;
+    err.errors = errorData?.errors ?? null;
+    err.data = errorData;
     throw err;
   }
 

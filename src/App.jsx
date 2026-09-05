@@ -6,9 +6,12 @@ import Navbar from "./components/Navabar/Navbar";
 import HomePage from "./pages/HomePage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import FooterSkeleton from "./components/Footer/FooterSkeleton";
+import PageLoader from "./components/Loader/PageLoader";
 import { CartProvider } from "./context/CartContext";
 import CartDrawer from "./components/Cart/CartDrawer";
 
+const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
+const CheckoutPaymentPage = lazy(() => import("./pages/CheckoutPaymentPage"));
 const Footer = lazy(() => import("./components/Footer/Footer"));
 
 function App() {
@@ -58,17 +61,37 @@ function App() {
     return () => clearInterval(intervalId);
   }, [goToSection, location.hash, location.pathname]);
 
+  const isCheckout = location.pathname.startsWith("/checkout");
+
   return (
     <CartProvider>
-      <Banner navigateToSection={navigateToSection} />
-      <Navbar navigateToSection={navigateToSection} />
+      {!isCheckout && <Banner navigateToSection={navigateToSection} />}
+      {!isCheckout && <Navbar navigateToSection={navigateToSection} />}
       <Routes>
         <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <Route
+          path="/checkout"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <CheckoutPage navigateToSection={navigateToSection} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/checkout/pay"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <CheckoutPaymentPage navigateToSection={navigateToSection} />
+            </Suspense>
+          }
+        />
       </Routes>
-      <Suspense fallback={<FooterSkeleton />}>
-        <Footer navigateToSection={navigateToSection} />
-      </Suspense>
+      {!isCheckout && (
+        <Suspense fallback={<FooterSkeleton />}>
+          <Footer navigateToSection={navigateToSection} />
+        </Suspense>
+      )}
       <CartDrawer />
     </CartProvider>
   );

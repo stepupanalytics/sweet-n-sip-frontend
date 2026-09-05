@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useTranslation } from "react-i18next";
 import {
@@ -273,6 +274,7 @@ function FloatingCartBtn() {
 export default function CartDrawer() {
   const { cart, subtotal, isOpen, closeCart } = useCart();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const overlayRef = useRef(null);
 
   // Close on Escape
@@ -411,8 +413,8 @@ export default function CartDrawer() {
               id="cart-checkout-btn"
               type="button"
               onClick={() => {
-                // Feature 6 — checkout step 1 will be wired here
-                alert("Checkout coming in Feature 6!");
+                closeCart();
+                navigate("/checkout");
               }}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(87,16,32,0.35)]"
             >
