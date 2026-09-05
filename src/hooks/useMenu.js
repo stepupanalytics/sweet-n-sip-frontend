@@ -1,23 +1,109 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getStoreMenu } from "../services/menuService";
+import { getStoreLocations, getStoreMenu } from "../services/menuService";
+import { useCart } from "../context/CartContext";
+
+const LOCATION_STORAGE_KEY = "mima_selected_location";
+const FALLBACK_STORAGE_KEY = "belqees_selected_location";
+
+function getSavedLocation() {
+  try {
+    const saved =
+      localStorage.getItem(LOCATION_STORAGE_KEY) || localStorage.getItem(FALLBACK_STORAGE_KEY);
+    if (!saved) return null;
+    return JSON.parse(saved);
+  } catch {
+    return null;
+  }
+}
+
+function saveLocation(location) {
+  try {
+    if (location) {
+      localStorage.setItem(LOCATION_STORAGE_KEY, JSON.stringify(location));
+    } else {
+      localStorage.removeItem(LOCATION_STORAGE_KEY);
+      localStorage.removeItem(FALLBACK_STORAGE_KEY);
+    }
+  } catch {
+    // ignore QuotaExceededError
+  }
+}
 
 export function useMenu() {
   const { i18n } = useTranslation();
+  const { clearCart } = useCart();
+
+  const [locations, setLocations] = useState([]);
+  const [selectedLocation, setSelectedLocationState] = useState(() => getSavedLocation());
+  const [locationsLoading, setLocationsLoading] = useState(true);
+  const [locationsError, setLocationsError] = useState(null);
+
   const [categories, setCategories] = useState([]);
   const [activeCategoryId, setActiveCategoryId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
   const isMounted = useRef(true);
 
+  // ── Fetch Locations ──────────────────────────────────────────────────────────
+  const fetchLocationsList = useCallback(async () => {
+    setLocationsLoading(true);
+    setLocationsError(null);
+    try {
+      const data = await getStoreLocations();
+      if (!isMounted.current) return [];
+
+      const locList = Array.isArray(data?.locations) ? data.locations : [];
+      setLocations(locList);
+
+      if (locList.length > 0) {
+        setSelectedLocationState(prev => {
+          // If we had a saved/previous location, ensure it still exists in the active list
+          const existing = prev
+            ? locList.find(l => l.id === prev.id || l.slug === prev.slug)
+            : null;
+          const chosen = existing || locList[0];
+          saveLocation(chosen);
+          return chosen;
+        });
+      }
+
+      return locList;
+    } catch (err) {
+      console.error("Failed to fetch locations:", err);
+      if (isMounted.current) {
+        setLocationsError(err);
+      }
+      return [];
+    } finally {
+      if (isMounted.current) {
+        setLocationsLoading(false);
+      }
+    }
+  }, []);
+
+  // Fetch locations on mount
+  useEffect(() => {
+    isMounted.current = true;
+    fetchLocationsList();
+    return () => {
+      isMounted.current = false;
+    };
+  }, [fetchLocationsList]);
+
+  // ── Fetch Menu for Selected Location ─────────────────────────────────────────
   const fetchMenu = useCallback(
     async (isBackground = false) => {
+      if (!selectedLocation?.id) return;
+
       if (!isBackground) {
         setLoading(true);
         setError(null);
       }
+
       try {
-        const data = await getStoreMenu(i18n.language);
+        const data = await getStoreMenu(selectedLocation.id, i18n.language);
         if (!isMounted.current) return;
 
         const rawCats = data?.categories || [];
@@ -32,7 +118,7 @@ export function useMenu() {
         setCategories(cats);
         setActiveCategoryId(prev => {
           const found = cats.find(c => c.id === prev || c.handle === prev);
-          return found ? found.id : cats[0]?.id || "";
+          return found ? found.id || found.handle : cats[0]?.id || cats[0]?.handle || "";
         });
 
         if (isBackground) {
@@ -40,6 +126,23 @@ export function useMenu() {
         }
       } catch (err) {
         console.error("Failed to fetch menu:", err);
+        if (!isMounted.current) return;
+
+        // 404 recovery: Stale location ID (e.g. database re-seeded)
+        if (err?.status === 404) {
+          console.warn(
+            "Location ID not found (404). Clearing saved location and reloading locations..."
+          );
+          saveLocation(null);
+          const freshLocations = await fetchLocationsList();
+          if (freshLocations.length > 0) {
+            const fallback = freshLocations[0];
+            setSelectedLocationState(fallback);
+            saveLocation(fallback);
+          }
+          return;
+        }
+
         if (!isBackground) {
           setError(err);
         }
@@ -49,18 +152,17 @@ export function useMenu() {
         }
       }
     },
-    [i18n.language]
+    [selectedLocation?.id, i18n.language, fetchLocationsList]
   );
 
+  // Trigger menu fetch when location or language changes
   useEffect(() => {
-    isMounted.current = true;
-    fetchMenu(false);
-    return () => {
-      isMounted.current = false;
-    };
-  }, [fetchMenu]);
+    if (selectedLocation?.id) {
+      fetchMenu(false);
+    }
+  }, [selectedLocation?.id, i18n.language, fetchMenu]);
 
-  // Window focus & visibility change revalidation for real-time availability updates
+  // ── Window Focus & Visibility Change Revalidation ─────────────────────────────
   const lastFocusFetchRef = useRef(0);
   useEffect(() => {
     const handleFocusOrVisible = () => {
@@ -80,19 +182,53 @@ export function useMenu() {
     };
   }, [fetchMenu]);
 
+  // ── Location Change Handler ──────────────────────────────────────────────────
+  const changeLocation = useCallback(
+    (newLocation, shouldClearCart = true) => {
+      if (!newLocation) return;
+      const target =
+        typeof newLocation === "string"
+          ? locations.find(l => l.id === newLocation || l.slug === newLocation)
+          : newLocation;
+
+      if (!target || target.id === selectedLocation?.id) return;
+
+      setSelectedLocationState(target);
+      saveLocation(target);
+
+      // Cart items belong to a single stock location; clear cart on location change
+      if (shouldClearCart && clearCart) {
+        clearCart();
+      }
+    },
+    [locations, selectedLocation?.id, clearCart]
+  );
+
   const selectedCategoryTab =
     categories.find(c => c.id === activeCategoryId || c.handle === activeCategoryId) ||
     categories[0] ||
     null;
 
   return {
+    locations,
+    selectedLocation,
+    locationsLoading,
+    locationsError,
+    changeLocation,
+    refreshLocations: fetchLocationsList,
     categories,
     activeCategoryId,
     setActiveCategoryId,
     selectedCategoryTab,
-    loading,
-    error,
-    reload: () => fetchMenu(false),
+    loading: loading || locationsLoading,
+    error: error || locationsError,
+    reload: () => {
+      if (locationsError) {
+        fetchLocationsList();
+      } else {
+        fetchMenu(false);
+      }
+    },
     refetch: () => fetchMenu(true),
   };
 }

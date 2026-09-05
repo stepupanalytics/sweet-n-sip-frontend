@@ -254,6 +254,18 @@
     ]
   },
 
+  "location": {
+    "select_location": "Kies locatie",
+    "switch_modal_title": "Van restaurantlocatie wisselen?",
+    "switch_modal_desc": "Je winkelmandje bevat artikelen van {{currentLocation}}. Wisselen naar {{newLocation}} leegt je winkelmandje omdat gerechten en beschikbaarheid locatiegebonden zijn.",
+    "switch_confirm": "Wisselen & winkelmand legen",
+    "cancel": "Annuleren",
+    "all_locations": "Amsterdam Locaties",
+    "hours": "Openingstijden",
+    "phone": "Telefoon",
+    "selected_location": "Geselecteerde locatie"
+  },
+
   "menu": {
     "eyebrow": "Menu",
     "title": "Jemenitische klassiekers, vers bereid elke dag",

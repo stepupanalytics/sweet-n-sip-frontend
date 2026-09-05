@@ -1,4 +1,7 @@
-import { Belqees_Backend_Url, Belqees_Storefront_X_Publishable_Api_Key } from "../utils/constants";
+import {
+  Belqees_Backend_Url,
+  Belqees_Storefront_X_Publishable_Api_Key,
+} from "../utils/constants.js";
 
 export async function request(path, options = {}) {
   const url = new URL(path, Belqees_Backend_Url);

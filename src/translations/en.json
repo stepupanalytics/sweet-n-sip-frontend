@@ -260,6 +260,18 @@
     ]
   },
 
+  "location": {
+    "select_location": "Select Location",
+    "switch_modal_title": "Switch Restaurant Location?",
+    "switch_modal_desc": "Your cart contains items from {{currentLocation}}. Switching to {{newLocation}} will clear your cart because menu items and availability are specific to each location.",
+    "switch_confirm": "Switch & Clear Cart",
+    "cancel": "Cancel",
+    "all_locations": "Amsterdam Locations",
+    "hours": "Hours",
+    "phone": "Phone",
+    "selected_location": "Selected Location"
+  },
+
   "menu": {
     "eyebrow": "Menu",
     "title": "Yemeni Classics, Crafted Fresh Daily",

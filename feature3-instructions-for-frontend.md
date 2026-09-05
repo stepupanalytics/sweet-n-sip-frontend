@@ -1,91 +1,155 @@
-# Menu fetching (Feature 3) — frontend guide
+# Menu Fetching & Location-First Menu (Feature 3) — Frontend Update Guide
 
-Scope: **read the restaurant menu only**. No cart, checkout, login, or availability toggle yet (those are later features).
-
-The Vite app should call the **custom store menu API**. Native Medusa product endpoints still exist for debugging; do not stitch them together to render the menu.
-
-Base URL (local): `http://localhost:9000`  
-Production backend: `https://app.belqees.nl` (same host as Admin; store routes are `/store/...`)
-
-CORS is already set for the Vite origins (`http://localhost:5173`, `http://localhost:4173`, `https://belqees.nl`, `https://www.belqees.nl`). Browser calls from those origins are allowed.
+> **Focus:** This document outlines how to **update your existing frontend** for Feature 3 revisions. You do not need to rebuild the frontend from scratch — follow the delta guide below to adjust existing API calls, location state, and menu item components.
 
 ---
 
-## Auth: publishable API key (required)
+## What Changed (Delta from v1)
 
-Every `/store/*` request must send:
+| Area                        | Previous Version (v1)                   | Updated Version (Feature 3 Revision)                                                                |
+| --------------------------- | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| **Location Strategy**       | Global catalog (no location selection). | **Location-first**: user selects a location (West, De Pijp, Zuidas) **before** viewing the menu.    |
+| **Locations API**           | Not used / hardcoded.                   | `GET /store/locations` returns all active stock locations.                                          |
+| **`GET /store/menu` Query** | `?locale=en`                            | **`?location_id=<sloc_id>&locale=en`** (`location_id` is **mandatory**).                            |
+| **Response Payload**        | `{ locale, categories: [...] }`         | Includes top-level **`location_id`**, **`location_slug`**, and item-level **`available: boolean`**. |
+| **Availability**            | Omitted / always assumed available.     | Per-location availability flag (`item.available`). Unavailable items must be disabled in UI.        |
+| **Brand / Demo**            | Belqees                                 | **Mima** (demo restaurant with 3 Amsterdam locations).                                              |
+
+---
+
+## 1. Auth & Base Configuration
+
+Every `/store/*` request must include the publishable API key header:
 
 ```http
 x-publishable-api-key: pk_...
 ```
 
-Get the token from Medusa Admin → **Settings → Publishable API Keys** (seeded as “Belqees Storefront”). On the Vite app it lives in `constants.js` as **`Belqees_Storefront_X_Publishable_Api_Key`**. Send that value as the `x-publishable-api-key` header. Never use Admin login cookies or secret API keys on the storefront.
-
-There is **no customer signup/login**. Guests do not send JWT.
-
-If you use `@medusajs/js-sdk`, configure `publishableKey` once; the SDK adds the header. For a custom route, call `sdk.client.fetch("/store/menu")` (not bare `fetch()` without the header).
+- **Header Name:** `x-publishable-api-key`
+- **Source:** Defined in your frontend constants / env (e.g. `VITE_MEDUSA_PUBLISHABLE_KEY` or `Belqees_Storefront_X_Publishable_Api_Key`).
+- **Base URL (Local):** `http://localhost:9000`
+- **Guest Auth:** No login, cookies, or JWT required for browsing.
 
 ---
 
-## Primary API: `GET /store/menu`
+## 2. Prerequisite API: `GET /store/locations`
 
-Use this for the menu page.
+Call this endpoint to populate the restaurant location selector.
 
-|                   |                                                                          |
-| ----------------- | ------------------------------------------------------------------------ |
-| Method            | `GET`                                                                    |
-| Path              | `/store/menu`                                                            |
-| Auth              | `x-publishable-api-key`                                                  |
-| Query             | `locale` (optional)                                                      |
-| Header (optional) | `x-medusa-locale` (same meaning as `locale`; query wins if both are set) |
+| Property   | Value                   |
+| ---------- | ----------------------- |
+| **Method** | `GET`                   |
+| **Path**   | `/store/locations`      |
+| **Auth**   | `x-publishable-api-key` |
+| **Params** | None                    |
 
-### Locale
-
-| Send            | Backend uses                             |
-| --------------- | ---------------------------------------- |
-| omitted / empty | `en` (English is the stored source)      |
-| `en`, `en-US`   | `en`                                     |
-| `nl`, `nl-NL`   | `nl` (Dutch from Feature 2 translations) |
-| anything else   | `400` — `locale must be en or nl`        |
-
-When the user switches language, request again with the new `locale`. The payload is already translated (`name`, `description`, category `name`).
-
-### Example
-
-```bash
-curl "http://localhost:9000/store/menu?locale=nl" \
-  -H "x-publishable-api-key: pk_..."
-```
-
-```ts
-import { Belqees_Storefront_X_Publishable_Api_Key } from "./constants.js";
-
-const res = await fetch(`${import.meta.env.VITE_MEDUSA_BACKEND_URL}/store/menu?locale=${locale}`, {
-  headers: { "x-publishable-api-key": Belqees_Storefront_X_Publishable_Api_Key },
-});
-const menu = await res.json();
-```
-
-`locale` on the frontend should be `"en"` or `"nl"`.
-
-### 200 body
+### 200 Response Body
 
 ```json
 {
+  "locations": [
+    {
+      "id": "sloc_01J...",
+      "slug": "west",
+      "name": "West",
+      "address": "Jan Pieter Heijestraat 180",
+      "postal_code": "1054 MN",
+      "city": "Amsterdam",
+      "country_code": "nl",
+      "phone": "+31202373630",
+      "hours": "Monday–Sunday 11:30–21:30"
+    },
+    {
+      "id": "sloc_02J...",
+      "slug": "de-pijp",
+      "name": "De Pijp",
+      "address": "Ceintuurbaan 326",
+      "postal_code": "1075 GM",
+      "city": "Amsterdam",
+      "country_code": "nl",
+      "phone": "+31202236980",
+      "hours": "Monday–Sunday 11:30–21:30"
+    },
+    {
+      "id": "sloc_03J...",
+      "slug": "zuidas",
+      "name": "Zuidas",
+      "address": "Arnold Schönberglaan 7",
+      "postal_code": "1082 MJ",
+      "city": "Amsterdam",
+      "country_code": "nl",
+      "phone": "+31202614879",
+      "hours": "Monday–Sunday 11:30–21:30"
+    }
+  ]
+}
+```
+
+---
+
+## 3. Primary API: `GET /store/menu`
+
+Used for loading the menu page scoped to the selected location and locale.
+
+| Property              | Value                                                                   |
+| --------------------- | ----------------------------------------------------------------------- |
+| **Method**            | `GET`                                                                   |
+| **Path**              | `/store/menu`                                                           |
+| **Auth**              | `x-publishable-api-key`                                                 |
+| **Query Parameters**  | `location_id` (**Required**), `locale` (_Optional_, defaults to `"en"`) |
+| **Header (Optional)** | `x-medusa-locale` (`locale` query param takes precedence)               |
+
+### Query Parameters
+
+| Parameter     | Type     | Required? | Notes                                                           |
+| ------------- | -------- | --------- | --------------------------------------------------------------- |
+| `location_id` | `string` | **Yes**   | Stock location id from `/store/locations` (e.g. `sloc_01J...`). |
+| `locale`      | `string` | No        | `"en"` (default) or `"nl"`. Other locales return `400`.         |
+
+### Example Request
+
+```ts
+const res = await fetch(
+  `${BACKEND_URL}/store/menu?location_id=${selectedLocationId}&locale=${locale}`,
+  {
+    headers: {
+      "x-publishable-api-key": PUBLISHABLE_KEY,
+    },
+  }
+);
+const menuData = await res.json();
+```
+
+### 200 Response Body
+
+```json
+{
+  "location_id": "sloc_01J...",
+  "location_slug": "west",
   "locale": "nl",
   "categories": [
     {
-      "id": "pcat_...",
+      "id": "pcat_01J...",
       "handle": "starters",
-      "name": "...",
+      "name": "Voorgerechten",
       "items": [
         {
-          "id": "prod_...",
-          "variant_id": "variant_...",
-          "name": "...",
-          "description": "...",
-          "price": 19.95,
-          "currency_code": "eur"
+          "id": "prod_01J...",
+          "variant_id": "variant_01J...",
+          "name": "Sambosa Vlees",
+          "description": "Krokante deegkussentjes gevuld met gekruid lamsgehakt",
+          "price": 6.5,
+          "currency_code": "eur",
+          "available": true
+        },
+        {
+          "id": "prod_02J...",
+          "variant_id": "variant_02J...",
+          "name": "Moutabal",
+          "description": "Gegrilde auberginedip met tahin en granaatappel",
+          "price": 7.0,
+          "currency_code": "eur",
+          "available": false
         }
       ]
     }
@@ -93,65 +157,125 @@ const menu = await res.json();
 }
 ```
 
-How to use the fields:
+### Field Reference
 
-- **`categories`** — render sections in this order (already ranked).
-- **`categories[].id` / `handle` / `name`** — section heading; `handle` is stable for anchors/keys.
-- **`items[].id`** — Medusa **product** id. Keep it for later add-to-cart (Feature 5).
-- **`items[].variant_id`** — Medusa **variant** id. Cart line items use this, not the product id.
-- **`name` / `description`** — display copy in the requested locale.
-- **`price`** — number as stored (`19.95`), **not cents**. Display as EUR; do not divide/multiply by 100.
-- **`currency_code`** — `"eur"`.
-
-Empty catalog is still `200`: `{ "locale": "en", "categories": [] }`. Show an empty state; it is not an error.
-
-### What is _not_ in the payload (Feature 3)
-
-- No `available` / sold-out flag. Unpublished items are simply omitted. Feature 4 will add an explicit flag.
-- No images, allergens extra fields, or admin-only data.
-- No pagination. The full menu is one response.
-
-### Errors
-
-| Situation                          | Status | Frontend                                   |
-| ---------------------------------- | ------ | ------------------------------------------ |
-| Missing or invalid publishable key | `400`  | Config bug; do not retry as a user error   |
-| Invalid `locale`                   | `400`  | Fix the locale you send (`en` / `nl` only) |
-| Network / 5xx                      | —      | Retry; do not assume the menu is empty     |
-
-Error bodies are Medusa JSON (`message` / `type`), not stack traces. Do not log secrets from failed responses.
+- **`location_id`** / **`location_slug`**: The stock location this menu and availability are scoped to.
+- **`locale`**: The active language (`"en"` or `"nl"`).
+- **`categories`**: Array of category objects sorted by rank.
+- **`items[].id`**: Medusa product ID.
+- **`items[].variant_id`**: Medusa variant ID (use this ID when adding to cart).
+- **`items[].price`**: Price in EUR as a direct decimal number (e.g. `6.50` or `19.95`), **not in cents**.
+- **`items[].available`**: **`true`** if available at this location; **`false`** if 86'd / sold out at this location.
 
 ---
 
-## Caching (backend only)
+## 4. Step-by-Step Update Guide for Existing Frontend
 
-`GET /store/menu` may be cached in Redis per locale (`en` / `nl`) for about an hour. You do not call Redis. Treat the API as a normal GET:
+Follow these specific updates to adapt your current frontend implementation:
 
-- After a language switch, call again with the new `locale` (different cache key).
-- Do not expect instant menu edits in Admin to show up immediately until Feature 4 invalidates the cache. A hard refresh still hits the same cached payload until TTL or invalidation.
+### Step 1: Update API Service Functions
 
-If Redis is down, the backend still returns the menu from the database.
+Update your API utility function (e.g. in `api/menu.js` or `services/medusa.ts`) to accept `locationId`:
+
+```diff
+- export async function fetchMenu(locale = "en") {
+-   const res = await fetch(`${BACKEND_URL}/store/menu?locale=${locale}`, {
++ export async function fetchMenu(locationId, locale = "en") {
++   if (!locationId) {
++     throw new Error("locationId is required to fetch the menu");
++   }
++   const res = await fetch(
++     `${BACKEND_URL}/store/menu?location_id=${locationId}&locale=${locale}`,
++     {
+        headers: { "x-publishable-api-key": PUBLISHABLE_KEY }
+      }
+    );
++   if (!res.ok) {
++     const error = await res.json().catch(() => ({}));
++     throw new Error(error.message || `Failed to fetch menu (${res.status})`);
++   }
+    return res.json();
+  }
+
++ export async function fetchLocations() {
++   const res = await fetch(`${BACKEND_URL}/store/locations`, {
++     headers: { "x-publishable-api-key": PUBLISHABLE_KEY }
++   });
++   return res.json();
++ }
+```
+
+### Step 2: Manage Selected Location State
+
+Store the currently selected location in your global/context state or local storage:
+
+- **Initial Load:** If no location is selected, prompt user with a location picker modal or default to the first location from `GET /store/locations`.
+- **Persist Selection:** Store `{ id, slug, name }` in `localStorage` under a key like `mima_selected_location`.
+- **Location Switching:** When user changes location:
+  1. Update `selectedLocation` in state/localStorage.
+  2. Re-fetch menu with `fetchMenu(newLocation.id, locale)`.
+  3. **Important:** Clear or prompt to reset items in the cart, because cart items are bound to a single stock location.
+
+### Step 3: Update Menu Page / Hook
+
+Update the component or hook that fetches the menu so it triggers whenever `locationId` or `locale` changes:
+
+```ts
+useEffect(() => {
+  if (!selectedLocation?.id) return;
+
+  setIsLoading(true);
+  fetchMenu(selectedLocation.id, locale)
+    .then(data => {
+      setMenu(data);
+      setIsLoading(false);
+    })
+    .catch(err => {
+      setError(err.message);
+      setIsLoading(false);
+    });
+}, [selectedLocation?.id, locale]);
+```
+
+### Step 4: Handle Item Availability in Menu Cards
+
+Update your MenuItem card component to check `item.available`:
+
+```tsx
+function MenuItemCard({ item, onAddToCart }) {
+  const isAvailable = item.available !== false;
+
+  return (
+    <div className={`menu-card ${!isAvailable ? "opacity-60" : ""}`}>
+      <h4>{item.name}</h4>
+      <p>{item.description}</p>
+      <span className="price">€{item.price.toFixed(2)}</span>
+
+      {!isAvailable ? (
+        <span className="badge-sold-out">Sold Out</span>
+      ) : (
+        <button onClick={() => onAddToCart(item)}>Add to Cart</button>
+      )}
+    </div>
+  );
+}
+```
 
 ---
 
-## Native product APIs (optional / debug)
+## 5. Error Handling Matrix
 
-These are Medusa built-ins. The Vite **menu UI should not depend on them**. They need the same publishable key and optional `locale`.
-
-- `GET /store/products` — paginated products (variants, prices arrays).
-- `GET /store/products/:id` — one product.
-- `GET /store/product-categories` — categories only.
-
-Docs: https://docs.medusajs.com/api/store
+| Status Code               | Cause                                                              | Frontend Action                                                         |
+| ------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| **`400 Bad Request`**     | Missing `location_id` or invalid `locale`.                         | Ensure `location_id` is passed and locale is `"en"` or `"nl"`.          |
+| **`400 Bad Request`**     | Missing or invalid `x-publishable-api-key`.                        | Check `.env` / constants publishable key configuration.                 |
+| **`404 Not Found`**       | Unknown `location_id` (e.g. stale ID from previous database seed). | Clear saved location in `localStorage` and re-fetch `/store/locations`. |
+| **`500 / Network Error`** | Server or connectivity issue.                                      | Display retry button; do not treat menu as empty.                       |
 
 ---
 
-## Suggested frontend flow (Feature 3)
+## 6. Caching Notes
 
-1. Import `Belqees_Storefront_X_Publishable_Api_Key` from `constants.js` and send it as `x-publishable-api-key`.
-2. Keep UI locale as `en` | `nl`.
-3. On menu page load (and on language change): `GET /store/menu?locale=...`.
-4. Render `categories` → `items` (name, description, formatted EUR price).
-5. Persist `id` and `variant_id` on each card so Feature 5 can add to cart without another menu fetch.
-
-Do **not**: customer login, Admin `/admin/*` from the storefront, or invent a second menu from `MenuData.js` on the client.
+- The backend caches responses in Redis per `(locale, location_id)` pair for fast delivery.
+- Availability toggles in Admin automatically invalidate the cache for that specific location.
+- Language change or location switch will hit their respective cache keys or compute fresh data seamlessly.
