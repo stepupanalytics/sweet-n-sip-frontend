@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useReducer, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useState,
+} from "react";
 
 // ── Constants ──────────────────────────────────────────────────────────────
 
@@ -6,6 +14,7 @@ const STORAGE_KEY = "belqees_cart";
 
 const emptyCart = {
   items: [],
+  location_id: null,
   order_kind: "immediate",
   // requested_date / requested_time only present when order_kind === "scheduled"
 };
@@ -68,6 +77,17 @@ function cartReducer(cart, action) {
     case "REMOVE_ITEM":
       return { ...cart, items: cart.items.filter(i => i.variant_id !== action.variantId) };
 
+    case "REMOVE_UNAVAILABLE": {
+      const unavailSet = new Set(action.unavailableVariantIds || []);
+      return {
+        ...cart,
+        items: cart.items.filter(i => !unavailSet.has(i.variant_id)),
+      };
+    }
+
+    case "SET_LOCATION_ID":
+      return { ...cart, location_id: action.locationId };
+
     case "SET_ORDER_KIND": {
       if (action.kind === "immediate") {
         // eslint-disable-next-line no-unused-vars
@@ -95,13 +115,66 @@ const CartContext = createContext(null);
 export function CartProvider({ children }) {
   const [cart, dispatch] = useReducer(cartReducer, undefined, loadCart);
   const [isOpen, setIsOpen] = useState(false);
+  const [unavailableVariantIds, setUnavailableVariantIds] = useState([]);
 
   // Persist on every cart change
   useEffect(() => {
     persistCart(cart);
   }, [cart]);
 
+  // Derive effective unavailable variant IDs based on current cart items
+  const effectiveUnavailableVariantIds = useMemo(() => {
+    if (!unavailableVariantIds.length) return [];
+    const currentVariantIds = new Set(cart.items.map(i => i.variant_id));
+    return unavailableVariantIds.filter(id => currentVariantIds.has(id));
+  }, [cart.items, unavailableVariantIds]);
+
   // ── Mutations (all synchronous — no API calls) ─────────────────────────
+
+  /**
+   * Set the active location id for the cart
+   * @param {string} locationId
+   */
+  const setCartLocationId = useCallback(locationId => {
+    dispatch({ type: "SET_LOCATION_ID", locationId });
+  }, []);
+
+  /**
+   * Sync cart items with the latest menu availability for the selected location.
+   * Identifies any items in the cart that are unavailable at this location.
+   * @param {Array<object>} categories - Menu categories with items
+   */
+  const syncMenuAvailability = useCallback(
+    categories => {
+      if (!Array.isArray(categories)) return;
+
+      // Collect all menu items
+      const menuItemsMap = new Map();
+      categories.forEach(cat => {
+        (cat.items || []).forEach(item => {
+          if (item.variant_id) {
+            menuItemsMap.set(item.variant_id, item);
+          }
+          if (item.id) {
+            menuItemsMap.set(item.id, item);
+          }
+        });
+      });
+
+      // Check cart items against menu
+      const unavailable = [];
+      cart.items.forEach(cartItem => {
+        const menuItem =
+          menuItemsMap.get(cartItem.variant_id) || menuItemsMap.get(cartItem.product_id);
+        if (!menuItem || menuItem.available === false) {
+          unavailable.push(cartItem.variant_id);
+        }
+      });
+
+      setUnavailableVariantIds(unavailable);
+    },
+    [cart.items]
+  );
 
   /**
    * Add a menu item to the cart.
@@ -122,12 +195,25 @@ export function CartProvider({ children }) {
 
   /**
    * Update quantity for a cart item by variantId. quantity < 1 → removes item.
+   * Disallows increasing quantity if item is unavailable.
    * @param {string} variantId
    * @param {number} quantity
    */
-  const updateQuantity = useCallback((variantId, quantity) => {
-    dispatch({ type: "UPDATE_QUANTITY", variantId, quantity });
-  }, []);
+  const updateQuantity = useCallback(
+    (variantId, quantity) => {
+      const currentItem = cart.items.find(i => i.variant_id === variantId);
+      if (
+        currentItem &&
+        quantity > currentItem.quantity &&
+        effectiveUnavailableVariantIds.includes(variantId)
+      ) {
+        // Prevent increasing quantity for unavailable items
+        return;
+      }
+      dispatch({ type: "UPDATE_QUANTITY", variantId, quantity });
+    },
+    [cart.items, effectiveUnavailableVariantIds]
+  );
 
   /**
    * Remove an item from the cart by variantId.
@@ -135,7 +221,16 @@ export function CartProvider({ children }) {
    */
   const removeFromCart = useCallback(variantId => {
     dispatch({ type: "REMOVE_ITEM", variantId });
+    setUnavailableVariantIds(prev => prev.filter(id => id !== variantId));
   }, []);
+
+  /**
+   * Remove all unavailable items from the cart at once.
+   */
+  const removeUnavailableItems = useCallback(() => {
+    dispatch({ type: "REMOVE_UNAVAILABLE", unavailableVariantIds: effectiveUnavailableVariantIds });
+    setUnavailableVariantIds([]);
+  }, [effectiveUnavailableVariantIds]);
 
   /**
    * Switch between "immediate" and "scheduled".
@@ -160,6 +255,7 @@ export function CartProvider({ children }) {
    */
   const clearCart = useCallback(() => {
     dispatch({ type: "CLEAR" });
+    setUnavailableVariantIds([]);
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch {
@@ -172,6 +268,8 @@ export function CartProvider({ children }) {
   const itemCount = cart.items.reduce((sum, i) => sum + i.quantity, 0);
 
   const subtotal = cart.items.reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
+
+  const hasUnavailableItems = effectiveUnavailableVariantIds.length > 0;
 
   // ── Drawer controls ──────────────────────────────────────────────────────
 
@@ -190,6 +288,11 @@ export function CartProvider({ children }) {
         addToCart,
         updateQuantity,
         removeFromCart,
+        removeUnavailableItems,
+        unavailableVariantIds: effectiveUnavailableVariantIds,
+        hasUnavailableItems,
+        syncMenuAvailability,
+        setCartLocationId,
         setOrderKind,
         setScheduleSlot,
         clearCart,

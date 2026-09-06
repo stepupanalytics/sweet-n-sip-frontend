@@ -1,111 +1,134 @@
-# Feature 4 — Menu availability (Vite frontend)
+# Feature 4 — Menu Availability per Location (Vite frontend)
 
-Backend Feature 4 is done. This is the **storefront-only** delta on top of Feature 3 (`GET /store/menu`). Do **not** build Admin, Redis, or a second catalog API.
+Backend Feature 4 is revised and complete. This guide instructs the frontend agent on **updating existing code and files** in the Vite storefront to support **per-location menu availability** on top of Feature 3.
 
-Staff toggle availability in Medusa Admin. The storefront must **show** unavailable dishes and **block** purchase in the UI. The backend already rejects add-to-cart and complete-cart if a dish is unavailable (including items already in an old cart). The UI is not the security boundary.
+> [!NOTE]
+> Do not scaffold a new project or create duplicate files. Update your existing menu fetching, TypeScript types, dish components, and cart state to incorporate location-scoped availability.
 
 ---
 
-## What changed on the API
+## 1. What changed on the API
 
-Same endpoint as Feature 3:
+### Endpoint: `GET /store/menu`
 
-- `GET /store/menu?locale=en|nl`
-- Header: `x-publishable-api-key` (unchanged)
+- **Query Parameters:**
+  - `location_id` (**REQUIRED**): The stock location ID chosen by the user (from `GET /store/locations`).
+  - `locale` (optional): `en` | `nl` (defaults to `en`).
+- **Headers:** `x-publishable-api-key` (required).
+- **Errors:**
+  - `400`: Missing `location_id` or invalid `locale`.
+  - `404`: Unknown `location_id`.
 
-Each item now includes **`available: boolean`**.
+### Response Payload:
 
 ```ts
-type StoreMenuItem = {
+export type StoreMenuItem = {
   id: string;
   variant_id: string;
   name: string;
   description: string;
   price: number; // EUR as stored, e.g. 19.95 — never divide by 100
   currency_code: string; // "eur"
-  available: boolean; // NEW
+  available: boolean; // Computed for the requested location_id
+};
+
+export type StoreMenuCategory = {
+  id: string;
+  handle: string;
+  name: string;
+  items: StoreMenuItem[];
+};
+
+export type StoreMenuResponse = {
+  location_id: string;
+  location_slug: string; // "west" | "de-pijp" | "zuidas"
+  locale: string;
+  categories: StoreMenuCategory[];
 };
 ```
 
-Rules:
+---
 
-- `available: true` (or missing on a stale client type) → treat as orderable.
-- `available: false` → still render on the menu; do **not** hide or omit it.
-- Unpublished products are not in this payload (backend already filters them).
+## 2. Files to Update in the Frontend
 
-Admin routes (`GET /admin/menu-items`, `POST /admin/menu-items/:id/availability`) are **staff-only**. Do not call them from Vite.
+### A. API / Types (`src/types/menu.ts` or `src/lib/api.ts`)
+
+**Update existing types and menu fetching function:**
+
+1. Ensure `StoreMenuItem` includes `available: boolean`.
+2. Ensure `StoreMenuResponse` includes `location_id: string` and `location_slug: string`.
+3. Update `fetchMenu(locationId: string, locale?: string)` to pass `location_id` in the query string:
+   ```ts
+   // GET /store/menu?location_id=${locationId}&locale=${locale}
+   ```
 
 ---
 
-## What to implement
+### B. Dish Card / Menu Item Component (`src/components/DishCard.tsx` or equivalent)
 
-### 1. Types / SDK mapping
+**Update existing dish card component:**
 
-Extend the Feature 3 menu types with `available: boolean`. Default to `true` only if you must tolerate an old cached response without the field.
-
-### 2. Menu UI
-
-For each dish:
-
-- If `available === true`: current Feature 3 behavior (add to cart enabled).
-- If `available === false`:
-  - Keep name, description, price visible.
-  - Disable add-to-cart (and qty steppers that would add).
-  - Show a clear **Unavailable** / **Niet beschikbaar** state (EN / NL). Do not use “86” or US kitchen slang.
-  - Do not grey-out so hard that the item looks deleted; customers should still see it exists.
-
-Do **not** move unavailable items into a separate “unavailable” category on the customer menu. Keep them in their real category. (Admin has a top group; the storefront should not copy that.)
-
-### 3. Cart / checkout UX (if Feature 3 already adds to a Medusa cart)
-
-When add/update/complete fails because the dish became unavailable, the backend returns **400** with a message like `Unavailable: <dish name>`.
-
-Handle that:
-
-- Show the error to the user (toast or inline).
-- Refresh `GET /store/menu` so the dish flips to unavailable in the UI.
-- If that line is already in the cart: allow **remove**; do not allow increase qty. Offer to remove unavailable lines.
-
-If you have not wired native cart yet (Feature 5), still disable add on `available === false` so you do not queue dead items locally.
-
-### 4. Stale menu after staff toggle
-
-Backend Redis cache for `/store/menu` is invalidated when staff toggles. The **browser** may still hold Feature 3 in-memory/local cache.
-
-- Do not cache the menu for a long time on the client.
-- Refetch menu on: page load, locale change, window focus / returning to the menu route, and after a cart availability error.
-- Short TTL (e.g. 30–60s) is fine if you already cache; do not keep a 1h frontend cache of the menu.
-
-### 5. i18n
-
-| EN                                 | NL                                        |
-| ---------------------------------- | ----------------------------------------- |
-| Unavailable                        | Niet beschikbaar                          |
-| This dish is currently unavailable | Dit gerecht is momenteel niet beschikbaar |
-| Remove from cart                   | Verwijderen uit winkelwagen               |
+1. **When `item.available === true`:**
+   - Standard behavior: Add to Cart button enabled, quantity selectors active.
+2. **When `item.available === false`:**
+   - Keep dish image, title, description, and price visible.
+   - Disable the **Add to Cart** button and quantity steppers.
+   - Display a distinct **"Unavailable"** / **"Niet beschikbaar"** badge or status overlay.
+   - Do not hide or remove the dish from its category.
+   - Avoid aggressive greying-out so guests can still see the dish exists.
 
 ---
 
-## Out of scope for this pass
+### C. Cart State & Location Switcher (`src/context/CartContext.tsx` or `src/store/cart.ts`)
 
-- Admin availability page
-- Calling `/admin/*` from the storefront
-- Guest session cookies / Feature 5 cart APIs (unless you already use native `POST /store/carts/...`)
-- Checkout contact, Mollie, order tracking
-- Changing prices, categories, or locale handling from Feature 3
+**Update existing cart and location management:**
 
----
-
-## How to verify
-
-1. Load the menu: every item has `available` in the network response.
-2. In Medusa Admin (`/app` → **Menu availability**), switch one dish **off**.
-3. Refresh or refocus the Vite menu: that dish stays listed, marked unavailable, add button disabled.
-4. If cart exists: adding that `variant_id` fails with 400; UI shows an error.
-5. Switch the dish **on** in Admin; after refetch it is orderable again.
+1. **Cart location binding:**
+   - The frontend cart is scoped to the currently selected `location_id`.
+2. **Location switching:**
+   - When the user switches to a different location (e.g. from _West_ to _De Pijp_):
+     - Refetch the menu for the new `location_id`.
+     - Check existing items in the cart against the new menu's availability.
+     - If an item in the cart is marked `available: false` at the new location, display a warning or remove/flag the item with an alert (e.g., _"Lamb Kabsa is unavailable at De Pijp and was removed from your cart"_).
+3. **Cart display:**
+   - If an unavailable item is in the cart, disable checkout, prevent increasing quantity, and provide a quick action to remove the item.
 
 ---
 
-## Backend reference
+### D. i18n Translations (`src/locales/en.json` & `src/locales/nl.json` or equivalent)
 
-Details and curl: `apps/backend/src/api/README.md` (Store menu + Menu availability).
+**Add/update localization keys:**
+
+| Key / Context               | EN                                                               | NL                                                                             |
+| --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `dish.unavailable`          | Unavailable                                                      | Niet beschikbaar                                                               |
+| `dish.currentlyUnavailable` | Currently unavailable at this location                           | Momenteel niet beschikbaar op deze locatie                                     |
+| `cart.itemUnavailable`      | Some items in your cart are no longer available at this location | Sommige artikelen in uw winkelwagen zijn niet meer beschikbaar op deze locatie |
+| `cart.removeUnavailable`    | Remove unavailable items                                         | Niet-beschikbare artikelen verwijderen                                         |
+
+---
+
+## 3. Cache & Refetching Behavior
+
+- Redis cache for `/store/menu` on the backend is tagged per location (`store-menu:${location_id}`).
+- When restaurant staff toggles a dish in Admin for West, only the West menu cache is invalidated.
+- **Frontend Refetch triggers:**
+  - On location change.
+  - On locale change.
+  - When returning / focusing on the menu page.
+  - When receiving a `400` availability error during checkout / cart operations.
+
+---
+
+## 4. How to Verify
+
+1. **Location-Scoped Availability:**
+   - In Admin (`http://localhost:9000/app` → **Menu availability**):
+     - Select tab **West** and switch dish `prod_...` (e.g., _Kabsa_) **OFF**.
+     - Leave tab **De Pijp** with the dish **ON**.
+2. **Frontend check:**
+   - On Vite (`http://localhost:5173`):
+     - Select **West**: _Kabsa_ shows as **Unavailable** and cannot be added to cart.
+     - Switch location to **De Pijp**: _Kabsa_ shows as **Available** and can be added to cart.
+3. **Cart warning check:**
+   - Add an item at De Pijp, then switch location to West (where it is 86'd): verify the UI flags the item or prevents checkout until resolved.

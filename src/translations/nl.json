@@ -254,6 +254,29 @@
     ]
   },
 
+  "dish": {
+    "unavailable": "Niet beschikbaar",
+    "currentlyUnavailable": "Momenteel niet beschikbaar op deze locatie"
+  },
+
+  "cart": {
+    "title": "Uw winkelmand",
+    "empty": "Uw winkelmand is leeg",
+    "empty_sub": "Voeg gerechten toe van het menu om te beginnen.",
+    "per_unit": "per stuk",
+    "scheduled": "Later bezorgen plannen",
+    "date": "Datum",
+    "time": "Tijd",
+    "slot_in_past": "Kies een tijdstip minimaal 30 minuten in de toekomst (Nederlandse tijd).",
+    "subtotal": "Subtotaal",
+    "price_disclaimer": "Uiteindelijke prijs kan variëren. Exact totaalbedrag wordt bevestigd bij het afrekenen.",
+    "checkout": "Afrekenen",
+    "added": "Toegevoegd!",
+    "add_to_cart": "In winkelmand",
+    "itemUnavailable": "Sommige artikelen in uw winkelwagen zijn niet meer beschikbaar op deze locatie",
+    "removeUnavailable": "Niet-beschikbare artikelen verwijderen"
+  },
+
   "location": {
     "select_location": "Kies locatie",
     "switch_modal_title": "Van restaurantlocatie wisselen?",

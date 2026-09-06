@@ -14,6 +14,7 @@ import {
   LuCheck,
   LuCalendarDays,
   LuClock3,
+  LuCircleAlert,
 } from "react-icons/lu";
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -66,10 +67,11 @@ function isSlotValid(date, time) {
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
-function QuantityStepper({ item }) {
+function QuantityStepper({ item, isUnavailable = false }) {
   const { updateQuantity, removeFromCart } = useCart();
 
   function change(delta) {
+    if (delta > 0 && isUnavailable) return;
     const newQty = item.quantity + delta;
     if (newQty <= 0) {
       removeFromCart(item.variant_id);
@@ -98,8 +100,9 @@ function QuantityStepper({ item }) {
       <button
         id={`cart-increase-${item.variant_id}`}
         aria-label="Increase quantity"
+        disabled={isUnavailable}
         onClick={() => change(1)}
-        className="flex h-8 w-8 cursor-pointer items-center justify-center text-(--color-highlight) transition hover:bg-(--color-highlight)/10"
+        className="flex h-8 w-8 cursor-pointer items-center justify-center text-(--color-highlight) transition hover:bg-(--color-highlight)/10 disabled:cursor-not-allowed disabled:opacity-40"
       >
         <LuPlus className="h-3.5 w-3.5" />
       </button>
@@ -272,7 +275,15 @@ function FloatingCartBtn() {
 // ── Main Drawer ────────────────────────────────────────────────────────────
 
 export default function CartDrawer() {
-  const { cart, subtotal, isOpen, closeCart } = useCart();
+  const {
+    cart,
+    subtotal,
+    isOpen,
+    closeCart,
+    unavailableVariantIds = [],
+    hasUnavailableItems = false,
+    removeUnavailableItems,
+  } = useCart();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const overlayRef = useRef(null);
@@ -344,6 +355,34 @@ export default function CartDrawer() {
           </button>
         </div>
 
+        {/* Unavailable items alert banner */}
+        {hasUnavailableItems && (
+          <div
+            id="cart-unavailable-banner"
+            role="alert"
+            className="mx-4 mt-3 flex flex-col gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300"
+          >
+            <div className="flex items-start gap-2">
+              <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <p className="m-0 font-medium leading-relaxed">
+                {t("cart.itemUnavailable", {
+                  defaultValue: "Some items in your cart are no longer available at this location",
+                })}
+              </p>
+            </div>
+            <button
+              type="button"
+              id="cart-remove-unavailable-btn"
+              onClick={removeUnavailableItems}
+              className="w-full cursor-pointer rounded-lg bg-amber-600 px-3 py-1.5 text-center text-xs font-semibold text-white shadow-xs transition hover:bg-amber-700"
+            >
+              {t("cart.removeUnavailable", {
+                defaultValue: "Remove unavailable items",
+              })}
+            </button>
+          </div>
+        )}
+
         {/* Body — item list or empty state */}
         <div className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.length === 0 ? (
@@ -358,28 +397,45 @@ export default function CartDrawer() {
             </div>
           ) : (
             <ul className="m-0 list-none p-0 py-2" aria-label="Cart items">
-              {items.map(item => (
-                <li
-                  key={item.variant_id}
-                  className="flex items-center gap-3 border-b border-(--color-highlight)/7 px-5 py-3 transition hover:bg-(--color-highlight)/3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="m-0 truncate text-sm font-semibold text-(--color-text-main)">
-                      {item.title}
-                    </p>
-                    <p className="m-0 text-xs text-(--color-text-main)/60">
-                      {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1">
-                    <QuantityStepper item={item} />
-                    {/* Line subtotal — calculated locally */}
-                    <p className="m-0 text-sm font-bold text-(--color-highlight)">
-                      {formatEur(item.unit_price * item.quantity)}
-                    </p>
-                  </div>
-                </li>
-              ))}
+              {items.map(item => {
+                const isUnavailable = unavailableVariantIds.includes(item.variant_id);
+                return (
+                  <li
+                    key={item.variant_id}
+                    data-variant-id={item.variant_id}
+                    data-available={!isUnavailable}
+                    className={`flex items-center gap-3 border-b border-(--color-highlight)/7 px-5 py-3 transition hover:bg-(--color-highlight)/3 ${
+                      isUnavailable ? "bg-amber-500/5" : ""
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <p className="m-0 truncate text-sm font-semibold text-(--color-text-main)">
+                          {item.title}
+                        </p>
+                        {isUnavailable && (
+                          <span
+                            data-testid="cart-item-unavailable-badge"
+                            className="inline-flex shrink-0 items-center rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.2 text-[0.65rem] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400"
+                          >
+                            {t("dish.unavailable", { defaultValue: "Unavailable" })}
+                          </span>
+                        )}
+                      </div>
+                      <p className="m-0 text-xs text-(--color-text-main)/60">
+                        {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <QuantityStepper item={item} isUnavailable={isUnavailable} />
+                      {/* Line subtotal — calculated locally */}
+                      <p className="m-0 text-sm font-bold text-(--color-highlight)">
+                        {formatEur(item.unit_price * item.quantity)}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>
@@ -408,15 +464,26 @@ export default function CartDrawer() {
               </p>
             </div>
 
+            {/* Unavailable warning message near CTA if items unavailable */}
+            {hasUnavailableItems && (
+              <p className="m-0 rounded-lg border border-amber-500/20 bg-amber-500/8 px-2.5 py-1.5 text-center text-xs font-semibold text-amber-700 dark:text-amber-400">
+                {t("cart.itemUnavailable", {
+                  defaultValue: "Some items in your cart are no longer available at this location",
+                })}
+              </p>
+            )}
+
             {/* Checkout CTA */}
             <button
               id="cart-checkout-btn"
               type="button"
+              disabled={hasUnavailableItems}
               onClick={() => {
+                if (hasUnavailableItems) return;
                 closeCart();
                 navigate("/checkout");
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(87,16,32,0.35)]"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(87,16,32,0.35)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
             >
               {t("cart.checkout", { defaultValue: "Proceed to Checkout" })}
               <LuArrowRight className="h-5 w-5 shrink-0" />

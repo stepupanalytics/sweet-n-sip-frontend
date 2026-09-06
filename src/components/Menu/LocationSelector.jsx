@@ -1,40 +1,13 @@
-import { useState } from "react";
-import { useTranslation } from "react-i18next";
-import { LuMapPin, LuClock, LuPhone, LuCircleAlert, LuCheck } from "react-icons/lu";
-import { useCart } from "../../context/CartContext";
+import { LuMapPin, LuClock, LuPhone, LuCheck } from "react-icons/lu";
 
 export default function LocationSelector({ locations = [], selectedLocation, onSelectLocation }) {
-  const { t } = useTranslation();
-  const { itemCount } = useCart();
-  const [pendingLocation, setPendingLocation] = useState(null);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-
   if (!locations || locations.length === 0) {
     return null;
   }
 
   function handleLocationClick(loc) {
     if (loc.id === selectedLocation?.id) return;
-
-    if (itemCount > 0) {
-      setPendingLocation(loc);
-      setShowConfirmModal(true);
-    } else {
-      onSelectLocation(loc);
-    }
-  }
-
-  function handleConfirmSwitch() {
-    if (pendingLocation) {
-      onSelectLocation(pendingLocation);
-      setPendingLocation(null);
-    }
-    setShowConfirmModal(false);
-  }
-
-  function handleCancelSwitch() {
-    setPendingLocation(null);
-    setShowConfirmModal(false);
+    onSelectLocation(loc);
   }
 
   return (
@@ -106,54 +79,6 @@ export default function LocationSelector({ locations = [], selectedLocation, onS
           </div>
         )}
       </div>
-
-      {/* Cart Reset Confirmation Modal on Location Change */}
-      {showConfirmModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="location-modal-title"
-            className="w-full max-w-md rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-200"
-          >
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 mb-4">
-              <LuCircleAlert className="h-6 w-6" />
-            </div>
-
-            <h3
-              id="location-modal-title"
-              className="text-center text-lg font-bold text-(--color-text-main) sm:text-xl"
-            >
-              {t("location.switch_modal_title", { defaultValue: "Switch Restaurant Location?" })}
-            </h3>
-
-            <p className="mt-2 text-center text-sm leading-relaxed text-(--color-text-main)/80">
-              {t("location.switch_modal_desc", {
-                currentLocation: selectedLocation?.name || "current location",
-                newLocation: pendingLocation?.name || "new location",
-                defaultValue: `Your cart contains items from ${selectedLocation?.name || "your current location"}. Switching to ${pendingLocation?.name || "a new location"} will clear your cart because menu items and availability are specific to each location.`,
-              })}
-            </p>
-
-            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
-              <button
-                type="button"
-                onClick={handleCancelSwitch}
-                className="w-full cursor-pointer rounded-xl border border-(--color-highlight)/20 bg-transparent px-4 py-2.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-black/5 sm:w-auto"
-              >
-                {t("location.cancel", { defaultValue: "Cancel" })}
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmSwitch}
-                className="w-full cursor-pointer rounded-xl bg-(--color-highlight) px-4 py-2.5 text-sm font-semibold text-(--color-background) shadow-md transition hover:opacity-90 sm:w-auto"
-              >
-                {t("location.switch_confirm", { defaultValue: "Switch & Clear Cart" })}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

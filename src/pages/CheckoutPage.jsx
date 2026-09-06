@@ -9,6 +9,7 @@ import {
   LuShieldCheck,
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
+import { getStoreMenu } from "../services/menuService";
 import { submitCheckoutStep1 } from "../services/checkoutService";
 import CheckoutFormCard from "../components/CheckoutPageComponents/CheckoutFormCard";
 import CheckoutOrderSummary from "../components/CheckoutPageComponents/CheckoutOrderSummary";
@@ -56,9 +57,20 @@ function isSlotValid(date, time) {
 }
 
 export default function CheckoutPage({ navigateToSection }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { cart, subtotal, clearCart, openCart, setOrderKind, setScheduleSlot } = useCart();
+  const {
+    cart,
+    subtotal,
+    clearCart,
+    openCart,
+    setOrderKind,
+    setScheduleSlot,
+    unavailableVariantIds = [],
+    hasUnavailableItems = false,
+    removeUnavailableItems,
+    syncMenuAvailability,
+  } = useCart();
 
   // Saved confirmation state for scheduled order (when response.next_step === "await_acceptance")
   const [scheduledConfirmation, setScheduledConfirmation] = useState(null);
@@ -96,6 +108,35 @@ export default function CheckoutPage({ navigateToSection }) {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  // Verify availability on mount for saved location
+  useEffect(() => {
+    let locId = cart.location_id;
+    if (!locId) {
+      try {
+        const saved =
+          localStorage.getItem("mima_selected_location") ||
+          localStorage.getItem("belqees_selected_location");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          locId = parsed?.id;
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    if (locId && cart.items.length > 0) {
+      getStoreMenu(locId, i18n.language)
+        .then(data => {
+          if (data?.categories) {
+            syncMenuAvailability(data.categories);
+          }
+        })
+        .catch(err => {
+          console.warn("Could not validate cart items on checkout mount:", err);
+        });
+    }
+  }, [cart.location_id, cart.items.length, i18n.language, syncMenuAvailability]);
 
   // Client-side validation errors
   const validationErrors = useMemo(() => {
@@ -229,6 +270,16 @@ export default function CheckoutPage({ navigateToSection }) {
       setApiError(
         t("checkout.emptyCartDesc", {
           defaultValue: "Your cart is empty. Please add items before checking out.",
+        })
+      );
+      return;
+    }
+
+    if (hasUnavailableItems) {
+      setApiError(
+        t("cart.itemUnavailable", {
+          defaultValue:
+            "Some items in your cart are no longer available at this location. Please remove them to proceed.",
         })
       );
       return;
@@ -416,8 +467,8 @@ export default function CheckoutPage({ navigateToSection }) {
               <button
                 id="checkout-submit-btn-mobile"
                 type="submit"
-                disabled={isSubmitting}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={isSubmitting || hasUnavailableItems}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -449,6 +500,9 @@ export default function CheckoutPage({ navigateToSection }) {
             isSubmitting={isSubmitting}
             openCart={openCart}
             handleSubmit={handleSubmit}
+            unavailableVariantIds={unavailableVariantIds}
+            hasUnavailableItems={hasUnavailableItems}
+            removeUnavailableItems={removeUnavailableItems}
           />
         </div>
       </div>

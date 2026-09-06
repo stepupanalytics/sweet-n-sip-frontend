@@ -260,6 +260,29 @@
     ]
   },
 
+  "dish": {
+    "unavailable": "Unavailable",
+    "currentlyUnavailable": "Currently unavailable at this location"
+  },
+
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty",
+    "empty_sub": "Add items from the menu to get started.",
+    "per_unit": "each",
+    "scheduled": "Schedule for later",
+    "date": "Date",
+    "time": "Time",
+    "slot_in_past": "Please choose a time at least 30 minutes from now (Netherlands time).",
+    "subtotal": "Subtotal",
+    "price_disclaimer": "Final price may vary. Exact total confirmed at checkout.",
+    "checkout": "Proceed to Checkout",
+    "added": "Added!",
+    "add_to_cart": "Add to cart",
+    "itemUnavailable": "Some items in your cart are no longer available at this location",
+    "removeUnavailable": "Remove unavailable items"
+  },
+
   "location": {
     "select_location": "Select Location",
     "switch_modal_title": "Switch Restaurant Location?",

@@ -10,6 +10,9 @@ export default function CheckoutOrderSummary({
   isSubmitting,
   openCart,
   handleSubmit,
+  unavailableVariantIds = [],
+  hasUnavailableItems = false,
+  removeUnavailableItems,
 }) {
   const { t } = useTranslation();
 
@@ -31,23 +34,65 @@ export default function CheckoutOrderSummary({
           </button>
         </div>
 
+        {/* Unavailable items warning */}
+        {hasUnavailableItems && (
+          <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-300">
+            <p className="m-0 font-medium leading-relaxed">
+              {t("cart.itemUnavailable", {
+                defaultValue: "Some items in your cart are no longer available at this location",
+              })}
+            </p>
+            {removeUnavailableItems && (
+              <button
+                type="button"
+                id="checkout-remove-unavailable-btn"
+                onClick={removeUnavailableItems}
+                className="mt-2 w-full cursor-pointer rounded-lg bg-amber-600 px-2.5 py-1 text-center text-xs font-semibold text-white shadow-xs transition hover:bg-amber-700"
+              >
+                {t("cart.removeUnavailable", {
+                  defaultValue: "Remove unavailable items",
+                })}
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Cart Items List */}
         <ul className="m-0 max-h-64 list-none divide-y divide-(--color-highlight)/8 overflow-y-auto p-0 py-1 [scrollbar-width:thin]">
-          {cart.items.map(item => (
-            <li key={item.variant_id} className="flex items-center justify-between py-2 text-sm">
-              <div className="min-w-0 pr-3">
-                <p className="m-0 truncate font-semibold text-(--color-text-main)">
-                  <span className="text-(--color-highlight)">{item.quantity}x</span> {item.title}
-                </p>
-                <p className="m-0 text-xs text-(--color-text-main)/60">
-                  {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
-                </p>
-              </div>
-              <span className="shrink-0 font-bold text-(--color-text-main)">
-                {formatEur(item.unit_price * item.quantity)}
-              </span>
-            </li>
-          ))}
+          {cart.items.map(item => {
+            const isUnavailable = unavailableVariantIds.includes(item.variant_id);
+            return (
+              <li
+                key={item.variant_id}
+                className={`flex items-center justify-between py-2 text-sm ${
+                  isUnavailable ? "bg-amber-500/5 rounded-lg px-1.5" : ""
+                }`}
+              >
+                <div className="min-w-0 pr-3">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <p className="m-0 truncate font-semibold text-(--color-text-main)">
+                      <span className="text-(--color-highlight)">{item.quantity}x</span>{" "}
+                      {item.title}
+                    </p>
+                    {isUnavailable && (
+                      <span
+                        data-testid="checkout-item-unavailable-badge"
+                        className="inline-flex items-center rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.2 text-[0.65rem] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400"
+                      >
+                        {t("dish.unavailable", { defaultValue: "Unavailable" })}
+                      </span>
+                    )}
+                  </div>
+                  <p className="m-0 text-xs text-(--color-text-main)/60">
+                    {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
+                  </p>
+                </div>
+                <span className="shrink-0 font-bold text-(--color-text-main)">
+                  {formatEur(item.unit_price * item.quantity)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
 
         {/* Price Breakdown */}
@@ -82,8 +127,8 @@ export default function CheckoutOrderSummary({
             id="checkout-submit-btn"
             type="button"
             onClick={handleSubmit}
-            disabled={isSubmitting}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={isSubmitting || hasUnavailableItems}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isSubmitting ? (
               <>
