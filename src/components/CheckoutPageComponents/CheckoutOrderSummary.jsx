@@ -1,11 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { LuPencil, LuLoaderCircle, LuArrowRight } from "react-icons/lu";
+import {
+  LuPencil,
+  LuLoaderCircle,
+  LuArrowRight,
+  LuCalendarDays,
+  LuClock3,
+  LuBike,
+  LuStore,
+} from "react-icons/lu";
 import { Restaurant_Name } from "../../utils/constants";
 
 export default function CheckoutOrderSummary({
   cart,
   subtotal,
   formatEur,
+  formData,
   isScheduled,
   isSubmitting,
   openCart,
@@ -15,6 +24,10 @@ export default function CheckoutOrderSummary({
   removeUnavailableItems,
 }) {
   const { t } = useTranslation();
+  const fulfillmentType = formData?.fulfillment_type || cart?.fulfillment_type || "delivery";
+  const requestedDate = formData?.requested_date || cart?.requested_date;
+  const requestedTime = formData?.requested_time || cart?.requested_time;
+  const isDelivery = fulfillmentType === "delivery";
 
   return (
     <aside className="h-fit space-y-4 lg:sticky lg:top-28">
@@ -32,6 +45,30 @@ export default function CheckoutOrderSummary({
             <LuPencil className="h-3.5 w-3.5" />
             {t("checkout.editCart", { defaultValue: "Edit Cart" })}
           </button>
+        </div>
+
+        {/* Fulfillment & Timing Quick Overview */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/30 px-3 py-2 text-xs">
+          <div className="flex items-center gap-1.5 font-semibold text-(--color-text-main)">
+            {isDelivery ? (
+              <LuBike className="h-3.5 w-3.5 text-(--color-highlight)" />
+            ) : (
+              <LuStore className="h-3.5 w-3.5 text-(--color-highlight)" />
+            )}
+            <span>
+              {isDelivery
+                ? t("checkout.delivery", { defaultValue: "Delivery" })
+                : t("checkout.pickup", { defaultValue: "Pickup" })}
+            </span>
+          </div>
+          {requestedDate && requestedTime && (
+            <div className="flex items-center gap-1.5 text-(--color-text-main)/80 font-medium">
+              <LuCalendarDays className="h-3.5 w-3.5 text-(--color-highlight)" />
+              <span>{requestedDate}</span>
+              <LuClock3 className="ml-1 h-3.5 w-3.5 text-(--color-highlight)" />
+              <span>{requestedTime}</span>
+            </div>
+          )}
         </div>
 
         {/* Unavailable items warning */}
@@ -101,12 +138,14 @@ export default function CheckoutOrderSummary({
             <span>{t("checkout.subtotal", { defaultValue: "Subtotal" })}</span>
             <span className="font-semibold text-(--color-text-main)">{formatEur(subtotal)}</span>
           </div>
-          <div className="flex justify-between text-(--color-text-main)/75">
-            <span>{t("checkout.deliveryFee", { defaultValue: "Delivery" })}</span>
-            <span className="text-xs italic text-(--color-text-main)/60">
-              {t("checkout.deliveryCalculated", { defaultValue: "Calculated at next step" })}
-            </span>
-          </div>
+          {isDelivery && (
+            <div className="flex justify-between text-(--color-text-main)/75">
+              <span>{t("checkout.deliveryFee", { defaultValue: "Delivery" })}</span>
+              <span className="text-xs italic text-(--color-text-main)/60">
+                {t("checkout.deliveryCalculated", { defaultValue: "Calculated at next step" })}
+              </span>
+            </div>
+          )}
           <div className="flex items-center justify-between border-t border-(--color-highlight)/12 pt-2.5 text-base font-bold text-(--color-highlight)">
             <span>{t("checkout.estimatedTotal", { defaultValue: "Estimated Total" })}</span>
             <span>{formatEur(subtotal)}</span>

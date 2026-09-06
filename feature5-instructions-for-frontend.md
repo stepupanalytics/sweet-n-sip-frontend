@@ -1,278 +1,256 @@
-# Feature 5 — Guest Cart: Frontend Instructions
+# Feature 5 — Guest Cart & Validation: Frontend Update Instructions
 
-## Architecture
-
-The cart lives **entirely in the frontend** until the user clicks the checkout button.
-
-- No backend calls when adding, removing, or changing quantities.
-- Prices and subtotals are calculated on the frontend using the prices already received from the menu API.
-- The cart is kept in memory (or `localStorage` for persistence across page refreshes).
-- The backend only sees the cart for the **first time** when the user submits checkout step 1 (Feature 6).
+> **Note for Frontend Agent / Developers:**
+> The frontend already has an initial implementation of the guest cart. **Do not create new duplicate files.** Instead, update your existing cart state, types, helpers, and UI components to align with the revised contracts below.
 
 ---
 
-## What the Backend Does NOT Do (Feature 5)
+## 1. Architecture & Key Changes
 
-There are **no** cart management endpoints. Do not call the backend to:
-
-- Create a cart
-- Add an item
-- Update item quantity
-- Remove an item
-- Store the cart
-
-All of this is handled in frontend state.
+1. **Location-First Cart**:
+   - The cart is **bound to the selected restaurant location** (`location_id`).
+   - The guest selects a location (**West**, **De Pijp**, or **Zuidas**) before browsing.
+   - If the guest changes the location, the frontend must clear or re-validate the cart items against the new location's menu.
+2. **Order Kind (`today` | `scheduled`)**:
+   - Locked names: `order_kind` is `"today"` or `"scheduled"`. Do **not** use `"immediate"`, `"asap"`, or `"future"`.
+   - **No "schedule this order" boolean toggle.** The user always selects a **date** and **time slot** (`requested_date` and `requested_time`).
+   - The frontend infers `order_kind` by comparing `requested_date` with today's calendar date in **`Europe/Amsterdam`**:
+     - Same calendar day → `order_kind: "today"`
+     - Any future calendar day → `order_kind: "scheduled"`
+3. **15-Minute Slot Grid & Operating Hours**:
+   - Operating hours: **11:30 – 21:30** `Europe/Amsterdam` every day.
+   - 15-minute grid: `:00`, `:15`, `:30`, `:45` (e.g. `11:30`, `11:45`, `12:00`, ... `21:15`, `21:30`).
+   - Must be strictly in the future (relative to current Amsterdam time).
+   - **After 21:30 Europe/Amsterdam:** Today is no longer selectable; only future dates (`scheduled`) are allowed.
+4. **Fulfillment Type (`pickup` | `delivery`)**:
+   - Locked names: `fulfillment_type` is `"pickup"` or `"delivery"`.
+   - `delivery`: `address` (house + street as one single string) and `postal_code` are required.
+   - `pickup`: `address` and `postal_code` are omitted / not required.
+5. **Brand & LocalStorage Key**:
+   - LocalStorage key: `mima_cart` (with fallback to `belqees_cart` if migrating).
+   - Brand name: **Mima**.
 
 ---
 
-## Cart State Shape
+## 2. Updated Cart Types & State Shape
 
-Keep the cart in a local state object (or `localStorage`). Suggested shape:
+Update your existing TypeScript types and cart state:
 
 ```ts
-type CartItem = {
+export type FulfillmentType = "pickup" | "delivery";
+export type OrderKind = "today" | "scheduled";
+
+export type CartItem = {
   product_id: string; // Medusa product ID
   variant_id: string; // Medusa variant ID
-  title: string; // e.g. "Shawarma Chicken"
+  title: string; // e.g. "Chicken Mandi"
   quantity: number; // integer >= 1
-  unit_price: number; // from menu API, e.g. 9.95 (EUR, already decimal — not cents)
+  unit_price: number; // e.g. 19.95 (EUR decimal, NOT cents)
+  thumbnail?: string | null;
 };
 
-type Cart = {
+export type CartState = {
+  location_id: string; // Stock location ID (e.g., "sloc_west" or location ID from GET /store/locations)
+  fulfillment_type: FulfillmentType;
   items: CartItem[];
-  order_kind: "immediate" | "scheduled";
-  requested_date?: string; // "YYYY-MM-DD", only set when order_kind === "scheduled"
-  requested_time?: string; // "HH:MM" 24h, only set when order_kind === "scheduled"
-};
-```
-
-Initialize cart as:
-
-```ts
-const emptyCart: Cart = {
-  items: [],
-  order_kind: "immediate",
+  order_kind: OrderKind;
+  requested_date: string; // "YYYY-MM-DD" in Europe/Amsterdam
+  requested_time: string; // "HH:mm" on 15-min interval (11:30–21:30)
+  order_notes?: string; // Optional instructions
 };
 ```
 
 ---
 
-## Price Calculation (Frontend)
+## 3. Slot Helper & Order Kind Inference
 
-Prices come from the menu API (`GET /store/menu`). Store them in the cart item when the user adds something.
+Implement / update helper functions to compute Amsterdam time, valid slots, and order kind:
 
 ```ts
-// Subtotal for a single line item
-const lineSubtotal = item.unit_price * item.quantity;
+/**
+ * Returns current date/time info in Europe/Amsterdam timezone
+ */
+export function getAmsterdamNow(): {
+  dateStr: string; // "YYYY-MM-DD"
+  timeStr: string; // "HH:mm"
+  hours: number;
+  minutes: number;
+  isAfterClosing: boolean; // true if after 21:30 Amsterdam
+} {
+  const formatter = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Amsterdam",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
 
-// Cart subtotal (show as "Subtotal" or "Estimated total")
-const cartSubtotal = cart.items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+  const parts = formatter.formatToParts(new Date());
+  const findPart = (t: string) => parts.find(p => p.type === t)?.value ?? "00";
 
-// Format for display (EUR)
-const formatPrice = (amount: number) =>
+  const year = findPart("year");
+  const month = findPart("month");
+  const day = findPart("day");
+  const hours = Number(findPart("hour"));
+  const minutes = Number(findPart("minute"));
+
+  const dateStr = `${year}-${month}-${day}`;
+  const timeStr = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  const isAfterClosing = hours * 60 + minutes >= 21 * 60 + 30;
+
+  return { dateStr, timeStr, hours, minutes, isAfterClosing };
+}
+
+/**
+ * Derives order_kind from selected date
+ */
+export function deriveOrderKind(requestedDate: string): OrderKind {
+  const { dateStr } = getAmsterdamNow();
+  return requestedDate === dateStr ? "today" : "scheduled";
+}
+
+/**
+ * Generates available 15-minute time slots for a given date
+ */
+export function getAvailableTimeSlots(selectedDate: string): string[] {
+  const { dateStr, hours: nowHours, minutes: nowMinutes, isAfterClosing } = getAmsterdamNow();
+  const isToday = selectedDate === dateStr;
+
+  if (isToday && isAfterClosing) {
+    return []; // Today is closed after 21:30
+  }
+
+  const slots: string[] = [];
+  const startMinutes = 11 * 60 + 30; // 11:30
+  const endMinutes = 21 * 60 + 30; // 21:30
+
+  for (let mins = startMinutes; mins <= endMinutes; mins += 15) {
+    if (isToday && mins <= nowHours * 60 + nowMinutes) {
+      continue; // Skip past slots for today
+    }
+    const h = String(Math.floor(mins / 60)).padStart(2, "0");
+    const m = String(mins % 60).padStart(2, "0");
+    slots.push(`${h}:${m}`);
+  }
+
+  return slots;
+}
+```
+
+---
+
+## 4. Location Switch Handling
+
+When the user switches locations in the UI:
+
+1. Update `location_id` in the cart state.
+2. If changing to a new location, clear the cart or re-fetch the menu for that `location_id` and remove any items that are 86'd / unavailable at the new location.
+3. Keep `mima_cart` in sync in `localStorage`:
+
+```ts
+// Example: update location in cart
+function setLocation(newLocationId: string) {
+  setCart(prev => ({
+    ...prev,
+    location_id: newLocationId,
+    // Optional: clear items if switching location, or filter unavailable items
+  }));
+}
+```
+
+---
+
+## 5. Price & Total Calculations
+
+Prices from the menu API (`GET /store/menu?location_id=...`) are decimal EUR numbers (e.g. `19.95`).
+
+```ts
+// Calculate subtotal
+export const calculateCartSubtotal = (items: CartItem[]): number =>
+  items.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
+
+// Format EUR
+export const formatEUR = (amount: number): string =>
   new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR" }).format(amount);
 ```
 
-**Important rules:**
-
-- Prices from the menu API are already in euros as decimals (`9.95` = €9.95). Do **not** divide by 100.
-- Show the cart total as **"Subtotal"** or **"Estimated total"** — the exact final amount (with possible adjustments) will be confirmed at the payment step.
-- Never trust a price the user could have manipulated. The backend recalculates everything at checkout.
-
 ---
 
-## Cart Operations (Frontend Only — No API Calls)
+## 6. Handoff to Checkout Step 1 (Feature 6 API)
 
-### Add Item
+When the user clicks "Proceed to Checkout" / submits Step 1, send the request to:
 
-```ts
-function addItem(cart: Cart, newItem: CartItem): Cart {
-  const existing = cart.items.find(i => i.variant_id === newItem.variant_id);
-  if (existing) {
-    // Increment quantity if already in cart
-    return {
-      ...cart,
-      items: cart.items.map(i =>
-        i.variant_id === newItem.variant_id ? { ...i, quantity: i.quantity + newItem.quantity } : i
-      ),
-    };
-  }
-  return { ...cart, items: [...cart.items, newItem] };
-}
-```
+**Endpoint:** `POST /store/checkout/step-1`  
+**Headers:**
 
-### Update Quantity
+- `Content-Type: application/json`
+- `x-publishable-api-key: <NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY>`
 
-```ts
-function updateQuantity(cart: Cart, variant_id: string, quantity: number): Cart {
-  if (quantity < 1) return removeItem(cart, variant_id);
-  return {
-    ...cart,
-    items: cart.items.map(i => (i.variant_id === variant_id ? { ...i, quantity } : i)),
-  };
-}
-```
-
-### Remove Item
-
-```ts
-function removeItem(cart: Cart, variant_id: string): Cart {
-  return { ...cart, items: cart.items.filter(i => i.variant_id !== variant_id) };
-}
-```
-
-### Set Order Kind
-
-```ts
-function setOrderKind(cart: Cart, kind: "immediate" | "scheduled"): Cart {
-  if (kind === "immediate") {
-    const { requested_date, requested_time, ...rest } = cart;
-    return { ...rest, order_kind: "immediate" };
-  }
-  return { ...cart, order_kind: "scheduled" };
-}
-```
-
-### Set Schedule Slot
-
-```ts
-function setScheduleSlot(cart: Cart, date: string, time: string): Cart {
-  return { ...cart, requested_date: date, requested_time: time };
-}
-```
-
----
-
-## Menu Item Availability
-
-When rendering the menu, each product has `metadata.available` (set by Feature 4's admin toggle).
-
-- If `metadata.available === false` → show item as **unavailable** (greyed out, no "Add" button).
-- If `metadata.available !== false` (i.e. `true`, `null`, or `undefined`) → item is available.
-
-Do not rely on any cart endpoint for this — the menu API already returns this flag.
-
-```ts
-// From GET /store/menu response
-const isAvailable = (product: MenuItem) => product.metadata?.available !== false;
-```
-
----
-
-## Persist Cart Across Refreshes (Optional but Recommended)
-
-Save the cart to `localStorage` so the user doesn't lose it on page refresh:
-
-```ts
-// Save
-localStorage.setItem("belqees_cart", JSON.stringify(cart));
-
-// Restore on load
-const saved = localStorage.getItem("belqees_cart");
-const cart: Cart = saved ? JSON.parse(saved) : emptyCart;
-```
-
----
-
-## Scheduled Order UI
-
-Show a toggle: **"Schedule this order"** (off = immediate, on = scheduled).
-
-When toggled ON:
-
-- Show a **date picker** and **time picker** (Europe/Amsterdam timezone).
-- Store the selection in the cart: `requested_date` (YYYY-MM-DD) and `requested_time` (HH:MM, 24h).
-- Do a client-side future check: slot must be after "now" in Amsterdam time. Suggest showing times in 30-minute slots starting from ~30 minutes from now.
-- The backend will re-validate this at checkout time.
-
-When toggled OFF:
-
-- Clear `requested_date` and `requested_time` from cart state.
-
----
-
-## What Happens at Checkout (Handoff to Feature 6)
-
-When the user clicks **"Proceed to Checkout"**, the frontend opens **checkout step 1** (name, email, phone, address). At submission, send the **full cart** to the backend in one call.
-
-The backend (Feature 6) will:
-
-1. Re-validate all items (availability, quantities).
-2. Create the Medusa cart + add items internally.
-3. Create the Medusa order.
-4. Return an `order_id` and instructions for next steps.
-
-### Payload sent to Feature 6
-
-```ts
-// POST /store/checkout  (Feature 6 — not yet implemented)
-{
-  // Guest details
-  name: "Ahmed Al-Rashid",
-  email: "ahmed@example.com",
-  phone: "+31612345678",
-  address: {
-    address_1: "Rozengracht 100",
-    city: "Amsterdam",
-    postal_code: "1016 NB",
-    country_code: "NL"
-  },
-
-  // Cart items (from frontend cart state)
-  items: [
-    {
-      product_id: "prod_01J...",
-      variant_id: "variant_01J...",
-      quantity: 2
-    }
-  ],
-
-  // Order kind + optional schedule
-  order_kind: "immediate",         // or "scheduled"
-  requested_date: null,            // or "2026-09-10" when scheduled
-  requested_time: null             // or "18:30" when scheduled
-}
-```
-
-**After a successful Feature 6 response:**
-
-- Clear the `belqees_cart` localStorage entry.
-- Store the returned `order_id` (and optionally email/phone) in a cookie for Feature 8 order tracking.
-
----
-
-## Error Handling at Checkout
-
-The backend will return errors in this shape:
+### Request Payload
 
 ```json
 {
-  "type": "not_allowed" | "invalid_data" | "not_found",
-  "message": "Human-readable description"
+  "name": "Ahmed Al-Rashid",
+  "email": "ahmed@example.com",
+  "phone": "+31612345678",
+  "location_id": "sloc_01J...",
+  "fulfillment_type": "delivery",
+  "address": "Rozengracht 100",
+  "postal_code": "1016 NB",
+  "order_notes": "Ring doorbell twice",
+  "order_kind": "today",
+  "requested_date": "2026-09-10",
+  "requested_time": "18:30",
+  "items": [
+    {
+      "product_id": "prod_01J...",
+      "variant_id": "variant_01J...",
+      "quantity": 2
+    }
+  ]
 }
 ```
 
-Common errors to handle gracefully:
+_Note: For `fulfillment_type: "pickup"`, omit `address` and `postal_code`._
 
-| Backend message                                        | What to show the user                                                                                        |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `"Cannot checkout with an empty cart"`                 | "Your cart is empty."                                                                                        |
-| `"The following items are currently unavailable: ..."` | "Some items in your cart are no longer available. Please remove them and try again." + highlight those items |
-| `"Invalid quantity for variant ..."`                   | "One or more quantities are invalid."                                                                        |
-| `"requested_date and requested_time are required..."`  | "Please select a date and time for your scheduled order."                                                    |
-| `"The requested date/time must be in the future..."`   | "Your selected time slot has passed. Please choose a future time."                                           |
+### Response Handling
+
+```ts
+type CheckoutStep1Response = {
+  order: any;
+  order_id: string;
+  order_kind: "today" | "scheduled";
+  fulfillment_type: "pickup" | "delivery";
+  location_id: string;
+  operational_status: "created";
+  requested_date: string;
+  requested_time: string;
+  next_step: "payment" | "await_acceptance";
+  message: string;
+};
+```
+
+1. **If `next_step === "payment"` (`today` order)**:
+   - Clear the frontend cart from state / `localStorage`.
+   - Route to payment screen (Feature 7: `/checkout/pay?order_id=<order_id>`).
+2. **If `next_step === "await_acceptance"` (`scheduled` order)**:
+   - Clear the frontend cart from state / `localStorage`.
+   - Route to confirmation screen informing the user that their scheduled order has been received and they will receive an email once accepted.
 
 ---
 
-## Summary
+## 7. Error Handling Checklist
 
-| Action                    | How                                                       |
-| ------------------------- | --------------------------------------------------------- |
-| User adds item            | Update frontend state only                                |
-| User changes qty          | Update frontend state only                                |
-| User removes item         | Update frontend state only                                |
-| User toggles schedule     | Update frontend state only                                |
-| User picks date/time      | Update frontend state only                                |
-| Show cart total           | Calculate locally from `item.unit_price × quantity`       |
-| User submits checkout     | `POST /store/checkout` (Feature 6) with full cart payload |
-| After successful checkout | Clear cart from localStorage                              |
+Handle HTTP 400/404/422 responses from the backend:
+
+| Backend Error Case           | Message / UI Reaction                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------ |
+| Cart is empty                | "Your cart is empty. Please add items before checking out."                                      |
+| Item unavailable at location | "The following items are currently unavailable: [Item Name]. Please remove them from your cart." |
+| Invalid slot grid / time     | "Please select a 15-minute time slot between 11:30 and 21:30."                                   |
+| Today closed after 21:30     | "Today is no longer available after 21:30 Europe/Amsterdam; please choose a future date."        |
+| Order kind vs date mismatch  | Re-calculate `order_kind` using `deriveOrderKind(requested_date)` before submitting.             |
+| Missing address for delivery | "Please enter your delivery address and postal code."                                            |

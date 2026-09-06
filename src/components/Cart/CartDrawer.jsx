@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useTranslation } from "react-i18next";
@@ -11,59 +11,19 @@ import {
   LuShoppingBag,
   LuArrowRight,
   LuInfo,
-  LuCheck,
   LuCalendarDays,
   LuClock3,
   LuCircleAlert,
+  LuSparkles,
 } from "react-icons/lu";
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-
-/**
- * Format a number as a Dutch-locale Euro string (e.g. € 9,95).
- * Prices from the menu API are already decimal euros — do NOT divide by 100.
- */
-function formatEur(amount) {
-  if (amount === undefined || amount === null || isNaN(amount)) return "—";
-  return new Intl.NumberFormat("nl-NL", {
-    style: "currency",
-    currency: "EUR",
-  }).format(Number(amount));
-}
-
-/** Get today's date in Amsterdam timezone as YYYY-MM-DD */
-function todayAmsterdam() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Amsterdam",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
-/**
- * Returns true if the given YYYY-MM-DD + HH:MM slot is at least 30 min from now
- * in Europe/Amsterdam timezone.
- */
-function isSlotValid(date, time) {
-  if (!date || !time) return false;
-  const slotISO = `${date}T${time}`;
-  const nowDate = new Date();
-  nowDate.setMinutes(nowDate.getMinutes() + 30);
-  const min = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Amsterdam",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-    .formatToParts(nowDate)
-    .reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
-  const minISO = `${min.year}-${min.month}-${min.day}T${min.hour}:${min.minute}`;
-  return slotISO >= minISO;
-}
+import {
+  formatEUR,
+  getAmsterdamNow,
+  getMinSelectableDate,
+  getAvailableTimeSlots,
+  deriveOrderKind,
+  isSlotValid,
+} from "../../utils/slotHelper";
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
@@ -110,138 +70,131 @@ function QuantityStepper({ item, isUnavailable = false }) {
   );
 }
 
-// ── Schedule Panel ─────────────────────────────────────────────────────────
+// ── Schedule / Slot Panel ──────────────────────────────────────────────────
 
 function SchedulePanel({ cart }) {
-  const { setOrderKind, setScheduleSlot } = useCart();
+  const { setScheduleSlot } = useCart();
   const { t } = useTranslation();
 
-  const isScheduled = cart.order_kind === "scheduled";
+  const minDate = getMinSelectableDate();
+  const currentDate = cart.requested_date || minDate;
+  const availableSlots = useMemo(() => getAvailableTimeSlots(currentDate), [currentDate]);
+  const isOrderToday = deriveOrderKind(currentDate) === "today";
+  const { isAfterClosing } = getAmsterdamNow();
 
-  // Initialise from cart (covers page-refresh restore from localStorage).
-  // We use cart values as the source of truth; local state only buffers
-  // in-progress edits before validation passes.
-  const [date, setDate] = useState(() => cart.requested_date || todayAmsterdam());
-  const [time, setTime] = useState(() => cart.requested_time || "12:00");
-  const [slotError, setSlotError] = useState("");
+  // Handle Date Selection
+  const handleDateChange = newDate => {
+    const slots = getAvailableTimeSlots(newDate);
+    const firstSlot =
+      slots.length > 0
+        ? slots.includes(cart.requested_time)
+          ? cart.requested_time
+          : slots[0]
+        : "";
+    setScheduleSlot(newDate, firstSlot);
+  };
 
-  function handleToggle() {
-    const newKind = isScheduled ? "immediate" : "scheduled";
-    setOrderKind(newKind);
-    setSlotError("");
-    if (newKind === "scheduled") validateAndSave(date, time);
-  }
+  // Handle Time Selection
+  const handleTimeChange = newTime => {
+    setScheduleSlot(currentDate, newTime);
+  };
 
-  function validateAndSave(d, tm) {
-    if (!isSlotValid(d, tm)) {
-      setSlotError(
-        t("cart.slot_in_past", {
-          defaultValue: "Please choose a time at least 30 minutes from now (Netherlands time).",
-        })
-      );
-    } else {
-      setSlotError("");
-      setScheduleSlot(d, tm);
-    }
-  }
+  const hasValidSlot = isSlotValid(currentDate, cart.requested_time);
 
   return (
-    <div className="rounded-xl border-[1.5px] border-(--color-highlight)/12 bg-(--color-background)/70 p-3">
-      {/* Toggle row */}
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-(--color-text-main)">
-          {t("cart.scheduled", { defaultValue: "Schedule for later" })}
-        </span>
-        {/* Toggle switch — px units for cross-device alignment */}
-        <button
-          id="cart-schedule-toggle"
-          role="switch"
-          aria-checked={isScheduled}
-          aria-label="Toggle scheduled order"
-          onClick={handleToggle}
-          style={{ width: 44, height: 24, padding: 0, fontSize: 0, lineHeight: 0 }}
-          className={`relative shrink-0 cursor-pointer rounded-full border-none transition-colors duration-200 ${
-            isScheduled ? "bg-(--color-highlight)" : "bg-(--color-highlight)/20"
+    <div className="rounded-2xl border-[1.5px] border-(--color-highlight)/15 bg-(--color-background)/80 p-3.5 shadow-xs">
+      {/* Timing Header & Derived Badge */}
+      <div className="flex items-center justify-between gap-2 border-b border-(--color-highlight)/10 pb-2.5">
+        <div className="flex items-center gap-1.5">
+          <LuClock3 className="h-4 w-4 text-(--color-highlight)" />
+          <span className="text-xs font-bold uppercase tracking-wider text-(--color-text-main)">
+            {t("cart.orderTiming", { defaultValue: "Order Timing" })}
+          </span>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider ${
+            isOrderToday
+              ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+              : "border border-purple-600/30 bg-purple-500/12 text-purple-700 dark:text-purple-300"
           }`}
         >
-          <span
-            style={{
-              position: "absolute",
-              top: 3,
-              left: isScheduled ? 23 : 3,
-              width: 18,
-              height: 18,
-              borderRadius: "50%",
-              background: "#fff",
-              boxShadow: "0 1px 4px rgba(0,0,0,0.22)",
-              transition: "left 0.22s cubic-bezier(0.4,0,0.2,1)",
-              display: "block",
-              flexShrink: 0,
-            }}
-          />
-        </button>
+          <LuSparkles className="h-3 w-3" />
+          {isOrderToday
+            ? t("cart.today", { defaultValue: "Today" })
+            : t("cart.scheduledOrder", { defaultValue: "Scheduled" })}
+        </span>
       </div>
 
-      {/* Date + time pickers — only when scheduled */}
-      {isScheduled && (
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="cart-date-input"
-              className="flex items-center gap-1 text-[0.7rem] font-semibold uppercase tracking-wide text-(--color-text-main)/60"
-            >
-              <LuCalendarDays className="h-3 w-3" />
-              {t("cart.date", { defaultValue: "Date" })}
-            </label>
-            <input
-              id="cart-date-input"
-              type="date"
-              value={date}
-              min={todayAmsterdam()}
-              onChange={e => {
-                setDate(e.target.value);
-                validateAndSave(e.target.value, time);
-              }}
-              className="w-full rounded-lg border-[1.5px] border-(--color-highlight)/20 bg-(--color-background) px-2 py-1.5 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight)"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label
-              htmlFor="cart-time-input"
-              className="flex items-center gap-1 text-[0.7rem] font-semibold uppercase tracking-wide text-(--color-text-main)/60"
-            >
-              <LuClock3 className="h-3 w-3" />
-              {t("cart.time", { defaultValue: "Time" })}
-            </label>
-            <input
-              id="cart-time-input"
-              type="time"
-              value={time}
-              step="1800"
-              onChange={e => {
-                setTime(e.target.value);
-                validateAndSave(date, e.target.value);
-              }}
-              className="w-full rounded-lg border-[1.5px] border-(--color-highlight)/20 bg-(--color-background) px-2 py-1.5 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight)"
-            />
-          </div>
-
-          {slotError && (
-            <p
-              role="alert"
-              className="col-span-2 rounded-lg border border-red-500/20 bg-red-500/8 px-2.5 py-1.5 text-xs text-red-700"
-            >
-              {slotError}
-            </p>
-          )}
-
-          {!slotError && cart.requested_date && cart.requested_time && (
-            <p className="col-span-2 flex items-center gap-1 text-xs font-semibold text-green-600">
-              <LuCheck className="h-3.5 w-3.5" />
-              {cart.requested_date} at {cart.requested_time}
-            </p>
-          )}
+      {/* Date & 15-Minute Slot Pickers */}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {/* Date Input */}
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor="cart-date-input"
+            className="flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wide text-(--color-text-main)/65"
+          >
+            <LuCalendarDays className="h-3 w-3 text-(--color-highlight)" />
+            {t("cart.date", { defaultValue: "Date" })}
+          </label>
+          <input
+            id="cart-date-input"
+            type="date"
+            min={minDate}
+            value={currentDate}
+            onChange={e => handleDateChange(e.target.value)}
+            className="w-full rounded-lg border border-(--color-highlight)/20 bg-(--color-component-background)/30 px-2 py-1.5 text-xs font-medium text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background)"
+          />
         </div>
+
+        {/* 15-Minute Time Slot Dropdown */}
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor="cart-time-select"
+            className="flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wide text-(--color-text-main)/65"
+          >
+            <LuClock3 className="h-3 w-3 text-(--color-highlight)" />
+            {t("cart.time", { defaultValue: "Time Slot" })}
+          </label>
+          <select
+            id="cart-time-select"
+            value={cart.requested_time || (availableSlots[0] ?? "")}
+            onChange={e => handleTimeChange(e.target.value)}
+            disabled={availableSlots.length === 0}
+            className="w-full rounded-lg border border-(--color-highlight)/20 bg-(--color-component-background)/30 px-2 py-1.5 text-xs font-medium text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background) disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {availableSlots.length === 0 ? (
+              <option value="">{t("cart.closedAfter2130", { defaultValue: "Closed" })}</option>
+            ) : (
+              availableSlots.map(slot => (
+                <option key={slot} value={slot}>
+                  {slot}
+                </option>
+              ))
+            )}
+          </select>
+        </div>
+      </div>
+
+      {/* Warnings & Help Notices */}
+      {isOrderToday && isAfterClosing && (
+        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 p-2 text-[0.72rem] text-amber-800 dark:text-amber-300">
+          <LuCircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+          <span>
+            {t("cart.closedAfter2130", {
+              defaultValue:
+                "Today is no longer available after 21:30 Amsterdam. Please select a future date.",
+            })}
+          </span>
+        </div>
+      )}
+
+      {!hasValidSlot && availableSlots.length > 0 && (
+        <p className="mt-2 text-[0.7rem] text-red-600">
+          {t("cart.slot_in_past", {
+            defaultValue:
+              "Please choose a 15-minute slot between 11:30 and 21:30 (Amsterdam time).",
+          })}
+        </p>
       )}
     </div>
   );
@@ -423,14 +376,14 @@ export default function CartDrawer() {
                         )}
                       </div>
                       <p className="m-0 text-xs text-(--color-text-main)/60">
-                        {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
+                        {formatEUR(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <QuantityStepper item={item} isUnavailable={isUnavailable} />
-                      {/* Line subtotal — calculated locally */}
+                      {/* Line subtotal */}
                       <p className="m-0 text-sm font-bold text-(--color-highlight)">
-                        {formatEur(item.unit_price * item.quantity)}
+                        {formatEUR(item.unit_price * item.quantity)}
                       </p>
                     </div>
                   </li>
@@ -443,7 +396,7 @@ export default function CartDrawer() {
         {/* Footer — only shown when there are items */}
         {items.length > 0 && (
           <div className="flex shrink-0 flex-col gap-3 border-t border-(--color-highlight)/12 bg-(--color-component-background) px-5 py-4">
-            {/* Schedule toggle */}
+            {/* Schedule Slot Panel */}
             <SchedulePanel cart={cart} />
 
             {/* Subtotal + disclaimer */}
@@ -453,7 +406,7 @@ export default function CartDrawer() {
                   {t("cart.subtotal", { defaultValue: "Subtotal" })}
                 </span>
                 <span className="text-base font-bold text-(--color-highlight)">
-                  {formatEur(subtotal)}
+                  {formatEUR(subtotal)}
                 </span>
               </div>
               <p className="m-0 flex items-start gap-1.5 text-[0.72rem] italic text-(--color-text-main)/50">

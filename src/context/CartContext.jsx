@@ -7,33 +7,55 @@ import {
   useReducer,
   useState,
 } from "react";
+import { calculateCartSubtotal, deriveOrderKind, getInitialSlotState } from "../utils/slotHelper";
 
-// ── Constants ──────────────────────────────────────────────────────────────
+// ── Storage Keys ───────────────────────────────────────────────────────────
 
-const STORAGE_KEY = "belqees_cart";
+const STORAGE_KEY = "mima_cart";
+const LEGACY_STORAGE_KEY = "belqees_cart";
 
-const emptyCart = {
-  items: [],
-  location_id: null,
-  order_kind: "immediate",
-  // requested_date / requested_time only present when order_kind === "scheduled"
-};
+/**
+ * Creates default empty cart state with valid initial date/time in Europe/Amsterdam
+ * @returns {import("../utils/slotHelper").CartState}
+ */
+function createEmptyCart() {
+  const initialSlot = getInitialSlotState();
+  return {
+    location_id: null,
+    fulfillment_type: "delivery", // "pickup" | "delivery"
+    items: [],
+    order_kind: initialSlot.order_kind, // "today" | "scheduled"
+    requested_date: initialSlot.requested_date,
+    requested_time: initialSlot.requested_time,
+    order_notes: "",
+  };
+}
 
 // ── Persistence helpers ────────────────────────────────────────────────────
 
 function loadCart() {
+  const fallbackEmpty = createEmptyCart();
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (!saved) return emptyCart;
+    const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!saved) return fallbackEmpty;
     const parsed = JSON.parse(saved);
-    // Safety: ensure required shape
+
+    // Normalize order_kind: replace legacy "immediate", "asap", or undefined
+    const requestedDate = parsed.requested_date || fallbackEmpty.requested_date;
+    const orderKind = deriveOrderKind(requestedDate);
+
     return {
-      ...emptyCart,
+      ...fallbackEmpty,
       ...parsed,
+      fulfillment_type: parsed.fulfillment_type === "pickup" ? "pickup" : "delivery",
+      order_kind: orderKind,
+      requested_date: requestedDate,
+      requested_time: parsed.requested_time || fallbackEmpty.requested_time,
+      order_notes: typeof parsed.order_notes === "string" ? parsed.order_notes : "",
       items: Array.isArray(parsed.items) ? parsed.items : [],
     };
   } catch {
-    return emptyCart;
+    return fallbackEmpty;
   }
 }
 
@@ -88,20 +110,29 @@ function cartReducer(cart, action) {
     case "SET_LOCATION_ID":
       return { ...cart, location_id: action.locationId };
 
-    case "SET_ORDER_KIND": {
-      if (action.kind === "immediate") {
-        // eslint-disable-next-line no-unused-vars
-        const { requested_date, requested_time, ...rest } = cart;
-        return { ...rest, order_kind: "immediate" };
-      }
-      return { ...cart, order_kind: "scheduled" };
+    case "SET_FULFILLMENT_TYPE":
+      return {
+        ...cart,
+        fulfillment_type: action.fulfillmentType === "pickup" ? "pickup" : "delivery",
+      };
+
+    case "SET_SCHEDULE_SLOT": {
+      const date = action.date || cart.requested_date;
+      const time = action.time || cart.requested_time;
+      const orderKind = deriveOrderKind(date);
+      return {
+        ...cart,
+        requested_date: date,
+        requested_time: time,
+        order_kind: orderKind,
+      };
     }
 
-    case "SET_SCHEDULE_SLOT":
-      return { ...cart, requested_date: action.date, requested_time: action.time };
+    case "SET_ORDER_NOTES":
+      return { ...cart, order_notes: action.orderNotes || "" };
 
     case "CLEAR":
-      return emptyCart;
+      return createEmptyCart();
 
     default:
       return cart;
@@ -137,6 +168,14 @@ export function CartProvider({ children }) {
    */
   const setCartLocationId = useCallback(locationId => {
     dispatch({ type: "SET_LOCATION_ID", locationId });
+  }, []);
+
+  /**
+   * Set fulfillment type: "pickup" or "delivery"
+   * @param {"pickup" | "delivery"} fulfillmentType
+   */
+  const setFulfillmentType = useCallback(fulfillmentType => {
+    dispatch({ type: "SET_FULFILLMENT_TYPE", fulfillmentType });
   }, []);
 
   /**
@@ -178,7 +217,7 @@ export function CartProvider({ children }) {
 
   /**
    * Add a menu item to the cart.
-   * @param {{ product_id: string, variant_id: string, title: string, unit_price: number }} item
+   * @param {{ product_id: string, variant_id: string, title: string, unit_price: number, thumbnail?: string }} item
    */
   const addToCart = useCallback(item => {
     dispatch({
@@ -188,6 +227,7 @@ export function CartProvider({ children }) {
         variant_id: item.variant_id,
         title: item.title,
         unit_price: item.unit_price,
+        thumbnail: item.thumbnail || null,
         quantity: 1,
       },
     });
@@ -233,21 +273,21 @@ export function CartProvider({ children }) {
   }, [effectiveUnavailableVariantIds]);
 
   /**
-   * Switch between "immediate" and "scheduled".
-   * Switching to "immediate" clears requested_date/time.
-   * @param {"immediate"|"scheduled"} kind
-   */
-  const setOrderKind = useCallback(kind => {
-    dispatch({ type: "SET_ORDER_KIND", kind });
-  }, []);
-
-  /**
-   * Save a date+time slot for a scheduled order.
+   * Save a date+time slot for the order.
+   * Automatically infers order_kind ("today" | "scheduled").
    * @param {string} date  YYYY-MM-DD
-   * @param {string} time  HH:MM
+   * @param {string} time  HH:mm
    */
   const setScheduleSlot = useCallback((date, time) => {
     dispatch({ type: "SET_SCHEDULE_SLOT", date, time });
+  }, []);
+
+  /**
+   * Set order notes instructions
+   * @param {string} orderNotes
+   */
+  const setOrderNotes = useCallback(orderNotes => {
+    dispatch({ type: "SET_ORDER_NOTES", orderNotes });
   }, []);
 
   /**
@@ -258,6 +298,7 @@ export function CartProvider({ children }) {
     setUnavailableVariantIds([]);
     try {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       /* ignore */
     }
@@ -267,7 +308,7 @@ export function CartProvider({ children }) {
 
   const itemCount = cart.items.reduce((sum, i) => sum + i.quantity, 0);
 
-  const subtotal = cart.items.reduce((sum, i) => sum + i.unit_price * i.quantity, 0);
+  const subtotal = calculateCartSubtotal(cart.items);
 
   const hasUnavailableItems = effectiveUnavailableVariantIds.length > 0;
 
@@ -293,8 +334,9 @@ export function CartProvider({ children }) {
         hasUnavailableItems,
         syncMenuAvailability,
         setCartLocationId,
-        setOrderKind,
+        setFulfillmentType,
         setScheduleSlot,
+        setOrderNotes,
         clearCart,
       }}
     >
