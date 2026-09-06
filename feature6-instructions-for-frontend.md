@@ -1,73 +1,94 @@
 # Feature 6: Checkout Step 1 — Frontend Integration Guide
 
-This document provides complete context, API specifications, payload schemas, response structures, and integration guidelines for frontend agents working on the Vite customer application (`belqees.nl`).
+This document provides complete API specifications, payload schemas, response structures, business validation rules, and scoped update guidelines for frontend agents working on the Vite customer application (`http://localhost:5173`).
 
 ---
 
-## 1. Overview & Authentication
+## 1. Overview & Connection Details
 
-- **Backend Base URL:** `http://localhost:9000` (development) / `https://api.belqees.nl` (production)
+- **Brand:** Mima
+- **Backend Base URL:** `http://localhost:9000` (development) / configured backend origin
+- **Frontend Origin:** `http://localhost:5173` (development) / configured frontend origin
 - **Endpoint:** `POST /store/checkout/step-1`
 - **Required Headers:**
   - `Content-Type: application/json`
-  - `x-publishable-api-key: <MEDUSA_PUBLISHABLE_API_KEY>` (required on all store routes)
-  - `credentials: "include"` (or `withCredentials: true` so cookies are stored and sent with requests)
+  - `x-publishable-api-key: <MEDUSA_PUBLISHABLE_API_KEY>`
+- **Credentials:** `credentials: "include"` (or Axios `withCredentials: true`) to ensure guest tracking cookies are stored by the browser.
 
 ---
 
 ## 2. API Endpoint: `POST /store/checkout/step-1`
 
-Submits guest contact details, delivery address, order scheduling type, and cart items to create the native Medusa order with initial operational status `created`.
+Submits guest contact details, selected location, fulfillment method (`pickup` vs `delivery`), date & time slot, and cart items to create the native Medusa order in operational status `created`.
 
 ### Request Headers Example
 
 ```http
 POST /store/checkout/step-1 HTTP/1.1
-Host: api.belqees.nl
+Host: localhost:9000
 Content-Type: application/json
-x-publishable-api-key: pk_01...
+x-publishable-api-key: pk_...
 ```
 
 ---
 
-### Request Payload Schema
+### Request Payload TypeScript Interface
 
 ```typescript
-interface CheckoutStep1Payload {
-  /** Customer's full name (stored as first_name in backend) */
+export interface CheckoutStep1Payload {
+  /** Customer's full name */
   name: string;
 
-  /** Customer's email address (used for order notifications & customer lookup) */
+  /** Customer's email address (for notifications and order lookup) */
   email: string;
 
-  /** Customer's phone number for delivery contact & SMS/order tracking */
+  /** Customer's phone number */
   phone: string;
 
-  /** Single address string containing street and house number (stored as address_1) */
-  address: string;
+  /** Selected restaurant stock location ID (e.g. from GET /store/locations) */
+  location_id: string;
 
-  /** Postal code / ZIP code (e.g. "1015 CJ") */
-  postal_code: string;
+  /** Fulfillment method: "pickup" or "delivery" */
+  fulfillment_type: "pickup" | "delivery";
 
-  /** Optional delivery instructions or notes for the kitchen / courier */
+  /**
+   * Street and house number in one string (e.g. "Keizersgracht 123").
+   * REQUIRED when fulfillment_type is "delivery".
+   * OMIT or leave empty when fulfillment_type is "pickup".
+   */
+  address?: string;
+
+  /**
+   * Postal code (e.g. "1015 CJ").
+   * REQUIRED when fulfillment_type is "delivery".
+   * OMIT or leave empty when fulfillment_type is "pickup".
+   */
+  postal_code?: string;
+
+  /** Optional notes or delivery/kitchen instructions */
   order_notes?: string;
 
-  /** Order kind: either "immediate" or "scheduled" */
-  order_kind: "immediate" | "scheduled";
+  /**
+   * Order payment policy kind: "today" | "scheduled".
+   * Derived automatically from requested_date vs Europe/Amsterdam calendar date.
+   * - Same day in Amsterdam -> "today"
+   * - Future date in Amsterdam -> "scheduled"
+   */
+  order_kind: "today" | "scheduled";
 
-  /** Scheduled delivery date in YYYY-MM-DD format (Required if order_kind is "scheduled") */
-  requested_date?: string;
+  /** Selected date in YYYY-MM-DD format (ALWAYS required) */
+  requested_date: string;
 
-  /** Scheduled delivery time in HH:mm format (Required if order_kind is "scheduled") */
-  requested_time?: string;
+  /** Selected time in HH:mm format on 15-min grid: 11:30–21:30 (ALWAYS required) */
+  requested_time: string;
 
-  /** Array of cart items stored in frontend localStorage / state */
+  /** Array of cart items */
   items: Array<{
-    /** Product ID from the store menu API */
+    /** Product ID from the menu API */
     product_id: string;
     /** Variant ID of the product */
     variant_id: string;
-    /** Whole positive integer quantity (minimum 1) */
+    /** Positive whole integer (>= 1) */
     quantity: number;
   }>;
 }
@@ -75,25 +96,79 @@ interface CheckoutStep1Payload {
 
 ---
 
-### Request Examples
+## 3. Core Business & Validation Rules
 
-#### A. Immediate Order (`order_kind: "immediate"`)
+### A. Location First
+
+- The user chooses a restaurant location (**West**, **De Pijp**, or **Zuidas**) before browsing the menu.
+- The `location_id` passed in checkout must match the stock location currently selected by the user.
+- Items in `items[]` are validated on the backend against that location's availability (Feature 4/5 86-flag).
+
+### B. Fulfillment Type (`pickup` vs `delivery`)
+
+- **`fulfillment_type: "pickup"`**:
+  - `address` and `postal_code` are **not required**.
+  - The backend uses the selected stock location's physical address as the order's fulfillment origin.
+- **`fulfillment_type: "delivery"`**:
+  - `address` (house + street) and `postal_code` are **mandatory**.
+  - No city field is needed (fixed to Amsterdam).
+- **Partner links** (e.g. Uber Eats / Thuisbezorgd) remain frontend-only external links and never call this API.
+
+### C. Date, Time Slot & `order_kind` Determination
+
+- **No toggle for "immediate" vs "scheduled"**: The guest always selects a date and time slot.
+- **`order_kind` logic**:
+  - If `requested_date` matches today's calendar date in **Europe/Amsterdam** &rarr; `order_kind = "today"`
+  - If `requested_date` is a future calendar date &rarr; `order_kind = "scheduled"`
+- **Operating Hours & 15-Minute Grid**:
+  - Daily window: **11:30 to 21:30** Europe/Amsterdam.
+  - 15-minute grid intervals: `11:30, 11:45, 12:00, 12:15, ... 21:15, 21:30`.
+  - The selected time slot must be strictly in the future.
+  - After **21:30** Europe/Amsterdam time, same-day slots are not available; only future dates (`scheduled`) may be selected.
+
+---
+
+## 4. Request Payload Examples
+
+### Example 1: Today Delivery Order (`order_kind: "today"`, `fulfillment_type: "delivery"`)
 
 ```json
 {
   "name": "Tariq Ali",
   "email": "tariq@example.com",
   "phone": "+31612345678",
+  "location_id": "sloc_01J...",
+  "fulfillment_type": "delivery",
   "address": "Keizersgracht 123",
   "postal_code": "1015 CJ",
   "order_notes": "Ring bell twice, leave at front door",
-  "order_kind": "immediate",
+  "order_kind": "today",
+  "requested_date": "2026-09-06",
+  "requested_time": "19:30",
   "items": [
     {
       "product_id": "prod_01J...",
       "variant_id": "variant_01J...",
       "quantity": 2
-    },
+    }
+  ]
+}
+```
+
+### Example 2: Today Pickup Order (`order_kind: "today"`, `fulfillment_type: "pickup"`)
+
+```json
+{
+  "name": "Sara Ben",
+  "email": "sara@example.com",
+  "phone": "+31687654321",
+  "location_id": "sloc_01J...",
+  "fulfillment_type": "pickup",
+  "order_notes": "Extra napkins please",
+  "order_kind": "today",
+  "requested_date": "2026-09-06",
+  "requested_time": "18:45",
+  "items": [
     {
       "product_id": "prod_02J...",
       "variant_id": "variant_02J...",
@@ -103,19 +178,21 @@ interface CheckoutStep1Payload {
 }
 ```
 
-#### B. Scheduled Order (`order_kind: "scheduled"`)
+### Example 3: Scheduled Delivery Order (`order_kind: "scheduled"`, `fulfillment_type: "delivery"`)
 
 ```json
 {
   "name": "Fatima Hassan",
   "email": "fatima@example.com",
-  "phone": "+31687654321",
-  "address": "Prinsengracht 456",
-  "postal_code": "1016 HL",
-  "order_notes": "Allergic to nuts",
+  "phone": "+31699887766",
+  "location_id": "sloc_01J...",
+  "fulfillment_type": "delivery",
+  "address": "Ceintuurbaan 100",
+  "postal_code": "1072 RD",
+  "order_notes": "Office reception on 2nd floor",
   "order_kind": "scheduled",
-  "requested_date": "2026-09-05",
-  "requested_time": "19:30",
+  "requested_date": "2026-09-10",
+  "requested_time": "12:30",
   "items": [
     {
       "product_id": "prod_01J...",
@@ -128,11 +205,11 @@ interface CheckoutStep1Payload {
 
 ---
 
-## 3. Response Structures
+## 5. Response Structures & Routing
 
-### A. Success Response for Immediate Order (`200 OK`)
+### A. Today Order Response (`200 OK`) &rarr; Proceed to Payment
 
-When `order_kind === "immediate"`, the backend returns `next_step: "payment"`. The frontend should direct the customer to checkout step 2 (Mollie payment).
+When `order_kind === "today"`, the response contains `next_step: "payment"`. The frontend should clear the cart and immediately route the guest to the payment step.
 
 ```json
 {
@@ -141,9 +218,11 @@ When `order_kind === "immediate"`, the backend returns `next_step: "payment"`. T
     "display_id": 1001,
     "status": "pending",
     "operational_status": "created",
-    "order_kind": "immediate",
-    "requested_date": null,
-    "requested_time": null,
+    "order_kind": "today",
+    "fulfillment_type": "delivery",
+    "location_id": "sloc_01J...",
+    "requested_date": "2026-09-06",
+    "requested_time": "19:30",
     "email": "tariq@example.com",
     "customer_name": "Tariq Ali",
     "customer_phone": "+31612345678",
@@ -153,7 +232,7 @@ When `order_kind === "immediate"`, the backend returns `next_step: "payment"`. T
       "phone": "+31612345678",
       "address_1": "Keizersgracht 123",
       "postal_code": "1015 CJ",
-      "city": "Netherlands",
+      "city": "Amsterdam",
       "country_code": "nl"
     },
     "items": [
@@ -170,20 +249,27 @@ When `order_kind === "immediate"`, the backend returns `next_step: "payment"`. T
     "currency_code": "eur"
   },
   "order_id": "order_01JMABCXYZ...",
-  "order_kind": "immediate",
+  "order_kind": "today",
+  "fulfillment_type": "delivery",
+  "location_id": "sloc_01J...",
   "operational_status": "created",
-  "requested_date": null,
-  "requested_time": null,
+  "requested_date": "2026-09-06",
+  "requested_time": "19:30",
   "next_step": "payment",
   "message": "Order created. Proceed to payment."
 }
 ```
 
+**Frontend Action:**
+
+1. Clear local cart from `localStorage`.
+2. Navigate user to `/checkout/pay?order_id=${response.order_id}` (Feature 7).
+
 ---
 
-### B. Success Response for Scheduled Order (`200 OK`)
+### B. Scheduled Order Response (`200 OK`) &rarr; Await Restaurant Acceptance
 
-When `order_kind === "scheduled"`, the backend returns `next_step: "await_acceptance"`. **Do NOT proceed to payment.** Show confirmation to the user that their order request has been received and they will receive an email once accepted.
+When `order_kind === "scheduled"`, the response contains `next_step: "await_acceptance"`. **Do NOT redirect to payment.**
 
 ```json
 {
@@ -193,18 +279,20 @@ When `order_kind === "scheduled"`, the backend returns `next_step: "await_accept
     "status": "pending",
     "operational_status": "created",
     "order_kind": "scheduled",
-    "requested_date": "2026-09-05",
-    "requested_time": "19:30",
+    "fulfillment_type": "delivery",
+    "location_id": "sloc_01J...",
+    "requested_date": "2026-09-10",
+    "requested_time": "12:30",
     "email": "fatima@example.com",
     "customer_name": "Fatima Hassan",
-    "customer_phone": "+31687654321",
-    "order_notes": "Allergic to nuts",
+    "customer_phone": "+31699887766",
+    "order_notes": "Office reception on 2nd floor",
     "shipping_address": {
       "first_name": "Fatima Hassan",
-      "phone": "+31687654321",
-      "address_1": "Prinsengracht 456",
-      "postal_code": "1016 HL",
-      "city": "Netherlands",
+      "phone": "+31699887766",
+      "address_1": "Ceintuurbaan 100",
+      "postal_code": "1072 RD",
+      "city": "Amsterdam",
       "country_code": "nl"
     },
     "items": [
@@ -222,115 +310,63 @@ When `order_kind === "scheduled"`, the backend returns `next_step: "await_accept
   },
   "order_id": "order_01JMSCHEDXYZ...",
   "order_kind": "scheduled",
+  "fulfillment_type": "delivery",
+  "location_id": "sloc_01J...",
   "operational_status": "created",
-  "requested_date": "2026-09-05",
-  "requested_time": "19:30",
+  "requested_date": "2026-09-10",
+  "requested_time": "12:30",
   "next_step": "await_acceptance",
   "message": "Your scheduled order request has been received. You will receive an email once the restaurant accepts or rejects your order."
 }
 ```
 
----
+**Frontend Action:**
 
-### C. Error Responses
-
-#### 1. Validation Error (`400 Bad Request`)
-
-Returned when required fields are missing or improperly formatted (e.g. invalid email, missing address, empty cart):
-
-```json
-{
-  "message": "Invalid request body",
-  "type": "invalid_data",
-  "errors": [
-    {
-      "message": "A valid email address is required",
-      "path": ["email"]
-    },
-    {
-      "message": "Postal code is required",
-      "path": ["postal_code"]
-    }
-  ]
-}
-```
-
-#### 2. Past or Malformed Slot (`400 Bad Request`)
-
-Returned if scheduled order slot is in the past in Europe/Amsterdam timezone:
-
-```json
-{
-  "message": "Scheduled delivery slot must be in the future",
-  "type": "invalid_data"
-}
-```
-
-#### 3. Unavailable Item in Cart (`400 / 403 Error`)
-
-Returned if any item in the cart has been marked unavailable (`available: false`) by restaurant staff:
-
-```json
-{
-  "message": "The following items are currently unavailable: prod_01J... Please remove them before checking out.",
-  "type": "not_allowed"
-}
-```
+1. Clear local cart from `localStorage`.
+2. Display the scheduled order confirmation screen (or navigate to `/checkout/scheduled-confirmation?order_id=${response.order_id}`).
 
 ---
 
-## 4. Cookies Set on Response
+### C. Error Handling (4xx)
 
-The backend automatically sets 3 namespaced HTTP cookies (valid for 30 days) on successful response:
-
-1. `belqees_customer_order_id`: The created `order_id` (e.g., `"order_01J..."`)
-2. `belqees_customer_email`: Guest's email address
-3. `belqees_customer_phone`: Guest's phone number
-
-_Ensure that client-side requests use `credentials: "include"` (or Axios `withCredentials: true`) so cookies are received and persisted by the browser for Feature 8 order tracking._
+- **`400 Bad Request`**: Validation failure (e.g. missing `location_id`, empty cart, invalid email/phone, or delivery missing address/postal code).
+- **`400 Bad Request` / Slot Mismatch**: Slot is in the past, time is not on the 15-minute grid, outside 11:30–21:30 window, or mismatch between `requested_date` and `order_kind`.
+- **`403 / 400 Bad Request`**: One or more cart items are unavailable at the selected location. The error message will list unavailable items.
 
 ---
 
-## 5. Frontend Action Checklist
+## 6. Cookies Set on Response
 
-1. **Form Fields:**
-   - [ ] Full Name input -> maps to `name`
-   - [ ] Email input -> maps to `email`
-   - [ ] Phone input -> maps to `phone`
-   - [ ] Street & House Number single input -> maps to `address`
-   - [ ] Postal code input -> maps to `postal_code`
-   - [ ] Delivery instructions optional textarea -> maps to `order_notes`
-   - [ ] "Schedule this order" toggle:
-     - Off: `order_kind = "immediate"`
-     - On: `order_kind = "scheduled"`, show Date picker (`requested_date`) and Time picker (`requested_time`)
+The backend sets 30-day cookies on successful order creation:
 
-2. **Flow on Response:**
-   - [ ] If `response.next_step === "payment"`:
-     - Clear local cart state from `localStorage`
-     - Navigate user to payment step (`/checkout/pay?order_id=${response.order_id}`)
-   - [ ] If `response.next_step === "await_acceptance"`:
-     - Clear local cart state from `localStorage`
-     - Navigate user to scheduled order confirmation page showing the message: _"Your scheduled order request has been received. You will receive an email once the restaurant accepts or rejects your order."_
+- `mima_customer_order_id`: The created `order_id`
+- `mima_customer_email`: Guest's email address
+- `mima_customer_phone`: Guest's phone number
+  _(Aliases `belqees*customer*_` are also set for backwards compatibility).\*
 
-3. **Frontend Request Helper Example:**
+Ensure requests specify `credentials: "include"` (or Axios `withCredentials: true`) so the browser stores these cookies for Feature 8 order tracking.
 
-```typescript
-async function submitCheckoutStep1(payload: CheckoutStep1Payload) {
-  const response = await fetch(`${BACKEND_URL}/store/checkout/step-1`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-publishable-api-key": PUBLISHABLE_API_KEY,
-    },
-    credentials: "include", // Required to receive belqees_customer_* cookies
-    body: JSON.stringify(payload),
-  });
+---
 
-  const data = await response.json();
-  if (!response.ok) {
-    throw new Error(data.message || "Failed to submit checkout details");
-  }
+## 7. Scoped Implementation Guide for Existing Frontend Files
 
-  return data;
-}
-```
+When updating the existing Vite application, modify the existing components and services in place rather than creating new redundant files:
+
+1. **Checkout Service / API Function (e.g. `src/services/checkout.ts` or `src/api/checkout.ts`):**
+   - Update `submitCheckoutStep1(payload)` to send `location_id`, `fulfillment_type`, `requested_date`, `requested_time`, `order_kind`, and conditional `address`/`postal_code`.
+   - Ensure `credentials: "include"` is set on the request.
+
+2. **Checkout Form Component (e.g. `src/pages/CheckoutPage.tsx` or `src/components/CheckoutForm.tsx`):**
+   - **Location Binding**: Retrieve the currently selected `location_id` from app state / cart context.
+   - **Fulfillment Selector**: Provide a toggle/selector for `pickup` vs `delivery`.
+     - When `pickup` is selected, hide or disable `address` and `postal_code` inputs.
+     - When `delivery` is selected, show `address` and `postal_code` as required fields.
+   - **Slot Selector**:
+     - Date picker: Defaults to today (if before 21:30 Amsterdam time), allows future dates.
+     - Time picker: Generates slots on 15-minute intervals between `11:30` and `21:30`.
+     - For today: filter out time slots in the past.
+   - **Determine `order_kind`**: Compare selected date with current Europe/Amsterdam date to set `"today"` vs `"scheduled"`.
+   - **Response Handler**:
+     - If `data.next_step === "payment"` &rarr; navigate to `/checkout/pay?order_id=${data.order_id}`.
+     - If `data.next_step === "await_acceptance"` &rarr; display confirmation / navigate to scheduled status view.
+     - Clear local cart upon successful step 1 submission.
