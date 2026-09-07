@@ -5,40 +5,45 @@
     "menu": "Menu",
     "gallery": "Gallery",
     "contact": "Contact",
-    "reservationBtn": "Reservation"
+    "reservationBtn": "Reserve a Table",
+    "locationsBtn": "Amsterdam: West · De Pijp · Zuidas",
+    "orderBtn": "Order Online"
   },
   "hero": {
-    "primaryCta": "Reservation",
-    "secondaryCta": "Explore Gallery",
+    "primaryCta": "Reserve a Table",
+    "secondaryCta": "Explore Menu",
+    "storyCta": "Our Story",
     "currentSlideLabel": "Featured Right Now",
     "slideIndicatorAria": "Show slide {{index}}",
+    "locationTag": "Amsterdam: West · De Pijp · Zuidas",
+    "tagline": "Fresh Mediterranean Cuisine",
     "slides": [
       {
-        "eyebrow": "Yemeni Fine Dining",
-        "title": "Tradition On The Plate, Elegance In Every Bite",
-        "description": "Step into Belqees for slow-cooked Yemeni classics, thoughtful service, and a warm table made for memorable meals.",
-        "pillars": ["Slow-Cooked Signatures", "House-Ground Spices", "Warm Hospitality"],
-        "badge": "Chef Signature",
-        "note": "Lamb mandi and aromatic basmati layered with saffron and hawaij.",
-        "imageAlt": "Belqees signature mandi platter"
+        "eyebrow": "Fresh Mediterranean • Amsterdam",
+        "title": "Where Mediterranean Soul Meets Modern Elegance",
+        "description": "Generous mezze, fire-kissed spices, and wholesome recipes inspired by the sun-drenched coasts of the Eastern Mediterranean.",
+        "pillars": ["Fresh Daily Mezze", "Secret Recipes", "Boutique Hospitality"],
+        "badge": "Chef's Selection",
+        "note": "Velvety house hummus, warm za'atar flatbread, and fresh pomegranate.",
+        "imageAlt": "Mima fresh Mediterranean spread"
       },
       {
-        "eyebrow": "Evening Ambience",
-        "title": "A Calm Space For Gatherings, Celebrations, And Conversations",
-        "description": "From family dinners to special moments, our dining room is designed for comfort, rhythm, and a refined evening.",
-        "pillars": ["Intimate Seating", "Refined Service", "Soft Lighting"],
-        "badge": "Dining Ambience",
-        "note": "Crafted interiors and warm textures create an inviting atmosphere.",
-        "imageAlt": "Belqees restaurant interior"
+        "eyebrow": "Culinary Craft & Heritage",
+        "title": "Uncompromising Flavor In The Name Of Healthy Eating",
+        "description": "A destination for those unwilling to sacrifice flavor. Artisanal tahini, hand-blended spices, and farm-fresh ingredients crafted daily.",
+        "pillars": ["Organic Tahini", "House Falafel", "Cold-Pressed Olive Oil"],
+        "badge": "Mima Signature",
+        "note": "Crispy golden falafel with creamy sumac tahini and pickles.",
+        "imageAlt": "Mima artisanal falafel and mezze bowls"
       },
       {
-        "eyebrow": "Curated Menu",
-        "title": "From Charcoal-Grilled Classics To Slow-Braised Comforts",
-        "description": "Each section of our menu balances depth, freshness, and heritage so every course feels complete and intentional.",
-        "pillars": ["Fresh Flatbread", "Balanced Spices", "Shareable Platters"],
-        "badge": "Guest Favorite",
-        "note": "Mix grills, rich stews, and fresh sides prepared daily.",
-        "imageAlt": "Belqees grilled specialties"
+        "eyebrow": "Atmosphere & Hospitality",
+        "title": "Warm Spaces For Gatherings, Feasts & Shared Moments",
+        "description": "Designed with organic textures, soft lighting, and serene warmth across our West, De Pijp, and Zuidas dining rooms.",
+        "pillars": ["3 Amsterdam Spots", "Natural Ambience", "Catering & Events"],
+        "badge": "Amsterdam Living",
+        "note": "Experience the relaxed charm of Mediterranean dining in the heart of Amsterdam.",
+        "imageAlt": "Mima restaurant warm ambience"
       }
     ]
   },

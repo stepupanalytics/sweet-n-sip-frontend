@@ -1,17 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  /* From Logo */
-  --color-background: #faf1e8;
-  --color-text-main: #2a1e1f;
-  --color-text-highlight: #ea8c25;
-  --color-highlight: #571020;
-  --color-component-background: #e4d4c8;
+  /* Mima Signature Palette */
+  --color-mima-dark: #1b382b;
+  --color-mima-forest: #234736;
+  --color-mima-deep: #14281f;
+  --color-mima-sand: #f7f3ec;
+  --color-mima-sand-light: #fdfbf7;
+  --color-mima-sand-dark: #eae0cf;
+  --color-mima-terracotta: #c96d53;
+  --color-mima-terracotta-dark: #b0573e;
+  --color-mima-gold: #cd792d;
+  --color-mima-sage: #8fbfb7;
+  --color-mima-charcoal: #19201c;
+  --color-mima-muted: #5e6b63;
 
-  /* Previous */
-  /* --color-background: #faf4eb; */
-  /* --color-text-highlight: #e18925; */
-  /* --color-highlight: #5c1723; */
+  /* App Theme Variables */
+  --color-background: #f7f3ec;
+  --color-text-main: #19201c;
+  --color-text-highlight: #c96d53;
+  --color-highlight: #1b382b;
+  --color-component-background: #eae0cf;
 }
 
 *,
@@ -29,15 +38,15 @@ body {
   padding: 0;
   line-height: 1.5;
   font-weight: 400;
-
-  /* color: var(--color-text-main); */
   background-color: var(--color-background);
-
+  color: var(--color-text-main);
+  font-family: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
 body::-webkit-scrollbar {
   display: none;
 }
@@ -47,34 +56,80 @@ h2,
 h3,
 h4,
 h5,
-h6,
-Button {
-  font-family: "Montserrat", system-ui, sans-serif;
+h6 {
+  font-family: "Cormorant Garamond", "Montserrat", Georgia, serif;
+}
+
+.font-editorial {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
+.font-sans-clean {
+  font-family: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
+}
+
+Button,
+button {
+  font-family: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
 }
 
 p,
 a,
 span {
-  font-family: "Open Sans", system-ui, serif;
+  font-family: "Plus Jakarta Sans", "Open Sans", system-ui, sans-serif;
 }
 
 section {
-  scroll-margin-top: 12dvh;
+  scroll-margin-top: 10dvh;
 }
+
 @media (max-width: 768px) {
   section {
-    scroll-margin-top: 100px;
+    scroll-margin-top: 90px;
   }
 }
 
-@media (prefers-color-scheme: light) {
+::selection {
+  background: var(--color-mima-dark);
+  color: var(--color-mima-sand);
 }
 
-::selection {
-  background: var(--color-text-highlight);
-  color: var(--color-background);
-}
 ::-moz-selection {
-  background: var(--color-text-highlight);
-  color: var(--color-background);
+  background: var(--color-mima-dark);
+  color: var(--color-mima-sand);
 }
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 4s ease-in-out infinite;
+}
+
