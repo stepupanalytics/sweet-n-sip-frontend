@@ -1,5 +1,14 @@
 import { useTranslation } from "react-i18next";
-import { LuCheck, LuCalendarDays, LuClock3, LuArrowLeft, LuBike, LuStore } from "react-icons/lu";
+import { Link } from "react-router-dom";
+import {
+  LuCheck,
+  LuCalendarDays,
+  LuClock3,
+  LuArrowLeft,
+  LuBike,
+  LuStore,
+  LuNavigation,
+} from "react-icons/lu";
 
 export default function CheckoutScheduledConfirmation({
   scheduledConfirmation,
@@ -9,7 +18,8 @@ export default function CheckoutScheduledConfirmation({
 }) {
   const { t } = useTranslation();
   const order = scheduledConfirmation.order || {};
-  const displayId = order.display_id || scheduledConfirmation.order_id || "Received";
+  const targetOrderId = scheduledConfirmation.order_id || order.id || "";
+  const displayId = order.display_id || targetOrderId || "Received";
   const requestedDate =
     scheduledConfirmation.requested_date || order.requested_date || formData.requested_date;
   const requestedTime =
@@ -31,7 +41,7 @@ export default function CheckoutScheduledConfirmation({
 
       <div className="relative mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 shadow-[0_24px_48px_rgba(87,16,32,0.12)] backdrop-blur-md sm:p-10 text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 shadow-inner">
             <LuCheck className="h-10 w-10" />
           </div>
 
@@ -145,15 +155,27 @@ export default function CheckoutScheduledConfirmation({
             )}
           </div>
 
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+            {targetOrderId && (
+              <Link
+                to={`/track-order?order_id=${encodeURIComponent(targetOrderId)}`}
+                id="scheduled-order-track-btn"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-8 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(87,16,32,0.36)] sm:w-auto"
+              >
+                <LuNavigation className="h-5 w-5" />
+                <span>
+                  {t("paymentStep.trackOrderBtn", { defaultValue: "View Order Tracking" })}
+                </span>
+              </Link>
+            )}
             <button
               id="scheduled-order-return-btn"
               type="button"
               onClick={handleReturnHome}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-8 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(87,16,32,0.36)]"
+              className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
             >
-              <LuArrowLeft className="h-5 w-5" />
-              {t("checkout.scheduledSuccess.button", { defaultValue: "Back to Home" })}
+              <LuArrowLeft className="h-4 w-4" />
+              <span>{t("checkout.scheduledSuccess.button", { defaultValue: "Back to Home" })}</span>
             </button>
           </div>
         </div>

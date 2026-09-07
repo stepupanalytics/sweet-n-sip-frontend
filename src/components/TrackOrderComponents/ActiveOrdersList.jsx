@@ -11,6 +11,29 @@ import {
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
 
+function getStatusBadgeStyle(status, canPay) {
+  const s = (status || "").toLowerCase().replace(/_/g, "-");
+  if (s === "accepted" || canPay) {
+    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+  }
+  if (s === "rejected") {
+    return "border border-red-500/30 bg-red-500/15 text-red-700 dark:text-red-300";
+  }
+  if (s === "cancelled") {
+    return "border border-stone-500/30 bg-stone-500/15 text-stone-700 dark:text-stone-300";
+  }
+  if (s === "ready-for-pickup" || s === "delivered" || s === "picked-up") {
+    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+  }
+  if (s === "out-for-delivery") {
+    return "border border-sky-500/30 bg-sky-500/15 text-sky-800 dark:text-sky-300";
+  }
+  if (s === "ready-for-delivery" || s === "preparing") {
+    return "border border-amber-500/30 bg-amber-500/15 text-amber-800 dark:text-amber-300";
+  }
+  return "border border-(--color-highlight)/25 bg-(--color-highlight)/10 text-(--color-highlight)";
+}
+
 export default function ActiveOrdersList({
   orders = [],
   onSelectOrder,
@@ -61,6 +84,7 @@ export default function ActiveOrdersList({
             .slice(0, 3)
             .join(", ");
           const moreCount = items.length > 3 ? items.length - 3 : 0;
+          const badgeClass = getStatusBadgeStyle(order.operational_status || order.status, canPay);
 
           return (
             <div
@@ -98,12 +122,16 @@ export default function ActiveOrdersList({
                 </div>
 
                 {/* Status Pill */}
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/25 bg-(--color-highlight)/10 px-3 py-1 text-xs font-bold text-(--color-highlight)">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClass}`}
+                >
                   <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-(--color-highlight) opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-(--color-highlight)" />
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
                   </span>
-                  <span>{meaning.label || order.operational_status || "In Progress"}</span>
+                  <span>
+                    {meaning.label || order.operational_status?.replace(/-/g, " ") || "In Progress"}
+                  </span>
                 </span>
               </div>
 
@@ -152,7 +180,7 @@ export default function ActiveOrdersList({
                     {formatEUR(order.total)}
                   </span>
                   {canPay && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-amber-500/15 px-2 py-0.5 text-[0.7rem] font-bold text-amber-800 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[0.7rem] font-bold text-emerald-800 dark:text-emerald-300">
                       <LuCreditCard className="h-3 w-3" />
                       <span>{t("trackOrder.actionPayNow", { defaultValue: "Ready to Pay" })}</span>
                     </span>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   LuArrowLeft,
@@ -8,6 +8,7 @@ import {
   LuLoaderCircle,
   LuRefreshCw,
   LuUtensils,
+  LuNavigation,
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
 import { getPaymentEligibility, confirmPayment } from "../services/checkoutService";
@@ -23,12 +24,17 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
   const { clearCart } = useCart();
 
   const orderId =
-    searchParams.get("order_id") || location.state?.orderId || location.state?.order?.id || "";
+    searchParams.get("order_id") ||
+    searchParams.get("id") ||
+    location.state?.orderId ||
+    location.state?.order?.id ||
+    "";
 
   const [order, setOrder] = useState(location.state?.order || null);
   const [loading, setLoading] = useState(Boolean(orderId));
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
+  const [isAwaitingAcceptanceError, setIsAwaitingAcceptanceError] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -44,6 +50,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
 
       setLoading(true);
       setApiError(null);
+      setIsAwaitingAcceptanceError(false);
 
       try {
         const data = await getPaymentEligibility(targetOrderId);
@@ -53,10 +60,14 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
           data?.status === "already_paid" ||
           [
             "preparing",
+            "ready-for-pickup",
             "ready_for_pickup",
+            "ready-for-delivery",
             "ready_for_delivery",
+            "out-for-delivery",
             "out_for_delivery",
             "delivered",
+            "picked-up",
             "picked_up",
             "completed",
           ].includes(data?.operational_status)
@@ -70,7 +81,27 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
           err?.errors && Array.isArray(err.errors) && err.errors.length > 0
             ? err.errors.map(e => e.message).join(" • ")
             : err?.message || "Failed to load order details.";
-        setApiError(errMsg);
+
+        // Check if error is due to scheduled order not accepted yet
+        const isNotAccepted =
+          errMsg.toLowerCase().includes("not been accepted") ||
+          errMsg.toLowerCase().includes("awaiting acceptance") ||
+          err?.data?.status === "awaiting_acceptance" ||
+          err?.data?.operational_status === "created";
+
+        if (isNotAccepted) {
+          setIsAwaitingAcceptanceError(true);
+          setOrder(
+            prev =>
+              prev || {
+                order_id: targetOrderId,
+                order_kind: "scheduled",
+                operational_status: "created",
+              }
+          );
+        } else {
+          setApiError(errMsg);
+        }
       } finally {
         setLoading(false);
       }
@@ -132,6 +163,8 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
   let stateType = "payable";
   if (loading) {
     stateType = "loading";
+  } else if (isAwaitingAcceptanceError) {
+    stateType = "awaiting_acceptance";
   } else if ((apiError && !order) || !orderId) {
     stateType = "error";
   } else if (order?.operational_status === "rejected" || order?.status === "rejected") {
@@ -219,7 +252,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                 errorMessage={apiError}
               />
 
-              {order && (
+              {order && order.items && order.items.length > 0 && (
                 <PaymentDetailsCard order={order} showDemoNotice={stateType === "payable"} />
               )}
 
@@ -230,7 +263,12 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                     id="checkout-pay-submit-btn"
                     type="button"
                     onClick={handleConfirmPayment}
-                    disabled={submitting || !order?.can_pay}
+                    disabled={
+                      submitting ||
+                      (!order?.can_pay &&
+                        order?.operational_status !== "accepted" &&
+                        order?.operational_status !== "created")
+                    }
                     className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-8 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(87,16,32,0.36)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0 sm:w-auto"
                   >
                     {submitting ? (
@@ -281,6 +319,17 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                       {t("paymentStep.refreshStatus", { defaultValue: "Check Status Again" })}
                     </span>
                   </button>
+                  {orderId && (
+                    <Link
+                      to={`/track-order?order_id=${encodeURIComponent(orderId)}`}
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
+                    >
+                      <LuNavigation className="h-4 w-4 text-(--color-highlight)" />
+                      <span>
+                        {t("paymentStep.trackOrderBtn", { defaultValue: "View Order Tracking" })}
+                      </span>
+                    </Link>
+                  )}
                   <button
                     type="button"
                     onClick={handleReturnHome}

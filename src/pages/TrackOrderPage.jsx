@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LuLoaderCircle, LuRefreshCw, LuSearch, LuUtensils } from "react-icons/lu";
+import { LuLoaderCircle, LuRefreshCw, LuSearch, LuUtensils, LuRadio } from "react-icons/lu";
 import {
   trackOrder,
   lookupOrder,
@@ -9,6 +9,7 @@ import {
   searchActiveOrders,
   getOrderById,
 } from "../services/orderService";
+import { isTerminalStatus } from "../types/order";
 import OrderLookupForm from "../components/TrackOrderComponents/OrderLookupForm";
 import OrderStatusTimeline from "../components/TrackOrderComponents/OrderStatusTimeline";
 import OrderDetailsSummary from "../components/TrackOrderComponents/OrderDetailsSummary";
@@ -17,6 +18,7 @@ import OrdersSidebar from "../components/TrackOrderComponents/OrdersSidebar";
 export default function TrackOrderPage({ navigateToSection }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const params = useParams();
   const [searchParams] = useSearchParams();
 
   const [activeOrders, setActiveOrders] = useState([]);
@@ -25,6 +27,12 @@ export default function TrackOrderPage({ navigateToSection }) {
   const [refreshing, setRefreshing] = useState(false);
   const [lookupError, setLookupError] = useState(null);
   const [showLookupForm, setShowLookupForm] = useState(false);
+  const [lastPolledAt, setLastPolledAt] = useState(null);
+
+  const selectedOrderRef = useRef(selectedOrder);
+  useEffect(() => {
+    selectedOrderRef.current = selectedOrder;
+  }, [selectedOrder]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -38,7 +46,8 @@ export default function TrackOrderPage({ navigateToSection }) {
       setLoading(true);
       setLookupError(null);
 
-      const initialOrderId = searchParams.get("order_id") || "";
+      const initialOrderId =
+        params.id || searchParams.get("order_id") || searchParams.get("id") || "";
       const initialEmail = searchParams.get("email") || "";
       const initialPhone = searchParams.get("phone") || "";
 
@@ -90,6 +99,7 @@ export default function TrackOrderPage({ navigateToSection }) {
         setActiveOrders(ordersList);
         setSelectedOrder(targetOrder || ordersList[0]);
         setShowLookupForm(false);
+        setLastPolledAt(new Date());
       } else {
         setActiveOrders([]);
         setSelectedOrder(null);
@@ -105,7 +115,87 @@ export default function TrackOrderPage({ navigateToSection }) {
       isMounted = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params.id]);
+
+  // Silent background fetch to update the current order and list without screen flicker
+  const silentRefreshSelectedOrder = useCallback(async () => {
+    const current = selectedOrderRef.current;
+    if (!current) return;
+
+    const currentStatus = current.operational_status || current.status;
+    if (isTerminalStatus(currentStatus)) return;
+
+    const targetId = current.order_id || current.id;
+    if (!targetId) return;
+
+    try {
+      let updated = null;
+      try {
+        updated = await getOrderById(targetId);
+      } catch {
+        updated = await trackOrder({ order_id: targetId });
+      }
+
+      if (updated && (updated.order_id || updated.id)) {
+        setSelectedOrder(updated);
+        setActiveOrders(prev =>
+          prev.map(ord =>
+            (ord.order_id || ord.id) === (updated.order_id || updated.id) ? updated : ord
+          )
+        );
+        setLastPolledAt(new Date());
+      }
+    } catch {
+      // Ignore background network polling glitches
+    }
   }, []);
+
+  // ── Auto-Polling & Tab Visibility Aware Sync ───────────────────────────────
+  useEffect(() => {
+    if (!selectedOrder) return;
+
+    const currentStatus = selectedOrder.operational_status || selectedOrder.status;
+    if (isTerminalStatus(currentStatus)) return;
+
+    // 10-second polling interval
+    const POLL_INTERVAL_MS = 10000;
+    let timerId = null;
+
+    const startPolling = () => {
+      if (!timerId) {
+        timerId = setInterval(() => {
+          if (document.visibilityState === "visible") {
+            silentRefreshSelectedOrder();
+          }
+        }, POLL_INTERVAL_MS);
+      }
+    };
+
+    const stopPolling = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        // Immediately fetch latest state upon tab return
+        silentRefreshSelectedOrder();
+        startPolling();
+      } else {
+        stopPolling();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    startPolling();
+
+    return () => {
+      stopPolling();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [selectedOrder, silentRefreshSelectedOrder]);
 
   // Handle manual lookup submission
   const handleManualLookup = async (payload, activeTab) => {
@@ -131,6 +221,7 @@ export default function TrackOrderPage({ navigateToSection }) {
           setActiveOrders(updatedList);
           setSelectedOrder(data);
           setShowLookupForm(false);
+          setLastPolledAt(new Date());
 
           const newOrderId = data.order_id || data.id;
           if (newOrderId) {
@@ -158,6 +249,7 @@ export default function TrackOrderPage({ navigateToSection }) {
           setActiveOrders(orders);
           setSelectedOrder(orders[0]);
           setShowLookupForm(false);
+          setLastPolledAt(new Date());
 
           const newOrderId = orders[0].order_id || orders[0].id;
           if (newOrderId) {
@@ -189,6 +281,7 @@ export default function TrackOrderPage({ navigateToSection }) {
   const handleSelectOrder = orderItem => {
     setSelectedOrder(orderItem);
     setShowLookupForm(false);
+    setLastPolledAt(new Date());
 
     const targetId = orderItem.order_id || orderItem.id;
     if (targetId) {
@@ -198,7 +291,7 @@ export default function TrackOrderPage({ navigateToSection }) {
     }
   };
 
-  // Live status refresh
+  // User-triggered manual status refresh
   const handleRefreshStatus = async () => {
     if (!selectedOrder) return;
     setRefreshing(true);
@@ -219,6 +312,7 @@ export default function TrackOrderPage({ navigateToSection }) {
             (ord.order_id || ord.id) === (updated.order_id || updated.id) ? updated : ord
           )
         );
+        setLastPolledAt(new Date());
       }
     } catch (err) {
       console.warn("Failed to refresh order status:", err);
@@ -240,6 +334,9 @@ export default function TrackOrderPage({ navigateToSection }) {
     setLookupError(null);
   };
 
+  const isCurrentOrderActive =
+    selectedOrder && !isTerminalStatus(selectedOrder.operational_status || selectedOrder.status);
+
   return (
     <main className="relative isolate min-h-[85vh] overflow-hidden bg-(--color-background) py-10 text-(--color-text-main) sm:py-14">
       {/* Ambient Background Glow */}
@@ -249,11 +346,36 @@ export default function TrackOrderPage({ navigateToSection }) {
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Page Title & Badge */}
+        {/* Page Title & Live Sync Badge */}
         <header className="mb-10 text-center">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/25 bg-(--color-highlight)/10 px-4 py-1 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-            {t("trackOrder.badge", { defaultValue: "Live Order Tracking" })}
-          </p>
+          <div className="inline-flex flex-wrap items-center justify-center gap-2">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/25 bg-(--color-highlight)/10 px-4 py-1 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
+              {t("trackOrder.badge", { defaultValue: "Live Order Tracking" })}
+            </p>
+
+            {isCurrentOrderActive && (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                <span>
+                  {t("trackOrder.liveUpdatesActive", { defaultValue: "Live updates active" })}
+                </span>
+                {lastPolledAt && (
+                  <span className="text-[0.65rem] text-emerald-700/75 dark:text-emerald-300/75">
+                    •{" "}
+                    {lastPolledAt.toLocaleTimeString([], {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                      second: "2-digit",
+                    })}
+                  </span>
+                )}
+              </span>
+            )}
+          </div>
+
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
             {t("trackOrder.title", { defaultValue: "Track Your Order" })}
           </h1>
@@ -290,7 +412,7 @@ export default function TrackOrderPage({ navigateToSection }) {
             <div className="lg:col-span-8 xl:col-span-8 space-y-6">
               {selectedOrder ? (
                 <>
-                  {/* 1. Live Progress Stepper */}
+                  {/* 1. Live Progress Stepper & Dynamic Context Cards */}
                   <OrderStatusTimeline order={selectedOrder} />
 
                   {/* 2. Full Order Details Breakdown */}

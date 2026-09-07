@@ -95,6 +95,30 @@ function App() {
             </Suspense>
           }
         />
+        <Route
+          path="/track"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TrackOrderPage navigateToSection={navigateToSection} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/track/:id"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TrackOrderPage navigateToSection={navigateToSection} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/orders/:id"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TrackOrderPage navigateToSection={navigateToSection} />
+            </Suspense>
+          }
+        />
       </Routes>
       {!isCheckout && (
         <Suspense fallback={<FooterSkeleton />}>

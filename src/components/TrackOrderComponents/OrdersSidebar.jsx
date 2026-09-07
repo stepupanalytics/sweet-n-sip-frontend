@@ -11,6 +11,29 @@ import {
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
 
+function getStatusBadgeStyle(status, canPay) {
+  const s = (status || "").toLowerCase().replace(/_/g, "-");
+  if (s === "accepted" || canPay) {
+    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+  }
+  if (s === "rejected") {
+    return "border border-red-500/30 bg-red-500/15 text-red-700 dark:text-red-300";
+  }
+  if (s === "cancelled") {
+    return "border border-stone-500/30 bg-stone-500/15 text-stone-700 dark:text-stone-300";
+  }
+  if (s === "ready-for-pickup" || s === "delivered" || s === "picked-up") {
+    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+  }
+  if (s === "out-for-delivery") {
+    return "border border-sky-500/30 bg-sky-500/15 text-sky-800 dark:text-sky-300";
+  }
+  if (s === "ready-for-delivery" || s === "preparing") {
+    return "border border-amber-500/30 bg-amber-500/15 text-amber-800 dark:text-amber-300";
+  }
+  return "border border-(--color-highlight)/25 bg-(--color-highlight)/10 text-(--color-highlight)";
+}
+
 export default function OrdersSidebar({
   orders = [],
   selectedOrder,
@@ -72,6 +95,10 @@ export default function OrdersSidebar({
             .slice(0, 2)
             .join(", ");
 
+          const badgeClass = isSelected
+            ? "bg-(--color-highlight) text-(--color-background)"
+            : getStatusBadgeStyle(order.operational_status || order.status, canPay);
+
           return (
             <div
               key={order.order_id || order.id || idx}
@@ -111,26 +138,22 @@ export default function OrdersSidebar({
                 </div>
 
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${
-                    isSelected
-                      ? "bg-(--color-highlight) text-(--color-background)"
-                      : "border border-(--color-highlight)/25 bg-(--color-highlight)/10 text-(--color-highlight)"
-                  }`}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${badgeClass}`}
                 >
                   <span className="relative flex h-1.5 w-1.5">
                     <span
                       className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                        isSelected ? "bg-white" : "bg-(--color-highlight)"
+                        isSelected ? "bg-white" : "bg-current"
                       }`}
                     />
                     <span
                       className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
-                        isSelected ? "bg-white" : "bg-(--color-highlight)"
+                        isSelected ? "bg-white" : "bg-current"
                       }`}
                     />
                   </span>
                   <span className="truncate max-w-[90px]">
-                    {meaning.label || order.operational_status || "In Progress"}
+                    {meaning.label || order.operational_status?.replace(/-/g, " ") || "In Progress"}
                   </span>
                 </span>
               </div>
@@ -162,7 +185,7 @@ export default function OrdersSidebar({
                     {formatEUR(order.total)}
                   </span>
                   {canPay && (
-                    <span className="inline-flex items-center gap-0.5 rounded bg-amber-500/20 px-1.5 py-0.2 text-[0.65rem] font-bold text-amber-800 dark:text-amber-300">
+                    <span className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.2 text-[0.65rem] font-bold text-emerald-800 dark:text-emerald-300">
                       <LuCreditCard className="h-2.5 w-2.5" />
                       <span>{t("trackOrder.actionPayNow", { defaultValue: "Pay" })}</span>
                     </span>
