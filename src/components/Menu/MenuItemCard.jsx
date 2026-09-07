@@ -34,7 +34,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
         data-variant-id={item.variant_id}
         data-available="false"
         aria-disabled="true"
-        className="group relative flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/12 bg-(--color-background)/65 shadow-[0_4px_16px_rgba(87,16,32,0.06)] backdrop-blur-xs opacity-85 transition-all duration-300 select-none"
+        className="group relative flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/75 shadow-[0_4px_16px_rgba(87,16,32,0.06)] backdrop-blur-xs opacity-90 transition-all duration-300 select-none"
       >
         {/* Header Section */}
         <div className="flex items-center gap-2 justify-between border-b border-(--color-highlight)/10 px-3 py-2 sm:px-4 sm:py-2.5">
@@ -65,8 +65,8 @@ export default function MenuItemCard({ item, onAddToCart }) {
           <div className="flex items-center gap-1.5 rounded-lg border border-(--color-highlight)/15 bg-(--color-highlight)/6 px-2.5 py-1.5 text-xs font-medium text-(--color-highlight)">
             <LuCircleAlert className="h-3.5 w-3.5 shrink-0" />
             <span>
-              {t("menu.item_unavailable", {
-                defaultValue: "This dish is currently unavailable",
+              {t("dish.currentlyUnavailable", {
+                defaultValue: "Currently unavailable at this location",
               })}
             </span>
           </div>

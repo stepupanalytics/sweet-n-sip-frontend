@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { LuShieldCheck } from "react-icons/lu";
+import { formatEUR } from "../../utils/slotHelper";
 
 export default function PaymentDetailsCard({ orderId, order }) {
   const { t } = useTranslation();
@@ -13,14 +14,12 @@ export default function PaymentDetailsCard({ orderId, order }) {
         <span className="font-mono font-bold text-(--color-highlight)">{orderId || "Pending"}</span>
       </div>
 
-      {order?.total && (
+      {order?.total !== undefined && order?.total !== null && (
         <div className="flex items-center justify-between border-b border-(--color-highlight)/10 py-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
             Total Amount
           </span>
-          <span className="font-bold text-(--color-text-main)">
-            € {Number(order.total).toFixed(2)}
-          </span>
+          <span className="font-bold text-(--color-text-main)">{formatEUR(order.total)}</span>
         </div>
       )}
 

@@ -10,26 +10,137 @@ import {
   LuCheck,
   LuCircleAlert,
   LuShieldCheck,
-  LuClock,
+  LuSparkles,
+  LuBike,
+  LuStore,
 } from "react-icons/lu";
 
 export default function CheckoutFormCard({
   formData,
   touched,
   validationErrors,
-  todayAmsterdamDate,
+  minSelectableDate,
+  availableTimeSlots = [],
+  selectedLocationInfo,
   handleInputChange,
   handleBlur,
-  handleOrderKindChange,
+  handleFulfillmentTypeChange,
   handleDateChange,
   handleTimeChange,
 }) {
   const { t } = useTranslation();
-  const isScheduled = formData.order_kind === "scheduled";
+  const isDelivery = formData.fulfillment_type === "delivery";
+  const isToday = formData.order_kind === "today";
 
   return (
     <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 shadow-[0_16px_36px_rgba(87,16,32,0.06)] backdrop-blur-xs sm:p-7">
-      {/* ── 1. Contact Information ── */}
+      {/* ── 1. Fulfillment Type Selection (Pickup vs Delivery) ── */}
+      <div>
+        <div className="mb-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
+              {isDelivery ? <LuBike className="h-4 w-4" /> : <LuStore className="h-4 w-4" />}
+            </div>
+            <h2 className="text-base font-bold text-(--color-text-main)">
+              {t("checkout.fulfillmentType", { defaultValue: "Fulfillment Option" })}
+            </h2>
+          </div>
+        </div>
+
+        {/* Fulfillment Type Toggle Cards */}
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {/* Delivery Option */}
+          <button
+            id="checkout-fulfillment-delivery"
+            type="button"
+            onClick={() => handleFulfillmentTypeChange("delivery")}
+            className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+              isDelivery
+                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-xs"
+                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                  isDelivery
+                    ? "bg-(--color-highlight) text-white"
+                    : "bg-(--color-highlight)/10 text-(--color-highlight)"
+                }`}
+              >
+                <LuBike className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="font-bold text-sm text-(--color-text-main)">
+                  {t("checkout.delivery", { defaultValue: "Delivery" })}
+                </div>
+                <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/60">
+                  {t("checkout.deliveryDesc", {
+                    defaultValue: "Delivered directly to your door",
+                  })}
+                </p>
+              </div>
+            </div>
+            <span
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                isDelivery
+                  ? "border-(--color-highlight) bg-(--color-highlight) text-white"
+                  : "border-(--color-highlight)/30"
+              }`}
+            >
+              {isDelivery && <LuCheck className="h-3 w-3" />}
+            </span>
+          </button>
+
+          {/* Pickup Option */}
+          <button
+            id="checkout-fulfillment-pickup"
+            type="button"
+            onClick={() => handleFulfillmentTypeChange("pickup")}
+            className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+              !isDelivery
+                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-xs"
+                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35"
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                  !isDelivery
+                    ? "bg-(--color-highlight) text-white"
+                    : "bg-(--color-highlight)/10 text-(--color-highlight)"
+                }`}
+              >
+                <LuStore className="h-4 w-4" />
+              </div>
+              <div>
+                <div className="font-bold text-sm text-(--color-text-main)">
+                  {t("checkout.pickup", { defaultValue: "Pickup" })}
+                </div>
+                <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/60">
+                  {t("checkout.pickupDesc", {
+                    defaultValue: "Collect your order at our restaurant",
+                  })}
+                </p>
+              </div>
+            </div>
+            <span
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                !isDelivery
+                  ? "border-(--color-highlight) bg-(--color-highlight) text-white"
+                  : "border-(--color-highlight)/30"
+              }`}
+            >
+              {!isDelivery && <LuCheck className="h-3 w-3" />}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Divider */}
+      <div className="my-5 border-t border-(--color-highlight)/10" />
+
+      {/* ── 2. Contact Information ── */}
       <div>
         <div className="mb-3.5 flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
@@ -149,254 +260,240 @@ export default function CheckoutFormCard({
       {/* Divider */}
       <div className="my-5 border-t border-(--color-highlight)/10" />
 
-      {/* ── 2. Delivery Address ── */}
-      <div>
-        <div className="mb-3.5 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-            <LuMapPin className="h-4 w-4" />
+      {/* ── 3. Delivery Address OR Pickup Details ── */}
+      {isDelivery ? (
+        <div>
+          <div className="mb-3.5 flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
+              <LuMapPin className="h-4 w-4" />
+            </div>
+            <h2 className="text-base font-bold text-(--color-text-main)">
+              {t("checkout.deliveryDetails", { defaultValue: "Delivery Address" })}
+            </h2>
           </div>
-          <h2 className="text-base font-bold text-(--color-text-main)">
-            {t("checkout.deliveryDetails", { defaultValue: "Delivery Address" })}
-          </h2>
-        </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
-          {/* Street & House Number */}
-          <div className="sm:col-span-2">
-            <label
-              htmlFor="checkout-address"
-              className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
-            >
-              {t("checkout.address", { defaultValue: "Street and House Number" })} *
-            </label>
-            <div className="relative">
-              <LuMapPin className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-text-main)/40" />
+          <div className="grid gap-3 sm:grid-cols-3">
+            {/* Street & House Number */}
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="checkout-address"
+                className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
+              >
+                {t("checkout.address", { defaultValue: "Street and House Number" })} *
+              </label>
+              <div className="relative">
+                <LuMapPin className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-text-main)/40" />
+                <input
+                  id="checkout-address"
+                  name="address"
+                  type="text"
+                  autoComplete="street-address"
+                  required
+                  placeholder={t("checkout.addressPlaceholder", {
+                    defaultValue: "e.g. Keizersgracht 123",
+                  })}
+                  value={formData.address}
+                  onChange={handleInputChange}
+                  onBlur={handleBlur}
+                  aria-invalid={touched.address && !!validationErrors.address}
+                  className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
+                    touched.address && validationErrors.address
+                      ? "border-red-500 bg-red-500/5 focus:border-red-600"
+                      : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
+                  }`}
+                />
+              </div>
+              {touched.address && validationErrors.address && (
+                <p className="mt-1 text-xs text-red-600">{validationErrors.address}</p>
+              )}
+            </div>
+
+            {/* Postal Code */}
+            <div>
+              <label
+                htmlFor="checkout-postal_code"
+                className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
+              >
+                {t("checkout.postalCode", { defaultValue: "Postal Code" })} *
+              </label>
               <input
-                id="checkout-address"
-                name="address"
+                id="checkout-postal_code"
+                name="postal_code"
                 type="text"
-                autoComplete="street-address"
+                autoComplete="postal-code"
                 required
-                placeholder={t("checkout.addressPlaceholder", {
-                  defaultValue: "e.g. Keizersgracht 123",
-                })}
-                value={formData.address}
+                placeholder={t("checkout.postalCodePlaceholder", { defaultValue: "e.g. 1015 CJ" })}
+                value={formData.postal_code}
                 onChange={handleInputChange}
                 onBlur={handleBlur}
-                aria-invalid={touched.address && !!validationErrors.address}
-                className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
-                  touched.address && validationErrors.address
+                aria-invalid={touched.postal_code && !!validationErrors.postal_code}
+                className={`w-full rounded-xl border bg-(--color-component-background)/30 px-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
+                  touched.postal_code && validationErrors.postal_code
                     ? "border-red-500 bg-red-500/5 focus:border-red-600"
                     : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
                 }`}
               />
-            </div>
-            {touched.address && validationErrors.address && (
-              <p className="mt-1 text-xs text-red-600">{validationErrors.address}</p>
-            )}
-          </div>
-
-          {/* Postal Code */}
-          <div>
-            <label
-              htmlFor="checkout-postal_code"
-              className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
-            >
-              {t("checkout.postalCode", { defaultValue: "Postal Code" })} *
-            </label>
-            <input
-              id="checkout-postal_code"
-              name="postal_code"
-              type="text"
-              autoComplete="postal-code"
-              required
-              placeholder={t("checkout.postalCodePlaceholder", { defaultValue: "e.g. 1015 CJ" })}
-              value={formData.postal_code}
-              onChange={handleInputChange}
-              onBlur={handleBlur}
-              aria-invalid={touched.postal_code && !!validationErrors.postal_code}
-              className={`w-full rounded-xl border bg-(--color-component-background)/30 px-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
-                touched.postal_code && validationErrors.postal_code
-                  ? "border-red-500 bg-red-500/5 focus:border-red-600"
-                  : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
-              }`}
-            />
-            {touched.postal_code && validationErrors.postal_code && (
-              <p className="mt-1 text-xs text-red-600">{validationErrors.postal_code}</p>
-            )}
-          </div>
-
-          {/* Order Notes */}
-          <div className="sm:col-span-3">
-            <label
-              htmlFor="checkout-order_notes"
-              className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
-            >
-              {t("checkout.orderNotes", { defaultValue: "Delivery & Kitchen Notes (Optional)" })}
-            </label>
-            <div className="relative">
-              <LuFileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-(--color-text-main)/40" />
-              <textarea
-                id="checkout-order_notes"
-                name="order_notes"
-                rows={2}
-                placeholder={t("checkout.orderNotesPlaceholder", {
-                  defaultValue: "e.g. Ring bell twice, door code, allergy notes...",
-                })}
-                value={formData.order_notes}
-                onChange={handleInputChange}
-                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background)"
-              />
+              {touched.postal_code && validationErrors.postal_code && (
+                <p className="mt-1 text-xs text-red-600">{validationErrors.postal_code}</p>
+              )}
             </div>
           </div>
+        </div>
+      ) : (
+        <div>
+          <div className="mb-3 flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
+              <LuStore className="h-4 w-4" />
+            </div>
+            <h2 className="text-base font-bold text-(--color-text-main)">
+              {t("checkout.pickupInfo", { defaultValue: "Pickup Location" })}
+            </h2>
+          </div>
+
+          <div className="rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-4">
+            <p className="m-0 text-sm font-bold text-(--color-text-main)">
+              {selectedLocationInfo?.name || "Mima Restaurant Amsterdam"}
+            </p>
+            {selectedLocationInfo?.address && (
+              <p className="m-0 mt-1 text-xs text-(--color-text-main)/70">
+                {selectedLocationInfo.address}
+              </p>
+            )}
+            <p className="m-0 mt-2 text-xs leading-relaxed text-(--color-text-main)/60">
+              {t("checkout.pickupNotice", {
+                defaultValue:
+                  "Please pick up your order directly from our restaurant location during your selected time slot.",
+              })}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {/* Order Notes (Always available) */}
+      <div className="mt-4">
+        <label
+          htmlFor="checkout-order_notes"
+          className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
+        >
+          {t("checkout.orderNotes", { defaultValue: "Order & Kitchen Notes (Optional)" })}
+        </label>
+        <div className="relative">
+          <LuFileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-(--color-text-main)/40" />
+          <textarea
+            id="checkout-order_notes"
+            name="order_notes"
+            rows={2}
+            placeholder={t("checkout.orderNotesPlaceholder", {
+              defaultValue: "e.g. Ring bell twice, door code, allergy notes...",
+            })}
+            value={formData.order_notes}
+            onChange={handleInputChange}
+            className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background)"
+          />
         </div>
       </div>
 
       {/* Divider */}
       <div className="my-5 border-t border-(--color-highlight)/10" />
 
-      {/* ── 3. Delivery Timing / Scheduling ── */}
+      {/* ── 4. Order Timing / 15-Minute Slot Grid (No Boolean Toggle) ── */}
       <div>
-        <div className="mb-3.5 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-            <LuCalendarDays className="h-4 w-4" />
+        <div className="mb-3.5 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
+              <LuCalendarDays className="h-4 w-4" />
+            </div>
+            <h2 className="text-base font-bold text-(--color-text-main)">
+              {t("checkout.orderScheduling", { defaultValue: "Order Date & Time" })}
+            </h2>
           </div>
-          <h2 className="text-base font-bold text-(--color-text-main)">
-            {t("checkout.orderScheduling", { defaultValue: "Delivery Timing" })}
-          </h2>
-        </div>
 
-        {/* Compact Toggle Cards */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          <button
-            id="checkout-order-kind-immediate"
-            type="button"
-            onClick={() => handleOrderKindChange("immediate")}
-            className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 text-left transition ${
-              !isScheduled
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-xs"
-                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35"
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+              isToday
+                ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
+                : "border border-purple-600/30 bg-purple-500/12 text-purple-700 dark:text-purple-300"
             }`}
           >
-            <div>
-              <div className="flex items-center gap-1.5 font-bold text-sm text-(--color-text-main)">
-                <LuClock className="h-4 w-4 text-(--color-highlight)" />
-                <span>
-                  {t("checkout.orderKind.immediateTitle", { defaultValue: "As Soon As Possible" })}
-                </span>
-              </div>
-              <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/60">
-                {t("checkout.orderKind.immediateDesc", {
-                  defaultValue: "Freshly prepared & delivered right away",
-                })}
-              </p>
-            </div>
-            <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                !isScheduled
-                  ? "border-(--color-highlight) bg-(--color-highlight) text-white"
-                  : "border-(--color-highlight)/30"
-              }`}
-            >
-              {!isScheduled && <LuCheck className="h-3 w-3" />}
-            </span>
-          </button>
-
-          <button
-            id="checkout-order-kind-scheduled"
-            type="button"
-            onClick={() => handleOrderKindChange("scheduled")}
-            className={`flex cursor-pointer items-center justify-between rounded-xl border p-3 text-left transition ${
-              isScheduled
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-xs"
-                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35"
-            }`}
-          >
-            <div>
-              <div className="flex items-center gap-1.5 font-bold text-sm text-(--color-text-main)">
-                <LuCalendarDays className="h-4 w-4 text-(--color-highlight)" />
-                <span>
-                  {t("checkout.orderKind.scheduledTitle", { defaultValue: "Schedule for Later" })}
-                </span>
-              </div>
-              <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/60">
-                {t("checkout.orderKind.scheduledDesc", {
-                  defaultValue: "Choose custom delivery date & time",
-                })}
-              </p>
-            </div>
-            <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
-                isScheduled
-                  ? "border-(--color-highlight) bg-(--color-highlight) text-white"
-                  : "border-(--color-highlight)/30"
-              }`}
-            >
-              {isScheduled && <LuCheck className="h-3 w-3" />}
-            </span>
-          </button>
+            <LuSparkles className="h-3 w-3" />
+            {isToday
+              ? t("checkout.orderKind.todayTitle", { defaultValue: "Today's Order" })
+              : t("checkout.orderKind.scheduledTitle", { defaultValue: "Scheduled Order" })}
+          </span>
         </div>
 
-        {/* Date & Time Selectors (only when scheduled) */}
-        {isScheduled && (
-          <div className="mt-3.5 rounded-xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3.5">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="checkout-requested_date"
-                  className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-text-main)/80"
-                >
-                  <LuCalendarDays className="h-3.5 w-3.5 text-(--color-highlight)" />
-                  {t("checkout.deliveryDate", { defaultValue: "Delivery Date" })} *
-                </label>
-                <input
-                  id="checkout-requested_date"
-                  name="requested_date"
-                  type="date"
-                  min={todayAmsterdamDate}
-                  value={formData.requested_date}
-                  onChange={e => handleDateChange(e.target.value)}
-                  className="w-full rounded-lg border border-(--color-highlight)/20 bg-(--color-background) px-3 py-1.5 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight)"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="checkout-requested_time"
-                  className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-text-main)/80"
-                >
-                  <LuClock3 className="h-3.5 w-3.5 text-(--color-highlight)" />
-                  {t("checkout.deliveryTime", { defaultValue: "Delivery Time" })} *
-                </label>
-                <input
-                  id="checkout-requested_time"
-                  name="requested_time"
-                  type="time"
-                  step="1800"
-                  value={formData.requested_time}
-                  onChange={e => handleTimeChange(e.target.value)}
-                  className="w-full rounded-lg border border-(--color-highlight)/20 bg-(--color-background) px-3 py-1.5 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight)"
-                />
-              </div>
+        {/* Date & 15-Minute Slot Selectors */}
+        <div className="rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/25 p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {/* Date Input */}
+            <div>
+              <label
+                htmlFor="checkout-requested_date"
+                className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-text-main)/80"
+              >
+                <LuCalendarDays className="h-3.5 w-3.5 text-(--color-highlight)" />
+                {t("checkout.orderDate", { defaultValue: "Date" })} *
+              </label>
+              <input
+                id="checkout-requested_date"
+                name="requested_date"
+                type="date"
+                min={minSelectableDate}
+                value={formData.requested_date}
+                onChange={e => handleDateChange(e.target.value)}
+                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight)"
+              />
             </div>
 
-            {validationErrors.slot ? (
-              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-700">
-                <LuCircleAlert className="h-3.5 w-3.5 shrink-0" />
-                <span>{validationErrors.slot}</span>
-              </div>
-            ) : (
-              <div className="mt-2.5 flex items-center gap-1 text-[0.72rem] text-(--color-text-main)/60">
-                <LuShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                <span>
-                  {t("checkout.slotHelp", {
-                    defaultValue: "Select at least 30 minutes in advance (Europe/Amsterdam).",
-                  })}
-                </span>
-              </div>
-            )}
+            {/* 15-Minute Slot Select Dropdown */}
+            <div>
+              <label
+                htmlFor="checkout-requested_time"
+                className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-text-main)/80"
+              >
+                <LuClock3 className="h-3.5 w-3.5 text-(--color-highlight)" />
+                {t("checkout.orderTime", { defaultValue: "Time Slot (15-min)" })} *
+              </label>
+              <select
+                id="checkout-requested_time"
+                name="requested_time"
+                value={formData.requested_time}
+                onChange={e => handleTimeChange(e.target.value)}
+                disabled={availableTimeSlots.length === 0}
+                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {availableTimeSlots.length === 0 ? (
+                  <option value="">
+                    {t("checkout.noSlotsToday", { defaultValue: "No slots available" })}
+                  </option>
+                ) : (
+                  availableTimeSlots.map(slot => (
+                    <option key={slot} value={slot}>
+                      {slot}
+                    </option>
+                  ))
+                )}
+              </select>
+            </div>
           </div>
-        )}
+
+          {/* Validation & Slot Info */}
+          {validationErrors.slot ? (
+            <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-700">
+              <LuCircleAlert className="h-3.5 w-3.5 shrink-0" />
+              <span>{validationErrors.slot}</span>
+            </div>
+          ) : (
+            <div className="mt-3 flex items-center gap-1.5 text-[0.72rem] text-(--color-text-main)/60">
+              <LuShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+              <span>
+                {t("checkout.operatingHoursNotice", {
+                  defaultValue: "Orders are fulfilled between 11:30 and 21:30 (Europe/Amsterdam).",
+                })}
+              </span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

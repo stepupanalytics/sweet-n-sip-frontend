@@ -9,93 +9,135 @@ import {
   LuShieldCheck,
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
+import { getStoreMenu } from "../services/menuService";
 import { submitCheckoutStep1 } from "../services/checkoutService";
+import {
+  formatEUR,
+  getAmsterdamNow,
+  getMinSelectableDate,
+  getAvailableTimeSlots,
+  deriveOrderKind,
+  isSlotValid,
+} from "../utils/slotHelper";
 import CheckoutFormCard from "../components/CheckoutPageComponents/CheckoutFormCard";
 import CheckoutOrderSummary from "../components/CheckoutPageComponents/CheckoutOrderSummary";
 import CheckoutEmptyCart from "../components/CheckoutPageComponents/CheckoutEmptyCart";
 import CheckoutScheduledConfirmation from "../components/CheckoutPageComponents/CheckoutScheduledConfirmation";
 
-/** Format currency in Dutch EUR format */
-function formatEur(amount) {
-  if (amount === undefined || amount === null || isNaN(amount)) return "—";
-  return new Intl.NumberFormat("nl-NL", {
-    style: "currency",
-    currency: "EUR",
-  }).format(Number(amount));
-}
-
-/** Today's date in Europe/Amsterdam timezone as YYYY-MM-DD */
-function todayAmsterdam() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Amsterdam",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
-
-/** Check if date + time is at least 30 minutes in the future in Amsterdam */
-function isSlotValid(date, time) {
-  if (!date || !time) return false;
-  const slotISO = `${date}T${time}`;
-  const nowDate = new Date();
-  nowDate.setMinutes(nowDate.getMinutes() + 30);
-  const min = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Amsterdam",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-    .formatToParts(nowDate)
-    .reduce((acc, p) => ({ ...acc, [p.type]: p.value }), {});
-  const minISO = `${min.year}-${min.month}-${min.day}T${min.hour}:${min.minute}`;
-  return slotISO >= minISO;
-}
-
 export default function CheckoutPage({ navigateToSection }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { cart, subtotal, clearCart, openCart, setOrderKind, setScheduleSlot } = useCart();
+  const {
+    cart,
+    subtotal,
+    clearCart,
+    openCart,
+    setFulfillmentType,
+    setScheduleSlot,
+    setOrderNotes,
+    unavailableVariantIds = [],
+    hasUnavailableItems = false,
+    removeUnavailableItems,
+    syncMenuAvailability,
+  } = useCart();
 
   // Saved confirmation state for scheduled order (when response.next_step === "await_acceptance")
   const [scheduledConfirmation, setScheduledConfirmation] = useState(null);
+
+  // Selected Location Info for pickup display
+  const [selectedLocationInfo, setSelectedLocationInfo] = useState(() => {
+    try {
+      const saved =
+        localStorage.getItem("mima_selected_location") ||
+        localStorage.getItem("belqees_selected_location");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const minSelectableDate = getMinSelectableDate();
+  const initialDate = cart.requested_date || minSelectableDate;
+  const initialSlots = getAvailableTimeSlots(initialDate);
+  const initialTime = cart.requested_time || (initialSlots.length > 0 ? initialSlots[0] : "11:30");
 
   // Form State
   const [formData, setFormData] = useState(() => ({
     name: "",
     email: "",
     phone: "",
+    fulfillment_type: cart.fulfillment_type || "delivery",
     address: "",
     postal_code: "",
-    order_notes: "",
-    order_kind: cart.order_kind || "immediate",
-    requested_date: cart.requested_date || todayAmsterdam(),
-    requested_time: cart.requested_time || "12:00",
+    order_notes: cart.order_notes || "",
+    requested_date: initialDate,
+    requested_time: initialTime,
+    order_kind: deriveOrderKind(initialDate),
   }));
 
   const [touched, setTouched] = useState({});
   const [apiError, setApiError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Sync initial scheduled state if cart already had schedule details
+  // Available slots for current selected date in form
+  const availableTimeSlots = useMemo(
+    () => getAvailableTimeSlots(formData.requested_date),
+    [formData.requested_date]
+  );
+
+  // Sync state if cart has existing schedule or fulfillment details
   useEffect(() => {
-    if (cart.order_kind) {
-      setFormData(prev => ({
-        ...prev,
-        order_kind: cart.order_kind,
-        ...(cart.requested_date ? { requested_date: cart.requested_date } : {}),
-        ...(cart.requested_time ? { requested_time: cart.requested_time } : {}),
-      }));
+    if (cart.requested_date || cart.requested_time || cart.fulfillment_type) {
+      setFormData(prev => {
+        const date = cart.requested_date || prev.requested_date;
+        const time = cart.requested_time || prev.requested_time;
+        const fulfillment = cart.fulfillment_type || prev.fulfillment_type;
+        return {
+          ...prev,
+          fulfillment_type: fulfillment,
+          requested_date: date,
+          requested_time: time,
+          order_kind: deriveOrderKind(date),
+          order_notes: cart.order_notes !== undefined ? cart.order_notes : prev.order_notes,
+        };
+      });
     }
-  }, [cart.order_kind, cart.requested_date, cart.requested_time]);
+  }, [cart.requested_date, cart.requested_time, cart.fulfillment_type, cart.order_notes]);
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  // Verify availability on mount for saved location
+  useEffect(() => {
+    let locId = cart.location_id;
+    if (!locId) {
+      try {
+        const saved =
+          localStorage.getItem("mima_selected_location") ||
+          localStorage.getItem("belqees_selected_location");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          locId = parsed?.id;
+          setSelectedLocationInfo(parsed);
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    if (locId && cart.items.length > 0) {
+      getStoreMenu(locId, i18n.language)
+        .then(data => {
+          if (data?.categories) {
+            syncMenuAvailability(data.categories);
+          }
+        })
+        .catch(err => {
+          console.warn("Could not validate cart items on checkout mount:", err);
+        });
+    }
+  }, [cart.location_id, cart.items.length, i18n.language, syncMenuAvailability]);
 
   // Client-side validation errors
   const validationErrors = useMemo(() => {
@@ -123,39 +165,45 @@ export default function CheckoutPage({ navigateToSection }) {
       });
     }
 
-    if (!formData.address.trim()) {
-      errors.address = t("checkout.validation.addressRequired", {
-        defaultValue: "Please enter your street name and house number",
+    // Address and postal code are required ONLY for delivery
+    if (formData.fulfillment_type === "delivery") {
+      if (!formData.address.trim()) {
+        errors.address = t("checkout.validation.addressRequired", {
+          defaultValue: "Please enter your street name and house number",
+        });
+      }
+
+      if (!formData.postal_code.trim()) {
+        errors.postal_code = t("checkout.validation.postalCodeRequired", {
+          defaultValue: "Please enter a valid postal code",
+        });
+      }
+    }
+
+    // Date and time slot validation
+    const { dateStr, isAfterClosing } = getAmsterdamNow();
+    if (!formData.requested_date) {
+      errors.requested_date = t("checkout.validation.dateRequired", {
+        defaultValue: "Please choose an order date",
+      });
+    } else if (formData.requested_date === dateStr && isAfterClosing) {
+      errors.slot = t("checkout.validation.todayClosed", {
+        defaultValue:
+          "Today is no longer available after 21:30 Europe/Amsterdam; please choose a future date.",
       });
     }
 
-    if (!formData.postal_code.trim()) {
-      errors.postal_code = t("checkout.validation.postalCodeRequired", {
-        defaultValue: "Please enter a valid postal code",
+    if (!formData.requested_time) {
+      errors.requested_time = t("checkout.validation.timeRequired", {
+        defaultValue: "Please choose a 15-minute time slot",
       });
-    }
-
-    if (formData.order_kind === "scheduled") {
-      if (!formData.requested_date) {
-        errors.requested_date = t("checkout.validation.dateRequired", {
-          defaultValue: "Please choose a delivery date",
-        });
-      }
-      if (!formData.requested_time) {
-        errors.requested_time = t("checkout.validation.timeRequired", {
-          defaultValue: "Please choose a delivery time",
-        });
-      }
-      if (
-        formData.requested_date &&
-        formData.requested_time &&
-        !isSlotValid(formData.requested_date, formData.requested_time)
-      ) {
-        errors.slot = t("checkout.validation.slotInPast", {
-          defaultValue:
-            "Selected time must be at least 30 minutes from now (Europe/Amsterdam timezone)",
-        });
-      }
+    } else if (
+      formData.requested_date &&
+      !isSlotValid(formData.requested_date, formData.requested_time)
+    ) {
+      errors.slot = t("checkout.validation.slotInPast", {
+        defaultValue: "Please select a 15-minute time slot between 11:30 and 21:30.",
+      });
     }
 
     return errors;
@@ -166,6 +214,9 @@ export default function CheckoutPage({ navigateToSection }) {
   const handleInputChange = e => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (name === "order_notes") {
+      setOrderNotes(value);
+    }
     setApiError("");
   };
 
@@ -174,31 +225,35 @@ export default function CheckoutPage({ navigateToSection }) {
     setTouched(prev => ({ ...prev, [name]: true }));
   };
 
-  const handleOrderKindChange = kind => {
-    setFormData(prev => ({ ...prev, order_kind: kind }));
-    setOrderKind(kind);
+  const handleFulfillmentTypeChange = fulfillmentType => {
+    setFormData(prev => ({ ...prev, fulfillment_type: fulfillmentType }));
+    setFulfillmentType(fulfillmentType);
     setApiError("");
-    if (kind === "scheduled") {
-      const dateToUse = formData.requested_date || todayAmsterdam();
-      const timeToUse = formData.requested_time || "12:00";
-      if (isSlotValid(dateToUse, timeToUse)) {
-        setScheduleSlot(dateToUse, timeToUse);
-      }
-    }
   };
 
   const handleDateChange = date => {
-    setFormData(prev => ({ ...prev, requested_date: date }));
-    if (isSlotValid(date, formData.requested_time)) {
-      setScheduleSlot(date, formData.requested_time);
-    }
+    const slots = getAvailableTimeSlots(date);
+    const newTime = slots.includes(formData.requested_time)
+      ? formData.requested_time
+      : slots.length > 0
+        ? slots[0]
+        : "";
+    const kind = deriveOrderKind(date);
+
+    setFormData(prev => ({
+      ...prev,
+      requested_date: date,
+      requested_time: newTime,
+      order_kind: kind,
+    }));
+    setScheduleSlot(date, newTime);
+    setApiError("");
   };
 
   const handleTimeChange = time => {
     setFormData(prev => ({ ...prev, requested_time: time }));
-    if (isSlotValid(formData.requested_date, time)) {
-      setScheduleSlot(formData.requested_date, time);
-    }
+    setScheduleSlot(formData.requested_date, time);
+    setApiError("");
   };
 
   const handleSubmit = async e => {
@@ -217,7 +272,9 @@ export default function CheckoutPage({ navigateToSection }) {
 
     if (!isValid) {
       const firstErrorKey = Object.keys(validationErrors)[0];
-      const element = document.getElementById(`checkout-${firstErrorKey}`);
+      const targetId =
+        firstErrorKey === "slot" ? "checkout-requested_time" : `checkout-${firstErrorKey}`;
+      const element = document.getElementById(targetId);
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "center" });
         element.focus();
@@ -234,24 +291,39 @@ export default function CheckoutPage({ navigateToSection }) {
       return;
     }
 
+    if (hasUnavailableItems) {
+      setApiError(
+        t("cart.itemUnavailable", {
+          defaultValue:
+            "Some items in your cart are no longer available at this location. Please remove them to proceed.",
+        })
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setApiError("");
 
     try {
+      const effectiveLocationId = cart.location_id || selectedLocationInfo?.id || "sloc_01";
+      const derivedKind = deriveOrderKind(formData.requested_date);
+
       const payload = {
         name: formData.name.trim(),
         email: formData.email.trim(),
         phone: formData.phone.trim(),
-        address: formData.address.trim(),
-        postal_code: formData.postal_code.trim(),
-        order_notes: formData.order_notes.trim() || undefined,
-        order_kind: formData.order_kind,
-        ...(formData.order_kind === "scheduled"
+        location_id: effectiveLocationId,
+        fulfillment_type: formData.fulfillment_type,
+        ...(formData.fulfillment_type === "delivery"
           ? {
-              requested_date: formData.requested_date,
-              requested_time: formData.requested_time,
+              address: formData.address.trim(),
+              postal_code: formData.postal_code.trim(),
             }
           : {}),
+        order_notes: formData.order_notes?.trim() || undefined,
+        order_kind: derivedKind,
+        requested_date: formData.requested_date,
+        requested_time: formData.requested_time,
         items: cart.items.map(item => ({
           product_id: item.product_id,
           variant_id: item.variant_id,
@@ -276,10 +348,10 @@ export default function CheckoutPage({ navigateToSection }) {
         navigate("/");
       }
     } catch (err) {
-      if (err.errors && Array.isArray(err.errors) && err.errors.length > 0) {
+      if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0) {
         setApiError(err.errors.map(e => e.message).join(" • "));
       } else {
-        setApiError(err.message || "Failed to submit checkout details. Please try again.");
+        setApiError(err?.message || "Failed to submit checkout details. Please try again.");
       }
     } finally {
       setIsSubmitting(false);
@@ -308,7 +380,7 @@ export default function CheckoutPage({ navigateToSection }) {
       <CheckoutScheduledConfirmation
         scheduledConfirmation={scheduledConfirmation}
         formData={formData}
-        formatEur={formatEur}
+        formatEur={formatEUR}
         handleReturnHome={handleReturnHome}
       />
     );
@@ -403,10 +475,12 @@ export default function CheckoutPage({ navigateToSection }) {
               formData={formData}
               touched={touched}
               validationErrors={validationErrors}
-              todayAmsterdamDate={todayAmsterdam()}
+              minSelectableDate={minSelectableDate}
+              availableTimeSlots={availableTimeSlots}
+              selectedLocationInfo={selectedLocationInfo}
               handleInputChange={handleInputChange}
               handleBlur={handleBlur}
-              handleOrderKindChange={handleOrderKindChange}
+              handleFulfillmentTypeChange={handleFulfillmentTypeChange}
               handleDateChange={handleDateChange}
               handleTimeChange={handleTimeChange}
             />
@@ -416,8 +490,8 @@ export default function CheckoutPage({ navigateToSection }) {
               <button
                 id="checkout-submit-btn-mobile"
                 type="submit"
-                disabled={isSubmitting}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+                disabled={isSubmitting || hasUnavailableItems}
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -444,11 +518,15 @@ export default function CheckoutPage({ navigateToSection }) {
           <CheckoutOrderSummary
             cart={cart}
             subtotal={subtotal}
-            formatEur={formatEur}
+            formatEur={formatEUR}
+            formData={formData}
             isScheduled={isScheduled}
             isSubmitting={isSubmitting}
             openCart={openCart}
             handleSubmit={handleSubmit}
+            unavailableVariantIds={unavailableVariantIds}
+            hasUnavailableItems={hasUnavailableItems}
+            removeUnavailableItems={removeUnavailableItems}
           />
         </div>
       </div>

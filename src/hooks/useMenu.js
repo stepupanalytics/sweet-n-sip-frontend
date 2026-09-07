@@ -32,7 +32,7 @@ function saveLocation(location) {
 
 export function useMenu() {
   const { i18n } = useTranslation();
-  const { clearCart } = useCart();
+  const { syncMenuAvailability, setCartLocationId, clearCart } = useCart();
 
   const [locations, setLocations] = useState([]);
   const [selectedLocation, setSelectedLocationState] = useState(() => getSavedLocation());
@@ -65,6 +65,9 @@ export function useMenu() {
             : null;
           const chosen = existing || locList[0];
           saveLocation(chosen);
+          if (chosen?.id) {
+            setCartLocationId(chosen.id);
+          }
           return chosen;
         });
       }
@@ -81,7 +84,7 @@ export function useMenu() {
         setLocationsLoading(false);
       }
     }
-  }, []);
+  }, [setCartLocationId]);
 
   // Fetch locations on mount
   useEffect(() => {
@@ -116,6 +119,7 @@ export function useMenu() {
         }));
 
         setCategories(cats);
+        syncMenuAvailability(cats);
         setActiveCategoryId(prev => {
           const found = cats.find(c => c.id === prev || c.handle === prev);
           return found ? found.id || found.handle : cats[0]?.id || cats[0]?.handle || "";
@@ -139,6 +143,9 @@ export function useMenu() {
             const fallback = freshLocations[0];
             setSelectedLocationState(fallback);
             saveLocation(fallback);
+            if (fallback?.id) {
+              setCartLocationId(fallback.id);
+            }
           }
           return;
         }
@@ -152,7 +159,13 @@ export function useMenu() {
         }
       }
     },
-    [selectedLocation?.id, i18n.language, fetchLocationsList]
+    [
+      selectedLocation?.id,
+      i18n.language,
+      syncMenuAvailability,
+      fetchLocationsList,
+      setCartLocationId,
+    ]
   );
 
   // Trigger menu fetch when location or language changes
@@ -184,7 +197,7 @@ export function useMenu() {
 
   // ── Location Change Handler ──────────────────────────────────────────────────
   const changeLocation = useCallback(
-    (newLocation, shouldClearCart = true) => {
+    (newLocation, shouldClearCart = false) => {
       if (!newLocation) return;
       const target =
         typeof newLocation === "string"
@@ -195,13 +208,16 @@ export function useMenu() {
 
       setSelectedLocationState(target);
       saveLocation(target);
+      if (target?.id) {
+        setCartLocationId(target.id);
+      }
 
-      // Cart items belong to a single stock location; clear cart on location change
+      // If explicit clear requested
       if (shouldClearCart && clearCart) {
         clearCart();
       }
     },
-    [locations, selectedLocation?.id, clearCart]
+    [locations, selectedLocation?.id, setCartLocationId, clearCart]
   );
 
   const selectedCategoryTab =

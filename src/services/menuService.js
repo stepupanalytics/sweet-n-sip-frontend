@@ -13,10 +13,38 @@ export async function fetchLocations() {
 }
 
 /**
+ * @typedef {Object} StoreMenuItem
+ * @property {string} id
+ * @property {string} variant_id
+ * @property {string} name
+ * @property {string} description
+ * @property {number} price - EUR as stored, e.g. 19.95 — never divide by 100
+ * @property {string} currency_code - "eur"
+ * @property {boolean} available - Computed for the requested location_id
+ */
+
+/**
+ * @typedef {Object} StoreMenuCategory
+ * @property {string} id
+ * @property {string} handle
+ * @property {string} name
+ * @property {StoreMenuItem[]} items
+ */
+
+/**
+ * @typedef {Object} StoreMenuResponse
+ * @property {string} location_id
+ * @property {string} location_slug - "west" | "de-pijp" | "zuidas"
+ * @property {string} locale
+ * @property {StoreMenuCategory[]} categories
+ */
+
+/**
  * Fetch the menu scoped to a specific location and locale.
  * Endpoint: GET /store/menu?location_id=<locationId>&locale=<locale>
  * @param {string} locationId - Required stock location ID
  * @param {string} [locale="en"] - "en" or "nl"
+ * @returns {Promise<StoreMenuResponse>}
  */
 export async function getStoreMenu(locationId, locale = "en") {
   if (!locationId) {

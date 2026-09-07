@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { LuCheck, LuCalendarDays, LuClock3, LuArrowLeft } from "react-icons/lu";
+import { LuCheck, LuCalendarDays, LuClock3, LuArrowLeft, LuBike, LuStore } from "react-icons/lu";
 
 export default function CheckoutScheduledConfirmation({
   scheduledConfirmation,
@@ -14,6 +14,12 @@ export default function CheckoutScheduledConfirmation({
     scheduledConfirmation.requested_date || order.requested_date || formData.requested_date;
   const requestedTime =
     scheduledConfirmation.requested_time || order.requested_time || formData.requested_time;
+  const fulfillmentType =
+    scheduledConfirmation.fulfillment_type ||
+    order.fulfillment_type ||
+    formData.fulfillment_type ||
+    "delivery";
+  const isDelivery = fulfillmentType === "delivery";
   const items = order.items || [];
 
   return (
@@ -50,7 +56,7 @@ export default function CheckoutScheduledConfirmation({
 
           {/* Order Details Card */}
           <div className="mt-8 rounded-3xl border border-(--color-highlight)/12 bg-(--color-background) p-5 text-left text-sm shadow-xs sm:p-6">
-            <div className="grid grid-cols-1 gap-4 border-b border-(--color-highlight)/10 pb-5 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 border-b border-(--color-highlight)/10 pb-5 sm:grid-cols-3">
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
                   {t("checkout.scheduledSuccess.orderIdLabel", { defaultValue: "Order Reference" })}
@@ -61,8 +67,25 @@ export default function CheckoutScheduledConfirmation({
               </div>
               <div>
                 <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+                  {t("checkout.scheduledSuccess.fulfillmentLabel", {
+                    defaultValue: "Fulfillment Type",
+                  })}
+                </span>
+                <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-(--color-text-main)">
+                  {isDelivery ? (
+                    <LuBike className="h-4 w-4 text-(--color-highlight)" />
+                  ) : (
+                    <LuStore className="h-4 w-4 text-(--color-highlight)" />
+                  )}
+                  {isDelivery
+                    ? t("checkout.delivery", { defaultValue: "Delivery" })
+                    : t("checkout.pickup", { defaultValue: "Pickup" })}
+                </p>
+              </div>
+              <div>
+                <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
                   {t("checkout.scheduledSuccess.scheduledForLabel", {
-                    defaultValue: "Requested Delivery Time",
+                    defaultValue: "Requested Order Time",
                   })}
                 </span>
                 <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-(--color-text-main)">
@@ -77,16 +100,18 @@ export default function CheckoutScheduledConfirmation({
             <div className="border-b border-(--color-highlight)/10 py-4">
               <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
                 {t("checkout.scheduledSuccess.contactLabel", {
-                  defaultValue: "Contact & Delivery",
+                  defaultValue: "Contact & Details",
                 })}
               </span>
               <p className="m-0 mt-1 font-semibold text-(--color-text-main)">
                 {order.customer_name || formData.name} • {order.customer_phone || formData.phone}
               </p>
-              <p className="m-0 text-xs text-(--color-text-main)/75">
-                {order.shipping_address?.address_1 || formData.address},{" "}
-                {order.shipping_address?.postal_code || formData.postal_code}
-              </p>
+              {isDelivery && (
+                <p className="m-0 text-xs text-(--color-text-main)/75">
+                  {order.shipping_address?.address_1 || formData.address},{" "}
+                  {order.shipping_address?.postal_code || formData.postal_code}
+                </p>
+              )}
               <p className="m-0 text-xs text-(--color-text-main)/75">
                 {order.email || formData.email}
               </p>
