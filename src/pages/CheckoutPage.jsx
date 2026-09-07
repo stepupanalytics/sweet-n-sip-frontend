@@ -335,7 +335,6 @@ export default function CheckoutPage({ navigateToSection }) {
 
       if (response?.next_step === "payment") {
         const orderId = response.order_id || response.order?.id;
-        clearCart();
         navigate(`/checkout/pay?order_id=${encodeURIComponent(orderId)}`, {
           state: { order: response.order, orderId },
         });

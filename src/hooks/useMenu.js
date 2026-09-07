@@ -32,7 +32,7 @@ function saveLocation(location) {
 
 export function useMenu() {
   const { i18n } = useTranslation();
-  const { syncMenuAvailability, setCartLocationId, clearCart } = useCart();
+  const { syncMenuAvailability, setCartLocationId } = useCart();
 
   const [locations, setLocations] = useState([]);
   const [selectedLocation, setSelectedLocationState] = useState(() => getSavedLocation());
@@ -95,6 +95,11 @@ export function useMenu() {
     };
   }, [fetchLocationsList]);
 
+  const syncMenuAvailabilityRef = useRef(syncMenuAvailability);
+  useEffect(() => {
+    syncMenuAvailabilityRef.current = syncMenuAvailability;
+  }, [syncMenuAvailability]);
+
   // ── Fetch Menu for Selected Location ─────────────────────────────────────────
   const fetchMenu = useCallback(
     async (isBackground = false) => {
@@ -119,7 +124,7 @@ export function useMenu() {
         }));
 
         setCategories(cats);
-        syncMenuAvailability(cats);
+        syncMenuAvailabilityRef.current?.(cats);
         setActiveCategoryId(prev => {
           const found = cats.find(c => c.id === prev || c.handle === prev);
           return found ? found.id || found.handle : cats[0]?.id || cats[0]?.handle || "";
@@ -159,21 +164,20 @@ export function useMenu() {
         }
       }
     },
-    [
-      selectedLocation?.id,
-      i18n.language,
-      syncMenuAvailability,
-      fetchLocationsList,
-      setCartLocationId,
-    ]
+    [selectedLocation?.id, i18n.language, fetchLocationsList, setCartLocationId]
   );
 
-  // Trigger menu fetch when location or language changes
+  const fetchMenuRef = useRef(fetchMenu);
+  useEffect(() => {
+    fetchMenuRef.current = fetchMenu;
+  }, [fetchMenu]);
+
+  // Trigger menu fetch strictly when location or language changes
   useEffect(() => {
     if (selectedLocation?.id) {
-      fetchMenu(false);
+      fetchMenuRef.current?.(false);
     }
-  }, [selectedLocation?.id, i18n.language, fetchMenu]);
+  }, [selectedLocation?.id, i18n.language]);
 
   // ── Window Focus & Visibility Change Revalidation ─────────────────────────────
   const lastFocusFetchRef = useRef(0);
@@ -197,7 +201,7 @@ export function useMenu() {
 
   // ── Location Change Handler ──────────────────────────────────────────────────
   const changeLocation = useCallback(
-    (newLocation, shouldClearCart = false) => {
+    newLocation => {
       if (!newLocation) return;
       const target =
         typeof newLocation === "string"
@@ -209,15 +213,11 @@ export function useMenu() {
       setSelectedLocationState(target);
       saveLocation(target);
       if (target?.id) {
-        setCartLocationId(target.id);
-      }
-
-      // If explicit clear requested
-      if (shouldClearCart && clearCart) {
-        clearCart();
+        // Empty the cart when switching locations
+        setCartLocationId(target.id, true);
       }
     },
-    [locations, selectedLocation?.id, setCartLocationId, clearCart]
+    [locations, selectedLocation?.id, setCartLocationId]
   );
 
   const selectedCategoryTab =

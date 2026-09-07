@@ -34,6 +34,75 @@ export async function submitCheckoutStep1(payload) {
   return apiClient.post("/store/checkout/step-1", payload);
 }
 
+/**
+ * Checks payment eligibility and fetches summary details for an order (Checkout Step 2 / Pay)
+ *
+ * @param {string} orderId - The Medusa order ID (e.g. order_01J...)
+ * @returns {Promise<{
+ *   order_id: string,
+ *   display_id?: number,
+ *   can_pay: boolean,
+ *   status: "payable"|"awaiting_acceptance"|"already_paid"|"rejected"|"cancelled",
+ *   operational_status: "created"|"accepted"|"placed"|"rejected"|"cancelled",
+ *   order_kind: "today"|"scheduled",
+ *   fulfillment_type: "pickup"|"delivery",
+ *   location_id: string,
+ *   requested_date: string,
+ *   requested_time: string,
+ *   customer_name: string,
+ *   customer_phone: string,
+ *   customer_email: string,
+ *   total: number,
+ *   currency_code: string,
+ *   items: Array<{
+ *     id: string,
+ *     title: string,
+ *     variant_id: string,
+ *     quantity: number,
+ *     unit_price: number,
+ *     total: number
+ *   }>,
+ *   message: string
+ * }>} Payment eligibility response
+ */
+export async function getPaymentEligibility(orderId) {
+  return apiClient.get("/store/checkout/pay", {
+    params: { order_id: orderId },
+  });
+}
+
+/**
+ * Confirms payment in Demo / POC mode for an order (Checkout Step 2 / Pay)
+ *
+ * @param {string} orderId - The Medusa order ID
+ * @returns {Promise<{
+ *   success: boolean,
+ *   order_id: string,
+ *   display_id?: number,
+ *   operational_status: "placed",
+ *   order_kind: "today"|"scheduled",
+ *   fulfillment_type: "pickup"|"delivery",
+ *   location_id: string,
+ *   requested_date: string,
+ *   requested_time: string,
+ *   customer_email: string,
+ *   customer_name: string,
+ *   customer_phone: string,
+ *   total: number,
+ *   currency_code: string,
+ *   paid_at: string,
+ *   message: string,
+ *   order: any
+ * }>} Payment confirmation response
+ */
+export async function confirmPayment(orderId) {
+  return apiClient.post("/store/checkout/pay", {
+    order_id: orderId,
+  });
+}
+
 export default {
   submitCheckoutStep1,
+  getPaymentEligibility,
+  confirmPayment,
 };
