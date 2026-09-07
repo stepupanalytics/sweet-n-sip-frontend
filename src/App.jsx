@@ -12,6 +12,7 @@ import CartDrawer from "./components/Cart/CartDrawer";
 
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const CheckoutPaymentPage = lazy(() => import("./pages/CheckoutPaymentPage"));
+const TrackOrderPage = lazy(() => import("./pages/TrackOrderPage"));
 const Footer = lazy(() => import("./components/Footer/Footer"));
 
 function App() {
@@ -83,6 +84,14 @@ function App() {
           element={
             <Suspense fallback={<PageLoader />}>
               <CheckoutPaymentPage navigateToSection={navigateToSection} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/track-order"
+          element={
+            <Suspense fallback={<PageLoader />}>
+              <TrackOrderPage navigateToSection={navigateToSection} />
             </Suspense>
           }
         />

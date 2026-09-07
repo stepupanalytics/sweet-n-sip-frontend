@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
-import { LuCreditCard, LuCheck, LuClock3, LuCircleAlert, LuBan, LuCircleX } from "react-icons/lu";
+import { LuCreditCard, LuClock3, LuCircleAlert, LuBan, LuCircleX } from "react-icons/lu";
 
 export default function PaymentHeader({
-  stateType = "payable", // "payable" | "awaiting_acceptance" | "placed" | "rejected" | "cancelled" | "error"
+  stateType = "payable", // "payable" | "awaiting_acceptance" | "rejected" | "cancelled" | "error"
   orderId,
   displayId,
   requestedDate,
@@ -24,17 +24,7 @@ export default function PaymentHeader({
       "Review your order details and confirm payment to place your order with the kitchen.",
   });
 
-  if (stateType === "placed") {
-    icon = <LuCheck className="h-10 w-10" />;
-    iconBg = "bg-emerald-500/15 text-emerald-600";
-    badgeText = t("paymentStep.badgePlaced", { defaultValue: "Order Placed & Paid" });
-    badgeColor = "border-emerald-600/25 bg-emerald-500/10 text-emerald-700";
-    title = t("paymentStep.placedTitle", { defaultValue: "Order Placed & Paid!" });
-    subtitle = t("paymentStep.placedSubtitle", {
-      orderId: refNum,
-      defaultValue: `Order ${refNum} has been confirmed and placed with the kitchen.`,
-    });
-  } else if (stateType === "awaiting_acceptance") {
+  if (stateType === "awaiting_acceptance") {
     icon = <LuClock3 className="h-10 w-10" />;
     iconBg = "bg-amber-500/15 text-amber-600";
     badgeText = t("paymentStep.badgeAwaiting", {

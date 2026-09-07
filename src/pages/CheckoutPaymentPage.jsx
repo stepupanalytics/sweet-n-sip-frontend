@@ -29,35 +29,54 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
   const [loading, setLoading] = useState(Boolean(orderId));
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
-  const [paidSuccess, setPaidSuccess] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const fetchEligibility = useCallback(async targetOrderId => {
-    if (!targetOrderId) {
+  const fetchEligibility = useCallback(
+    async targetOrderId => {
+      if (!targetOrderId) {
+        setApiError(null);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
       setApiError(null);
-      setLoading(false);
-      return;
-    }
 
-    setLoading(true);
-    setApiError(null);
-
-    try {
-      const data = await getPaymentEligibility(targetOrderId);
-      setOrder(data);
-    } catch (err) {
-      const errMsg =
-        err?.errors && Array.isArray(err.errors) && err.errors.length > 0
-          ? err.errors.map(e => e.message).join(" • ")
-          : err?.message || "Failed to load order details.";
-      setApiError(errMsg);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      try {
+        const data = await getPaymentEligibility(targetOrderId);
+        // If order is already paid/placed, redirect immediately to tracking
+        if (
+          data?.operational_status === "placed" ||
+          data?.status === "already_paid" ||
+          [
+            "preparing",
+            "ready_for_pickup",
+            "ready_for_delivery",
+            "out_for_delivery",
+            "delivered",
+            "picked_up",
+            "completed",
+          ].includes(data?.operational_status)
+        ) {
+          navigate(`/track-order?order_id=${encodeURIComponent(targetOrderId)}`, { replace: true });
+          return;
+        }
+        setOrder(data);
+      } catch (err) {
+        const errMsg =
+          err?.errors && Array.isArray(err.errors) && err.errors.length > 0
+            ? err.errors.map(e => e.message).join(" • ")
+            : err?.message || "Failed to load order details.";
+        setApiError(errMsg);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [navigate]
+  );
 
   useEffect(() => {
     if (orderId) {
@@ -80,24 +99,15 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
       // Successfully placed & confirmed with kitchen: Clear frontend cart
       clearCart();
 
-      // Update state to placed
-      setPaidSuccess(true);
-      setOrder(prev => ({
-        ...prev,
-        ...response,
-        operational_status: "placed",
-        status: "already_paid",
-        can_pay: false,
-      }));
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // Redirect directly to track order page
+      const targetId = response?.order_id || response?.order?.id || orderId;
+      navigate(`/track-order?order_id=${encodeURIComponent(targetId)}`, { replace: true });
     } catch (err) {
       const errMsg =
         err?.errors && Array.isArray(err.errors) && err.errors.length > 0
           ? err.errors.map(e => e.message).join(" • ")
           : err?.message || "Payment confirmation failed. Please try again.";
       setApiError(errMsg);
-    } finally {
       setSubmitting(false);
     }
   };
@@ -124,12 +134,6 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
     stateType = "loading";
   } else if ((apiError && !order) || !orderId) {
     stateType = "error";
-  } else if (
-    paidSuccess ||
-    order?.operational_status === "placed" ||
-    order?.status === "already_paid"
-  ) {
-    stateType = "placed";
   } else if (order?.operational_status === "rejected" || order?.status === "rejected") {
     stateType = "rejected";
   } else if (order?.operational_status === "cancelled" || order?.status === "cancelled") {
@@ -284,28 +288,6 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                   >
                     <LuArrowLeft className="h-4 w-4" />
                     <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
-                  </button>
-                </div>
-              )}
-
-              {stateType === "placed" && (
-                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <button
-                    id="payment-return-home-btn"
-                    type="button"
-                    onClick={handleReturnHome}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-8 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(87,16,32,0.36)] sm:w-auto"
-                  >
-                    <LuArrowLeft className="h-5 w-5" />
-                    <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleGoToMenu}
-                    className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
-                  >
-                    <LuUtensils className="h-4 w-4" />
-                    <span>{t("paymentStep.exploreMenu", { defaultValue: "Browse Menu" })}</span>
                   </button>
                 </div>
               )}
