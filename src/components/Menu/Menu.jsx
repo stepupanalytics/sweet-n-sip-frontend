@@ -1,3 +1,4 @@
+import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 import { useMenu } from "../../hooks/useMenu";
@@ -5,6 +6,7 @@ import { useCart } from "../../context/CartContext";
 import MenuItemCard from "./MenuItemCard";
 import MenuSkeleton from "./MenuSkeleton";
 import LocationSelector from "./LocationSelector";
+import LocationSwitchModal from "./LocationSwitchModal";
 
 export default function Menu() {
   const { t } = useTranslation();
@@ -20,9 +22,38 @@ export default function Menu() {
     error,
     reload,
   } = useMenu();
-  const { addToCart } = useCart();
+  const { addToCart, setCartLocationId, clearCart, cart } = useCart();
+  const [pendingLocation, setPendingLocation] = useState(null);
+
+  const handleSelectLocation = useCallback(
+    targetLoc => {
+      if (!targetLoc || targetLoc.id === selectedLocation?.id) return;
+
+      if (cart.items.length > 0) {
+        setPendingLocation(targetLoc);
+      } else {
+        changeLocation(targetLoc);
+      }
+    },
+    [cart.items.length, selectedLocation?.id, changeLocation]
+  );
+
+  const handleConfirmLocationSwitch = useCallback(() => {
+    if (pendingLocation) {
+      clearCart();
+      changeLocation(pendingLocation);
+      setPendingLocation(null);
+    }
+  }, [pendingLocation, clearCart, changeLocation]);
+
+  const handleCancelLocationSwitch = useCallback(() => {
+    setPendingLocation(null);
+  }, []);
 
   function handleAddToCart(item) {
+    if (selectedLocation?.id && !cart.location_id) {
+      setCartLocationId(selectedLocation.id, false);
+    }
     // Map menu API item → CartItem shape expected by CartContext
     addToCart({
       product_id: item.id,
@@ -59,7 +90,7 @@ export default function Menu() {
         <LocationSelector
           locations={locations}
           selectedLocation={selectedLocation}
-          onSelectLocation={changeLocation}
+          onSelectLocation={handleSelectLocation}
         />
 
         {loading ? (
@@ -137,6 +168,17 @@ export default function Menu() {
           </div>
         )}
       </div>
+
+      {/* Confirmation Modal before switching location if cart contains items */}
+      {pendingLocation && (
+        <LocationSwitchModal
+          isOpen={Boolean(pendingLocation)}
+          currentLocation={selectedLocation}
+          targetLocation={pendingLocation}
+          onConfirm={handleConfirmLocationSwitch}
+          onCancel={handleCancelLocationSwitch}
+        />
+      )}
     </section>
   );
 }

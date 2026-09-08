@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from "react";
 import { calculateCartSubtotal, deriveOrderKind, getInitialSlotState } from "../utils/slotHelper";
@@ -107,8 +108,21 @@ function cartReducer(cart, action) {
       };
     }
 
-    case "SET_LOCATION_ID":
+    case "SET_LOCATION_ID": {
+      const isLocationChanged =
+        Boolean(cart.location_id) &&
+        Boolean(action.locationId) &&
+        cart.location_id !== action.locationId;
+
+      if (isLocationChanged && action.clearIfChanged) {
+        return {
+          ...cart,
+          location_id: action.locationId,
+          items: [],
+        };
+      }
       return { ...cart, location_id: action.locationId };
+    }
 
     case "SET_FULFILLMENT_TYPE":
       return {
@@ -165,9 +179,10 @@ export function CartProvider({ children }) {
   /**
    * Set the active location id for the cart
    * @param {string} locationId
+   * @param {boolean} [clearIfChanged=false]
    */
-  const setCartLocationId = useCallback(locationId => {
-    dispatch({ type: "SET_LOCATION_ID", locationId });
+  const setCartLocationId = useCallback((locationId, clearIfChanged = false) => {
+    dispatch({ type: "SET_LOCATION_ID", locationId, clearIfChanged });
   }, []);
 
   /**
@@ -178,42 +193,44 @@ export function CartProvider({ children }) {
     dispatch({ type: "SET_FULFILLMENT_TYPE", fulfillmentType });
   }, []);
 
+  const cartItemsRef = useRef(cart.items);
+  useEffect(() => {
+    cartItemsRef.current = cart.items;
+  }, [cart.items]);
+
   /**
    * Sync cart items with the latest menu availability for the selected location.
    * Identifies any items in the cart that are unavailable at this location.
    * @param {Array<object>} categories - Menu categories with items
    */
-  const syncMenuAvailability = useCallback(
-    categories => {
-      if (!Array.isArray(categories)) return;
+  const syncMenuAvailability = useCallback(categories => {
+    if (!Array.isArray(categories)) return;
 
-      // Collect all menu items
-      const menuItemsMap = new Map();
-      categories.forEach(cat => {
-        (cat.items || []).forEach(item => {
-          if (item.variant_id) {
-            menuItemsMap.set(item.variant_id, item);
-          }
-          if (item.id) {
-            menuItemsMap.set(item.id, item);
-          }
-        });
-      });
-
-      // Check cart items against menu
-      const unavailable = [];
-      cart.items.forEach(cartItem => {
-        const menuItem =
-          menuItemsMap.get(cartItem.variant_id) || menuItemsMap.get(cartItem.product_id);
-        if (!menuItem || menuItem.available === false) {
-          unavailable.push(cartItem.variant_id);
+    // Collect all menu items
+    const menuItemsMap = new Map();
+    categories.forEach(cat => {
+      (cat.items || []).forEach(item => {
+        if (item.variant_id) {
+          menuItemsMap.set(item.variant_id, item);
+        }
+        if (item.id) {
+          menuItemsMap.set(item.id, item);
         }
       });
+    });
 
-      setUnavailableVariantIds(unavailable);
-    },
-    [cart.items]
-  );
+    // Check cart items against menu
+    const unavailable = [];
+    cartItemsRef.current.forEach(cartItem => {
+      const menuItem =
+        menuItemsMap.get(cartItem.variant_id) || menuItemsMap.get(cartItem.product_id);
+      if (!menuItem || menuItem.available === false) {
+        unavailable.push(cartItem.variant_id);
+      }
+    });
+
+    setUnavailableVariantIds(unavailable);
+  }, []);
 
   /**
    * Add a menu item to the cart.

@@ -1,41 +1,190 @@
 import { useTranslation } from "react-i18next";
-import { LuShieldCheck } from "react-icons/lu";
+import {
+  LuShieldCheck,
+  LuCalendarDays,
+  LuClock3,
+  LuStore,
+  LuBike,
+  LuUser,
+  LuMapPin,
+} from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
 
-export default function PaymentDetailsCard({ orderId, order }) {
+export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
   const { t } = useTranslation();
 
+  if (!order) return null;
+
+  const displayId =
+    order.display_id ||
+    order.order?.display_id ||
+    order.order_id ||
+    order.id ||
+    order.order?.id ||
+    "";
+  const fulfillmentType = order.fulfillment_type || order.order?.fulfillment_type || "pickup";
+  const isDelivery = fulfillmentType === "delivery";
+  const requestedDate = order.requested_date || order.order?.requested_date || "";
+  const requestedTime = order.requested_time || order.order?.requested_time || "";
+  const items = Array.isArray(order.items)
+    ? order.items
+    : Array.isArray(order.order?.items)
+      ? order.order.items
+      : [];
+  const customerName = order.customer_name || order.order?.customer_name || "";
+  const customerPhone = order.customer_phone || order.order?.customer_phone || "";
+  const customerEmail = order.customer_email || order.email || order.order?.email || "";
+  const shippingAddress = order.shipping_address || order.order?.shipping_address;
+  const addressLine = shippingAddress?.address_1 || order.address || order.order?.address || "";
+  const postalCode =
+    shippingAddress?.postal_code || order.postal_code || order.order?.postal_code || "";
+  const totalAmount =
+    order.total !== undefined && order.total !== null
+      ? order.total
+      : order.order?.total !== undefined && order.order?.total !== null
+        ? order.order.total
+        : 0;
+
   return (
-    <div className="mx-auto mt-8 max-w-xl rounded-3xl border border-(--color-highlight)/15 bg-(--color-component-background)/40 p-6 text-left text-sm">
-      <div className="flex items-center justify-between border-b border-(--color-highlight)/10 pb-3">
-        <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
-          Order ID
-        </span>
-        <span className="font-mono font-bold text-(--color-highlight)">{orderId || "Pending"}</span>
+    <div className="mx-auto mt-6 max-w-xl text-left">
+      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background) p-5 shadow-xs sm:p-6">
+        {/* Header Grid: Order Ref, Fulfillment, Time */}
+        <div className="grid grid-cols-1 gap-4 border-b border-(--color-highlight)/10 pb-5 sm:grid-cols-3">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+              {t("paymentStep.orderReference", { defaultValue: "Order Reference" })}
+            </span>
+            <p className="m-0 mt-1 font-mono text-base font-bold text-(--color-highlight)">
+              #{displayId}
+            </p>
+          </div>
+
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+              {t("paymentStep.fulfillmentType", { defaultValue: "Fulfillment Type" })}
+            </span>
+            <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-(--color-text-main)">
+              {isDelivery ? (
+                <LuBike className="h-4 w-4 text-(--color-highlight)" />
+              ) : (
+                <LuStore className="h-4 w-4 text-(--color-highlight)" />
+              )}
+              <span>
+                {isDelivery
+                  ? t("checkout.delivery", { defaultValue: "Delivery" })
+                  : t("checkout.pickup", { defaultValue: "Pickup" })}
+              </span>
+            </p>
+          </div>
+
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+              {t("paymentStep.requestedTime", { defaultValue: "Requested Time" })}
+            </span>
+            <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-(--color-text-main)">
+              <LuCalendarDays className="h-4 w-4 text-(--color-highlight)" />
+              <span>{requestedDate}</span>
+              {requestedTime && (
+                <>
+                  <LuClock3 className="ml-1 h-4 w-4 text-(--color-highlight)" />
+                  <span>{requestedTime}</span>
+                </>
+              )}
+            </p>
+          </div>
+        </div>
+
+        {/* Customer Details */}
+        {(customerName || customerPhone || customerEmail || (isDelivery && addressLine)) && (
+          <div className="border-b border-(--color-highlight)/10 py-4">
+            <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+              {t("paymentStep.contactDetails", { defaultValue: "Customer Details" })}
+            </span>
+            <div className="mt-1 space-y-1 text-xs sm:text-sm">
+              {(customerName || customerPhone) && (
+                <p className="m-0 flex items-center gap-1.5 font-medium text-(--color-text-main)">
+                  <LuUser className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
+                  <span>{[customerName, customerPhone].filter(Boolean).join(" • ")}</span>
+                </p>
+              )}
+              {customerEmail && (
+                <p className="m-0 pl-5 text-xs text-(--color-text-main)/75">{customerEmail}</p>
+              )}
+              {isDelivery && (addressLine || postalCode) && (
+                <p className="m-0 flex items-center gap-1.5 text-xs text-(--color-text-main)/75">
+                  <LuMapPin className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
+                  <span>{[addressLine, postalCode].filter(Boolean).join(", ")}</span>
+                </p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Order Items */}
+        {items.length > 0 && (
+          <div className="pt-4">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+                {t("paymentStep.itemsSummary", { defaultValue: "Order Items" })}
+              </span>
+              <span className="text-xs text-(--color-text-main)/60">
+                {items.length} {items.length === 1 ? "item" : "items"}
+              </span>
+            </div>
+
+            <ul className="m-0 mt-2 list-none space-y-2 p-0">
+              {items.map((item, idx) => {
+                const itemTotal =
+                  item.total !== undefined && item.total !== null
+                    ? item.total
+                    : (item.unit_price || 0) * (item.quantity || 1);
+                return (
+                  <li
+                    key={item.id || item.variant_id || idx}
+                    className="flex items-center justify-between text-xs sm:text-sm"
+                  >
+                    <span className="truncate pr-3">
+                      <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
+                      {item.title}
+                    </span>
+                    <span className="shrink-0 font-semibold text-(--color-text-main)">
+                      {formatEUR(itemTotal)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Total Row */}
+            <div className="mt-4 flex items-center justify-between border-t border-(--color-highlight)/12 pt-3">
+              <span className="text-sm font-bold text-(--color-text-main)">
+                {t("paymentStep.total", { defaultValue: "Total Amount" })}
+              </span>
+              <span className="font-mono text-lg font-bold text-(--color-highlight)">
+                {formatEUR(totalAmount)}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
 
-      {order?.total !== undefined && order?.total !== null && (
-        <div className="flex items-center justify-between border-b border-(--color-highlight)/10 py-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
-            Total Amount
-          </span>
-          <span className="font-bold text-(--color-text-main)">{formatEUR(order.total)}</span>
+      {/* Demo Notice Alert */}
+      {showDemoNotice && (
+        <div className="mt-4 flex items-start gap-3 rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/35 p-4 text-xs text-(--color-text-main)/80">
+          <LuShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-(--color-highlight)" />
+          <div>
+            <p className="m-0 font-semibold text-(--color-highlight)">
+              {t("paymentStep.demoNoticeTitle", { defaultValue: "Demo / POC Mode" })}
+            </p>
+            <p className="m-0 mt-0.5 leading-relaxed text-(--color-text-main)/75">
+              {t("paymentStep.demoNotice", {
+                defaultValue:
+                  "External payment gateway redirects are disabled in this demo. Confirming sets the order directly to placed in the kitchen queue.",
+              })}
+            </p>
+          </div>
         </div>
       )}
-
-      <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/80 p-3.5 text-xs text-(--color-text-main)/80">
-        <LuShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-(--color-highlight)" />
-        <div>
-          <p className="m-0 font-semibold text-(--color-highlight)">
-            Mollie Payment Integration (Step 2)
-          </p>
-          <p className="m-0 mt-0.5 text-(--color-text-main)/65">
-            {t("checkout.paymentStep.notice", {
-              defaultValue: "Feature 7 will connect directly to the Mollie payment gateway.",
-            })}
-          </p>
-        </div>
-      </div>
     </div>
   );
 }
