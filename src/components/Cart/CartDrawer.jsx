@@ -337,7 +337,10 @@ export default function CartDrawer() {
         )}
 
         {/* Body — item list or empty state */}
-        <div className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          data-lenis-prevent
+          className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {items.length === 0 ? (
             <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 px-6 py-10 text-center">
               <LuShoppingBag className="h-14 w-14 text-(--color-highlight)/30" />

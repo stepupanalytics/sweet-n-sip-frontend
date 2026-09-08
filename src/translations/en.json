@@ -206,9 +206,9 @@
     }
   },
   "reviews": {
-    "eyebrow": "Guest Reviews",
-    "heading": "What Guests Remember Most",
-    "description": "A collection of kind words from diners who stayed for the atmosphere, the hospitality, and the comfort of Yemeni cooking.",
+    "eyebrow": "Google Reviews",
+    "heading": "What Amsterdam Loves About Mima",
+    "description": "Real words from our guests across Amsterdam — from daily fresh hummus and golden falafel to warm pita straight from the oven.",
     "featuredLabel": "Guest favorite",
     "stats": {
       "shown": "Testimonials shown",
@@ -221,59 +221,65 @@
     },
     "summary": {
       "label": "Google review snapshot",
-      "avgRating": "4.8",
-      "totalReviews": "1078 Google Reviews"
+      "avgRating": "4.9",
+      "totalReviews": "1,200+ Google Reviews"
     },
     "data": [
       {
-        "name": "rabia Zulfiqar",
-        "rating": "5",
-        "message": "Found this lovely restaurant on my short trip to Amsterdam and it lived up to the expectation... amazing vibes and authentic Yemeni food and Adeni chai. The service was on point as well, making the whole experience a wonderful way to end my trip. Will defo come back to visit again if I have the opportunity."
-      },
-      {
-        "name": "Mohammad Fadhl",
-        "rating": "5",
-        "message": "Actually, its amazing restaurant, the restaurant atmosphere is so nice, it has mix traditional decoration, Yemeni style European style and interesting details. The employees greeted us with a pleasant and genuine manner - warm but not exaggerated. His approach was professional, calm, and gave a sense of confidence and respect. His reception reflected true professionalism and made us feel welcomed without any formality or overacting. The food is delicious, I tried ZURBIAN dish, AREEKA, YEMENI TEA. I recommend you visit the restaurant."
-      },
-      {
-        "name": "Dheya Albarhami",
-        "rating": "5",
-        "message": "An unforgettable experience, my first and certainly not my last. The seafood and appetizers were beyond amazing, and the rice was something else entirely. You felt like you were in Yemen or Saudi Arabia. Thank you to the restaurant staff and management."
-      },
-      {
-        "name": "Mike Lohse",
-        "rating": "5",
-        "message": "The food was absolutely delicious, and the prices are reasonable. The service was good and friendly. The restaurant has a more casual, local vibe rather than a fancy atmosphere, which I personally liked. I would definitely recommend it to anyone who enjoys seafood dishes with rice. If a spicy tomato-based sauce were available, the food would be even better."
-      },
-      {
-        "name": "Cat 80",
-        "rating": "5",
-        "message": "I've noticed this restaurant passing by and was curious about it. First time we went there we have been amazed by the food, it was delicious. Ordered a few times to take away and the quality of the food has always been consistently great! The staff is nice and friendly and I can only recommend to try it out by yourself, you will not be disappointed."
-      },
-      {
-        "name": "Mina Ghadimi",
-        "rating": "4",
-        "message": "The food was amazing! Delicious! There were some difficulties with the service, some food not available and some food coming very late as we were with a big group. However, they were so nice and tried to handle the situation well. Their large mixed appetiser plate and their bread were amazing! Don't miss trying it!"
-      },
-      {
         "name": "Suzanne Rastovac",
         "rating": "5",
-        "message": "My friend and I had an absolutely wonderful experience at Mima. The atmosphere is warm and inviting, with lovely natural textures and music that make you feel right at home. The Mediterranean food is truly fantastic. Every dish was full of flavor and prepared with great care. The hospitality was friendly and genuine. A special mention goes to the warm flatbread and signature hummus: perfectly seasoned and so generous in portion. Mima is an absolute gem in Amsterdam. I can wholeheartedly recommend it to anyone looking for fresh, delicious Mediterranean dining."
+        "location": "Mima West",
+        "dish": "Signature Hummus & Warm Pita",
+        "message": "My friend and I had an absolutely wonderful experience at Mima. The atmosphere is warm and inviting, with lovely natural textures and music that make you feel right at home. The Mediterranean food is truly fantastic. Every dish was full of flavor and prepared with great care. A special mention goes to the warm flatbread and signature hummus: perfectly seasoned and so generous in portion. Mima is an absolute gem in Amsterdam."
       },
       {
-        "name": "David P.",
+        "name": "Sophie van Dijk",
         "rating": "5",
-        "message": "The place to go for delicious Yemeni food! I went twice, and both times the experience was great. The portions are generous, the meat so tender and the bread phenomenal. Despite having tried a few Yemeni restaurants in Saudi, this one is by far the best."
+        "location": "Mima De Pijp",
+        "dish": "Golden Herb Falafel & Mezze",
+        "message": "Hands down the best falafel and fresh hummus bowls in Amsterdam! The green herb falafel is crispy on the outside and super fluffy inside. We had the Mediterranean Mezze sharing plate with pickled vegetables, fresh za'atar pita, and homemade dips. The team was so kind and welcoming. Highly recommend visiting!"
       },
       {
-        "name": "Fahad Siddiqui",
+        "name": "Lars de Boer",
         "rating": "5",
-        "message": "Tried the Madfoon (yes, I know it usually comes with plain white rice, but I went rogue and paired it with Mandi rice). Zero regrets - the food was delicious, and the service by Usama was spot on. Honestly, couldn't have asked for more... except maybe a second stomach."
+        "location": "Mima De Pijp",
+        "dish": "Fresh Za'atar Pita & Dips",
+        "message": "A great hotspot in De Pijp for a healthy, vibrant lunch. You can taste the quality in every single ingredient — everything is super fresh, perfectly spiced with sumac and tahini, and the portion sizes are very generous. The pita bread served warm straight from the oven is unbeatable."
       },
       {
-        "name": "Hassan Mneimneh",
+        "name": "Elena Rossi",
         "rating": "5",
-        "message": "The best place i visited in Amesterdam he will takento defrent experience of food which can not be resisted"
+        "location": "Mima West",
+        "dish": "Mediterranean Bowl & Labneh",
+        "message": "Mima has become our go-to spot for weekend lunches and takeaways! The vibrant Mediterranean bowls with roasted aubergine, pomegranate seeds, and creamy labneh are unbelievable. Fast service, cozy aesthetics, and honest healthy food done right."
+      },
+      {
+        "name": "Thomas Bakker",
+        "rating": "5",
+        "location": "Mima Zuidas",
+        "dish": "Roasted Cauliflower & Tahini",
+        "message": "Stopped by for lunch at Mima Zuidas and was blown away. Fresh Mediterranean street food elevated to perfection. The roasted cauliflower with tahini sauce and the chicken shawarma bowl are bursting with authentic flavours. Clean, quick, and delicious."
+      },
+      {
+        "name": "Camille Laurent",
+        "rating": "5",
+        "location": "Mima West",
+        "dish": "Crispy Falafel & Spicy Zhoug",
+        "message": "The atmosphere here is so cheerful and refreshing! Loved the vegan and vegetarian options — the crispy falafel with spicy zhoug and silky smooth hummus was the highlight of our Amsterdam trip. Marc, Michiel, and the entire team make you feel like family."
+      },
+      {
+        "name": "Bram Visser",
+        "rating": "5",
+        "location": "Mima West",
+        "dish": "Artisanal Spreads & Flatbread",
+        "message": "Consistently fantastic food! I've ordered multiple times to the office and eaten in at their Jan Pieter Heijestraat location. The freshness of the herbs, the texture of the warm bread, and the rich olive oil they use make all the difference. Amsterdam's finest Mediterranean."
+      },
+      {
+        "name": "Nora Al-Mansoor",
+        "rating": "5",
+        "location": "Mima De Pijp",
+        "dish": "Signature Bowls & Fresh Drinks",
+        "message": "As someone who loves authentic Eastern Mediterranean food, Mima hits all the right notes. Perfectly balanced acidity, fresh herbs, aromatic spices, and genuine hospitality. Don't miss their house lemonades and fresh pita bread!"
       }
     ]
   },

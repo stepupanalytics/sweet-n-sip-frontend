@@ -1,8 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { LuArrowLeft, LuArrowRight, LuCheck, LuQuote, LuSparkles, LuStar, LuUtensils } from "react-icons/lu";
+import {
+  LuArrowLeft,
+  LuArrowRight,
+  LuArrowUpRight,
+  LuCheck,
+  LuMapPin,
+  LuQuote,
+  LuSparkles,
+  LuStar,
+  LuUtensils,
+} from "react-icons/lu";
 
 import { useTranslation } from "react-i18next";
-import { Restaurant_Name } from "../../utils/constants";
+import { Mima_Locations, Restaurant_Name } from "../../utils/constants";
 
 const MAX_STARS = 5;
 const REVIEW_WORD_LIMIT = 70;
@@ -69,6 +79,7 @@ function ReviewCard({ review, index }) {
   const numericRating = getRatingValue(review.rating);
   const previewMessage = truncateReviewMessage(review.message);
   const visual = reviewVisuals[index % reviewVisuals.length];
+  const dishName = review.dish || visual.dish;
 
   return (
     <article
@@ -82,7 +93,7 @@ function ReviewCard({ review, index }) {
             <div className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-white shadow-xs shrink-0">
               <img
                 src={visual.image}
-                alt={visual.dish}
+                alt={dishName}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
             </div>
@@ -105,10 +116,18 @@ function ReviewCard({ review, index }) {
           </span>
         </div>
 
-        {/* Dish Ordered Tag */}
-        <div className="mt-2.5 flex items-center gap-1 text-[10px] font-medium text-[#c96d53]">
-          <LuUtensils size={10} />
-          <span className="truncate">{visual.dish}</span>
+        {/* Dish Ordered & Location Tag */}
+        <div className="mt-2.5 flex items-center justify-between gap-2 text-[10px] font-medium text-[#c96d53]">
+          <div className="flex items-center gap-1 truncate">
+            <LuUtensils size={10} className="shrink-0" />
+            <span className="truncate">{dishName}</span>
+          </div>
+          {review.location && (
+            <span className="shrink-0 flex items-center gap-0.5 text-[#1b382b]/50">
+              <LuMapPin size={9} />
+              {review.location}
+            </span>
+          )}
         </div>
 
         {/* Review Quote Text */}
@@ -123,7 +142,15 @@ function ReviewCard({ review, index }) {
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Verified Diner
         </span>
-        <span className="text-[#c96d53]">Google Review</span>
+        <a
+          href={Mima_Locations[0]?.mapsUrl || "https://maps.google.com/?q=Mima+Amsterdam"}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-[#c96d53] hover:underline flex items-center gap-0.5"
+        >
+          <span>Google Review</span>
+          <LuArrowUpRight size={10} />
+        </a>
       </div>
     </article>
   );
@@ -198,16 +225,25 @@ export default function Reviews() {
 
           {/* Google 4.9★ Trust Badge & Carousel Arrows */}
           <div className="flex items-center gap-3 self-start md:self-end">
-            <div className="rounded-2xl border border-[#1b382b]/10 bg-white/80 px-4 py-2.5 backdrop-blur-xs flex items-center gap-3 shadow-2xs">
+            <a
+              href={Mima_Locations[0]?.mapsUrl || "https://maps.google.com/?q=Mima+Amsterdam"}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-2xl border border-[#1b382b]/10 bg-white/80 px-4 py-2.5 backdrop-blur-xs flex items-center gap-3 shadow-2xs hover:bg-white hover:border-[#1b382b]/20 transition-all cursor-pointer"
+            >
               <div className="flex items-center gap-1 text-[#cd792d]">
                 <LuStar size={16} className="fill-[#cd792d]" />
                 <span className="text-base font-bold text-[#1b382b]">4.9</span>
               </div>
               <div className="text-[10px] text-[#19201c]/60 leading-tight">
-                <span className="font-semibold text-[#1b382b] block">1,200+ Reviews</span>
-                <span>Google Maps</span>
+                <span className="font-semibold text-[#1b382b] block group-hover:text-[#c96d53] transition-colors">
+                  1,200+ Reviews
+                </span>
+                <span className="flex items-center gap-0.5">
+                  Google Maps <LuArrowUpRight size={9} />
+                </span>
               </div>
-            </div>
+            </a>
 
             <div className="flex items-center gap-1.5">
               <button

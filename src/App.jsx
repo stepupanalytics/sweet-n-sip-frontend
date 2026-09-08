@@ -1,5 +1,6 @@
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
+import Lenis from "lenis";
 
 import Banner from "./components/Banner/Banner";
 import Navbar from "./components/Navabar/Navbar";
@@ -18,17 +19,52 @@ const Footer = lazy(() => import("./components/Footer/Footer"));
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
+  const lenisRef = useRef(null);
+
+  useEffect(() => {
+    // Initialize buttery-smooth Lenis scroll
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+      wheelMultiplier: 1.0,
+      touchMultiplier: 1.5,
+    });
+    lenisRef.current = lenis;
+
+    function raf(time) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    const rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
 
   const goToSection = useCallback((id, behavior = "smooth") => {
     const element = document.getElementById(id);
     if (!element) return false;
 
-    const navbarHeight = window.innerWidth <= 768 ? 110 : 0.15 * window.innerHeight;
+    const navbarHeight = window.innerWidth <= 768 ? 90 : 0.12 * window.innerHeight;
 
-    window.scrollTo({
-      top: element.offsetTop - navbarHeight,
-      behavior,
-    });
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(element, {
+        offset: -navbarHeight,
+        duration: 1.2,
+      });
+    } else {
+      window.scrollTo({
+        top: element.offsetTop - navbarHeight,
+        behavior,
+      });
+    }
 
     return true;
   }, []);
