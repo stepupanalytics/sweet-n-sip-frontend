@@ -45,9 +45,8 @@ export const Mima_Storefront_X_Publishable_Api_Key =
   import.meta.env?.VITE_MEDUSA_PUBLISHABLE_KEY ||
   "pk_ee8d6f13e5e169cb533ca965388561cf566d728675487e1f0a40a75f7865159a";
 
-// export const Mima_Backend_Url = import.meta.env?.VITE_MEDUSA_BACKEND_URL || "http://localhost:9000/";
-export const Mima_Backend_Url = "https://belqees-backend.onrender.com/";
-
 export const Belqees_Storefront_X_Publishable_Api_Key =
   Mima_Storefront_X_Publishable_Api_Key;
-export const Belqees_Backend_Url = Mima_Backend_Url;
+
+// export const Belqees_Backend_Url = "http://localhost:9000/";
+export const Belqees_Backend_Url = "https://belqees-backend.onrender.com/";
