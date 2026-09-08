@@ -414,12 +414,12 @@ export default function CheckoutPage({ navigateToSection }) {
               aria-label="Return to home"
             >
               <img
-                src="/belqees-logo.png"
-                alt="Belqees"
-                className="h-10 w-10 rounded-full border border-(--color-highlight) object-cover shadow-xs"
+                src="/61bcb6e4f68b4dd3a2fd59ae_Mima_Primary_Logo_Dark_Green-p-500.png"
+                alt="Mima"
+                className="h-9 w-auto object-contain"
               />
               <span className="text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
-                Belqees
+                Mima
               </span>
             </button>
 

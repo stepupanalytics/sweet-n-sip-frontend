@@ -34,10 +34,10 @@ export default function Navbar({ navigateToSection }) {
   return (
     <header
       id="navbar"
-      className={`sticky top-0 z-50 w-full transition-all duration-500 ${
+      className={`sticky top-0 z-50 w-full transition-all duration-400 ${
         isScrolled
-          ? "bg-[#f7f3ec]/95 py-3 shadow-[0_4px_24px_rgba(27,56,43,0.04)] backdrop-blur-md border-b border-[#1b382b]/8"
-          : "bg-[#f7f3ec] py-4 sm:py-5 border-b border-[#1b382b]/6"
+          ? "bg-[#f2d5bb]/95 py-3 shadow-[0_4px_24px_rgba(27,56,43,0.08)] backdrop-blur-md border-b border-[#1b382b]/12"
+          : "bg-[#f2d5bb] py-4 sm:py-5 border-b border-[#1b382b]/8"
       }`}
     >
       <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 sm:px-8 lg:px-12">
@@ -62,7 +62,7 @@ export default function Navbar({ navigateToSection }) {
               key={section}
               type="button"
               onClick={() => handleNavClick(section)}
-              className="cursor-pointer text-[12px] font-medium uppercase tracking-[0.2em] text-[#1b382b]/75 transition-colors duration-300 hover:text-[#1b382b]"
+              className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.2em] text-[#1b382b]/85 transition-colors duration-300 hover:text-[#1b382b] hover:underline hover:underline-offset-8"
             >
               {t(`navbar.${section}`)}
             </button>
@@ -72,12 +72,12 @@ export default function Navbar({ navigateToSection }) {
         {/* Right Controls */}
         <div className="flex items-center gap-4 sm:gap-6">
           {/* Language Switcher: Minimalist inline toggle */}
-          <div className="flex items-center gap-1.5 text-[11px] font-medium tracking-[0.14em] text-[#1b382b]/60">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] text-[#1b382b]/70">
             <button
               type="button"
               onClick={() => handleLangToggle("en")}
               className={`cursor-pointer transition-colors ${
-                lang === "en" ? "font-bold text-[#1b382b]" : "hover:text-[#1b382b]"
+                lang === "en" ? "font-bold text-[#1b382b] underline underline-offset-4" : "hover:text-[#1b382b]"
               }`}
             >
               EN
@@ -87,7 +87,7 @@ export default function Navbar({ navigateToSection }) {
               type="button"
               onClick={() => handleLangToggle("nl")}
               className={`cursor-pointer transition-colors ${
-                lang === "nl" ? "font-bold text-[#1b382b]" : "hover:text-[#1b382b]"
+                lang === "nl" ? "font-bold text-[#1b382b] underline underline-offset-4" : "hover:text-[#1b382b]"
               }`}
             >
               NL
@@ -98,7 +98,7 @@ export default function Navbar({ navigateToSection }) {
           <button
             type="button"
             onClick={() => handleNavClick("reservation")}
-            className="hidden sm:inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1b382b] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] transition-all duration-300 hover:bg-[#274938] hover:shadow-[0_8px_20px_rgba(27,56,43,0.18)]"
+            className="hidden sm:inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1b382b] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] shadow-xs transition-all duration-300 hover:bg-[#274938] hover:shadow-[0_6px_18px_rgba(27,56,43,0.2)] hover:-translate-y-0.5"
           >
             {t("navbar.reservationBtn")}
           </button>
@@ -111,7 +111,7 @@ export default function Navbar({ navigateToSection }) {
             aria-expanded={mobileMenuOpen}
             className="inline-flex h-9 w-9 items-center justify-center text-[#1b382b] transition-colors lg:hidden"
           >
-            {mobileMenuOpen ? <LuX size={22} /> : <LuMenu size={22} />}
+            {mobileMenuOpen ? <LuX size={24} /> : <LuMenu size={24} />}
           </button>
         </div>
       </div>
@@ -120,7 +120,7 @@ export default function Navbar({ navigateToSection }) {
       <div
         className={`lg:hidden overflow-hidden transition-all duration-400 ease-in-out ${
           mobileMenuOpen
-            ? "max-h-[520px] opacity-100 border-t border-[#1b382b]/8 bg-[#f7f3ec]"
+            ? "max-h-[520px] opacity-100 border-t border-[#1b382b]/12 bg-[#f2d5bb]"
             : "max-h-0 opacity-0 pointer-events-none"
         }`}
       >
@@ -134,13 +134,13 @@ export default function Navbar({ navigateToSection }) {
                 className="flex items-center justify-between py-2 text-left font-editorial text-2xl font-medium tracking-wide text-[#1b382b] transition-colors hover:text-[#c96d53]"
               >
                 <span>{t(`navbar.${section}`)}</span>
-                <LuArrowUpRight size={18} className="text-[#1b382b]/30" />
+                <LuArrowUpRight size={18} className="text-[#1b382b]/40" />
               </button>
             ))}
           </div>
 
-          <div className="mt-8 pt-6 border-t border-[#1b382b]/10 flex flex-col gap-4">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-[#1b382b]/60">
+          <div className="mt-8 pt-6 border-t border-[#1b382b]/12 flex flex-col gap-4">
+            <div className="text-[11px] uppercase tracking-[0.18em] text-[#1b382b]/70 font-semibold">
               Amsterdam: West · De Pijp · Zuidas
             </div>
 

@@ -11,9 +11,9 @@ const locationsData = [
     street: "Jan Pieter Heijestraat 180",
     postal: "1054 MN Amsterdam",
     phone: "+31 20 237 3630",
-    imageSrc: "/Images/food1.jpg",
-    fallbackSrc: "/hero-bg1.png",
-    highlight: "Signature Hummus & Daily Mezze",
+    imageSrc: "/mima-images/642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+    fallbackSrc: "/mima-images/642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
+    highlight: "Daily Fresh Mezze & Bowls",
   },
   {
     id: "depijp",
@@ -21,9 +21,9 @@ const locationsData = [
     street: "Ceintuurbaan 326",
     postal: "1075 GM Amsterdam",
     phone: "+31 20 223 6980",
-    imageSrc: "/Images/ambience1.jpg",
-    fallbackSrc: "/hero-bg2.png",
-    highlight: "Warm Ambient Dining Room",
+    imageSrc: "/mima-images/0e8f477e8f858732b95bd74b5e07a538.jpeg",
+    fallbackSrc: "/mima-images/642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+    highlight: "Warm Atmosphere & Shared Feasts",
   },
   {
     id: "zuidas",
@@ -31,36 +31,36 @@ const locationsData = [
     street: "Arnold Schönberglaan 7",
     postal: "1082 MJ Amsterdam",
     phone: "+31 20 261 4879",
-    imageSrc: "/Images/food12.jpg",
-    fallbackSrc: "/hero-bg3.png",
-    highlight: "Crispy Herb Falafel & Bowls",
+    imageSrc: "/mima-images/642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+    fallbackSrc: "/mima-images/642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
+    highlight: "Crispy Herb Falafel & Salads",
   },
 ];
 
 const fallbackSlides = [
   {
     eyebrow: "Fresh Mediterranean • Amsterdam",
-    titleLine1: "Where Eastern",
-    titleLine2: "Mediterranean Soul",
-    titleLine3: "Meets Amsterdam.",
+    titleLine1: "Fresh Mediterranean Soul,",
+    titleLine2: "Plated Daily",
+    titleLine3: "In Amsterdam.",
     description:
-      "A culinary sanctuary for those unwilling to sacrifice flavor in the name of healthy eating. Generous daily mezze, cold-pressed olive oils, and warm hospitality across 3 vibrant locations.",
+      "Handcrafted mezze, cold-pressed olive oils, and warm hospitality across 3 vibrant locations in Amsterdam.",
   },
   {
-    eyebrow: "Culinary Craft & Secret Recipes",
+    eyebrow: "Handcrafted Recipes",
     titleLine1: "Uncompromising Flavor,",
-    titleLine2: "Wholesome Living,",
-    titleLine3: "Crafted Daily.",
+    titleLine2: "Wholesome Living",
+    titleLine3: "In Every Bite.",
     description:
-      "From velvety organic tahini and warm za'atar flatbread to golden herb-crusted falafel, every plate honors deep heritage with modern lightness.",
+      "Velvety stone-ground tahini, crispy golden falafel, and nourishing plates crafted daily with natural ingredients.",
   },
   {
-    eyebrow: "Boutique Hospitality & Ambience",
-    titleLine1: "An Oasis of Warmth,",
-    titleLine2: "Shared Feasts",
-    titleLine3: "& Lively Tables.",
+    eyebrow: "3 Amsterdam Locations",
+    titleLine1: "West, De Pijp & Zuidas,",
+    titleLine2: "Tables Made",
+    titleLine3: "For Connection.",
     description:
-      "Designed with natural textures, serene sunlight, and organic tones. Perfect for leisurely lunches, atmospheric evening dinners, and private catering.",
+      "Vibrant spots designed for leisurely lunches, atmospheric evening dinners, takeaway, and shared moments.",
   },
 ];
 
@@ -171,11 +171,10 @@ export default function Hero({ navigateToSection }) {
                     key={loc.id}
                     type="button"
                     onClick={() => handleLocationSelect(idx)}
-                    className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${
-                      activeSlideIndex === idx
+                    className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${activeSlideIndex === idx
                         ? "bg-[#1b382b] text-[#f7f3ec] shadow-md scale-[1.02]"
                         : "border border-[#1b382b]/15 bg-white/70 text-[#1b382b]/70 hover:border-[#1b382b]/40 hover:bg-white"
-                    }`}
+                      }`}
                   >
                     {loc.name}
                   </button>
@@ -226,9 +225,8 @@ export default function Hero({ navigateToSection }) {
               {slides.map((slide, index) => (
                 <div
                   key={`arch-photo-${index}`}
-                  className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-                    activeSlideIndex === index ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"
-                  }`}
+                  className={`absolute inset-0 transition-all duration-1000 ease-in-out ${activeSlideIndex === index ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"
+                    }`}
                 >
                   <img
                     src={slide.imageSrc}
@@ -298,9 +296,8 @@ export default function Hero({ navigateToSection }) {
                       className="cursor-pointer flex-1 py-1"
                     >
                       <span
-                        className={`block h-1 rounded-full transition-all duration-500 ${
-                          activeSlideIndex === idx ? "bg-[#1b382b]" : "bg-[#1b382b]/15"
-                        }`}
+                        className={`block h-1 rounded-full transition-all duration-500 ${activeSlideIndex === idx ? "bg-[#1b382b]" : "bg-[#1b382b]/15"
+                          }`}
                       />
                     </button>
                   ))}
@@ -317,11 +314,10 @@ export default function Hero({ navigateToSection }) {
               <div
                 key={`footer-loc-${loc.id}`}
                 onClick={() => setActiveSlideIndex(idx)}
-                className={`cursor-pointer rounded-2xl p-4 transition-all duration-300 ${
-                  activeSlideIndex === idx
+                className={`cursor-pointer rounded-2xl p-4 transition-all duration-300 ${activeSlideIndex === idx
                     ? "bg-white/80 shadow-xs border border-[#1b382b]/10"
                     : "hover:bg-white/40"
-                }`}
+                  }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#c96d53]">

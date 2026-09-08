@@ -4,49 +4,49 @@
     xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/sitemap.xsd">
 
     <url>
-        <loc>https://belqees.nl</loc>
+        <loc>https://mimafood.nl</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/#home</loc>
+        <loc>https://mimafood.nl/#home</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/#about</loc>
+        <loc>https://mimafood.nl/#about</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/#menu</loc>
+        <loc>https://mimafood.nl/#menu</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/#gallery</loc>
+        <loc>https://mimafood.nl/#gallery</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/#reservation</loc>
+        <loc>https://mimafood.nl/#reservation</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/#contact</loc>
+        <loc>https://mimafood.nl/#contact</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
     </url>
     <url>
-        <loc>https://belqees.nl/privacy-policy</loc>
+        <loc>https://mimafood.nl/privacy-policy</loc>
         <lastmod>2026-03-13</lastmod>
         <priority>1.0</priority>
         <changefreq>daily</changefreq>
