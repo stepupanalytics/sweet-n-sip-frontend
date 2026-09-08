@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { LuArrowRight, LuCheck, LuInstagram, LuMail, LuMapPin, LuPhone, LuSparkles } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuCheck,
+  LuInstagram,
+  LuMail,
+  LuMapPin,
+  LuPhone,
+  LuSparkles,
+} from "react-icons/lu";
 import { TbBrandTiktok, TbBrandWhatsapp } from "react-icons/tb";
 import {
   Instagram_Url,
@@ -14,12 +22,36 @@ import {
 import { useTranslation } from "react-i18next";
 
 const socialGallery = [
-  { image: "/mima-images/642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg", tag: "@mima.freshmediterranean" },
-  { image: "/mima-images/0e8f477e8f858732b95bd74b5e07a538.jpeg", tag: "Daily Fresh Hummus" },
-  { image: "/mima-images/642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg", tag: "Amsterdam De Pijp" },
-  { image: "/mima-images/642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg", tag: "Herb Falafel Feast" },
-  { image: "/mima-images/642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg", tag: "Fresh Mediterranean" },
-  { image: "/mima-images/642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg", tag: "Mediterranean Soul" },
+  {
+    image: "/mima-images/instagram/ig_reel_Dbs3qYks0ZX.jpg",
+    caption: "@mima.freshmediterranean",
+    postUrl: "https://www.instagram.com/reel/Dbs3qYks0ZX/",
+  },
+  {
+    image: "/mima-images/instagram/ig_reel_DblMCrdMzcD.jpg",
+    caption: "@mima.freshmediterranean",
+    postUrl: "https://www.instagram.com/reel/DblMCrdMzcD/",
+  },
+  {
+    image: "/mima-images/instagram/ig_post_DYKik4ajOr4.jpg",
+    caption: "@mima.freshmediterranean",
+    postUrl: "https://www.instagram.com/p/DYKik4ajOr4/",
+  },
+  {
+    image: "/mima-images/instagram/ig_reel_DZYMHF5KDAw.jpg",
+    caption: "@mima.freshmediterranean",
+    postUrl: "https://www.instagram.com/reel/DZYMHF5KDAw/",
+  },
+  {
+    image: "/mima-images/instagram/ig_post_DX4p7CyDJaJ.jpg",
+    caption: "@mima.freshmediterranean",
+    postUrl: "https://www.instagram.com/p/DX4p7CyDJaJ/",
+  },
+  {
+    image: "/mima-images/instagram/ig_reel_DDNKOkYukTD.jpg",
+    caption: "@mima.freshmediterranean",
+    postUrl: "https://www.instagram.com/reel/DDNKOkYukTD/",
+  },
 ];
 
 export default function Footer({ navigateToSection }) {
@@ -44,26 +76,26 @@ export default function Footer({ navigateToSection }) {
 
   return (
     <footer id="footer" className="relative overflow-hidden bg-[#1b382b] text-[#f7f3ec]">
-      {/* Instagram Visual Gallery Grid (Rich Visuals at Footer!) */}
+      {/* Instagram Visual Gallery Grid */}
       <div className="border-b border-white/10 bg-[#14281f]">
         <div className="grid grid-cols-3 md:grid-cols-6">
           {socialGallery.map((item, idx) => (
             <a
               key={`ig-shot-${idx}`}
-              href={Instagram_Url}
+              href={item.postUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="group relative aspect-square overflow-hidden bg-black/40"
             >
               <img
                 src={item.image}
-                alt={item.tag}
+                alt={item.caption}
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-2 text-center">
                 <LuInstagram size={22} className="text-[#f2d5bb]" />
                 <span className="text-[10px] text-white font-medium mt-1 truncate max-w-full">
-                  {item.tag}
+                  {item.caption}
                 </span>
               </div>
             </a>

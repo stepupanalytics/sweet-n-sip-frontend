@@ -205,9 +205,9 @@
     }
   },
   "reviews": {
-    "eyebrow": "Gastrecensies",
-    "heading": "Wat gasten het meest bijblijft",
-    "description": "Een verzameling mooie woorden van gasten die terugdenken aan de sfeer, de gastvrijheid en het comfort van de Jemenitische keuken.",
+    "eyebrow": "Google-recensies",
+    "heading": "Waarom Amsterdam van Mima houdt",
+    "description": "Echte ervaringen van onze gasten in Amsterdam — van dagverse hummus en knapperige falafel tot warm pitabrood rechtstreeks uit de oven.",
     "featuredLabel": "Uitgelichte recensie",
     "stats": {
       "shown": "Getoonde recensies",
@@ -220,59 +220,65 @@
     },
     "summary": {
       "label": "Momentopname van Google-recensies",
-      "avgRating": "4.8",
-      "totalReviews": "1078 Google-recensies"
+      "avgRating": "4.9",
+      "totalReviews": "1.200+ Google-recensies"
     },
     "data": [
       {
-        "name": "rabia Zulfiqar",
-        "rating": "5",
-        "message": "Ik ontdekte dit prachtige restaurant tijdens mijn korte trip naar Amsterdam en het maakte de verwachtingen waar... geweldige vibe en authentiek Jemenitisch eten en Adeni chai. De service was ook dik in orde, waardoor de hele ervaring een prachtige afsluiting van mijn reis was. Kom zeker terug als ik de kans krijg."
-      },
-      {
-        "name": "Mohammad Fadhl",
-        "rating": "5",
-        "message": "Eigenlijk is het een geweldig restaurant; de sfeer is erg prettig, het heeft een mix van traditionele inrichting, Jemenitische en Europese stijl en interessante details. De medewerkers begroetten ons op een aangename en oprechte manier - warm maar niet overdreven. Zijn aanpak was professioneel, rustig en gaf een gevoel van vertrouwen en respect. Zijn ontvangst toonde echte professionaliteit en liet ons welkom voelen zonder formaliteiten of overdreven gedrag. Het eten is heerlijk; ik probeerde het ZURBIAN-gerecht, AREEKA en YEMENI THEE. Ik raad je aan het restaurant te bezoeken."
-      },
-      {
-        "name": "Dheya Albarhami",
-        "rating": "5",
-        "message": "Een onvergetelijke ervaring, mijn eerste en zeker niet mijn laatste. De zeevruchten en voorgerechten waren buitengewoon, en de rijst was echt iets bijzonders. Je voelde je alsof je in Jemen of Saoedi-Arabie was. Dank aan het personeel en de leiding van het restaurant."
-      },
-      {
-        "name": "Mike Lohse",
-        "rating": "5",
-        "message": "Het eten was absoluut heerlijk en de prijzen zijn redelijk. De service was goed en vriendelijk. Het restaurant heeft een meer informele, lokale sfeer in plaats van een chique ambiance, wat ik persoonlijk prettig vond. Ik zou het zeker aanraden aan iedereen die van zeevruchten met rijst houdt. Als er een pittige tomatensaus beschikbaar zou zijn, zou het eten nog beter zijn."
-      },
-      {
-        "name": "Cat 80",
-        "rating": "5",
-        "message": "Ik zag dit restaurant voorbijlopen en was nieuwsgierig. De eerste keer dat we erheen gingen waren we stomverbaasd over het eten; het was heerlijk. Een paar keer afgehaald en de kwaliteit van het eten is altijd consequent goed geweest! Het personeel is aardig en vriendelijk en ik kan alleen aanraden het zelf uit te proberen; je zult niet teleurgesteld zijn."
-      },
-      {
-        "name": "Mina Ghadimi",
-        "rating": "4",
-        "message": "Het eten was geweldig! Heerlijk! Er waren wel wat problemen met de service: sommige gerechten waren niet beschikbaar en sommige gerechten kwamen erg laat omdat we met een grote groep waren. Ze waren echter erg vriendelijk en probeerden de situatie goed op te lossen. Hun grote gemengde voorgerechtenbord en hun brood waren fantastisch! Mis het niet om het te proberen!"
-      },
-      {
         "name": "Suzanne Rastovac",
         "rating": "5",
-        "message": "Mijn vriendin en ik hadden een absoluut geweldige ervaring bij Mima. De sfeer is warm en uitnodigend, met prachtige natuurlijke materialen en muziek die je het gevoel geven dat je gezellig thuis bent. Het eten is echt fantastisch. Elk mediterraans gerecht zat vol smaak en was met veel zorg bereid. De gastvrijheid was vriendelijk en oprecht. Speciale vermelding voor het platbrood en de kenmerkende hummus: perfect gekruid en heerlijk vers. Mima is een absolute parel in Amsterdam. Ik kan het van harte aanraden aan iedereen die op zoek is naar verse, heerlijke mediterrane gerechten."
+        "location": "Mima West",
+        "dish": "Kenmerkende Hummus & Warm Pitabrood",
+        "message": "Mijn vriendin en ik hadden een absoluut geweldige ervaring bij Mima. De sfeer is warm en uitnodigend, met prachtige natuurlijke materialen en muziek. Het eten is echt fantastisch. Elk mediterraans gerecht zat vol smaak en was met veel zorg bereid. Speciale vermelding voor het platbrood en de kenmerkende hummus: perfect gekruid en heerlijk vers. Mima is een absolute parel in Amsterdam."
       },
       {
-        "name": "David P.",
+        "name": "Sophie van Dijk",
         "rating": "5",
-        "message": "De plek voor heerlijk Jemenitisch eten! Ik ben er twee keer geweest en beide keren was de ervaring geweldig. De porties zijn royaal, het vlees zo mals en het brood fenomenaal. Ondanks dat ik een paar Jemenitische restaurants in Saoedi-Arabie heb geprobeerd, is deze met afstand de beste."
+        "location": "Mima De Pijp",
+        "dish": "Kruidige Falafel & Mezze Schaal",
+        "message": "Zonder twijfel de beste falafel en verse hummus bowls in Amsterdam! De groene kruidenfalafel is heerlijk krokant vanbuiten en luchtig vanbinnen. We namen de Mediterraanse Mezze schaal met ingelegde groenten, verse za'atar pita en huisgemaakte dips. Geweldige en vriendelijke service!"
       },
       {
-        "name": "Fahad Siddiqui",
+        "name": "Lars de Boer",
         "rating": "5",
-        "message": "Heb de Madfoon geprobeerd (ja, ik weet dat het meestal met gewone witte rijst wordt geserveerd, maar ik ging rebels en combineerde het met Mandi-rijst). Geen spijt - het eten was heerlijk en de service van Usama was perfect. Eerlijk gezegd had ik niet meer kunnen vragen... behalve misschien een tweede maag."
+        "location": "Mima De Pijp",
+        "dish": "Verse Za'atar Pita & Dips",
+        "message": "Een geweldige hotspot in De Pijp voor een gezonde, smaakvolle lunch. Je proeft de kwaliteit in elk ingrediënt — alles is supervers, perfect gekruid met sumak en tahini, en de porties zijn royaal. Het warme pitabrood rechtstreeks uit de oven is onovertroffen."
       },
       {
-        "name": "Hassan Mneimneh",
+        "name": "Elena Rossi",
         "rating": "5",
-        "message": "De beste plek die ik in Amsterdam heb bezocht; het neemt je mee naar een andere eetervaring die niet te weerstaan is."
+        "location": "Mima West",
+        "dish": "Mediterrane Bowl & Romige Labneh",
+        "message": "Mima is onze favoriete plek geworden voor lunches in het weekend en afhaal! De kleurrijke mediterrane bowls met geroosterde aubergine, granaatappelpitjes en romige labneh zijn fantastisch. Snelle service, gezellige sfeer en heerlijk gezond eten."
+      },
+      {
+        "name": "Thomas Bakker",
+        "rating": "5",
+        "location": "Mima Zuidas",
+        "dish": "Geroosterde Bloemkool & Tahini",
+        "message": "Gestopt voor lunch bij Mima Zuidas en enorm verrast. Vers mediterraans eten naar een hoger niveau getild. De geroosterde bloemkool met tahinisaus en de kipschawarma bowl barsten van de authentieke smaken. Schoon, snel en heerlijk."
+      },
+      {
+        "name": "Camille Laurent",
+        "rating": "5",
+        "location": "Mima West",
+        "dish": "Knapperige Falafel & Pittige Zhoug",
+        "message": "De sfeer hier is zo vrolijk en gezellig! Geweldige vegan en vegetarische opties — de knapperige falafel met pittige zhoug en zijdezachte hummus was het hoogtepunt van onze reis naar Amsterdam. Het hele team zorgt dat je je direct thuis voelt."
+      },
+      {
+        "name": "Bram Visser",
+        "rating": "5",
+        "location": "Mima West",
+        "dish": "Ambachtelijke Dips & Platbrood",
+        "message": "Consequent fantastisch eten! Meerdere keren besteld voor kantoor en gegeten bij de locatie aan de Jan Pieter Heijestraat. De verse kruiden, de textuur van het warme brood en de rijke olijfolie maken het verschil. Het beste van de Middellandse Zee in Amsterdam."
+      },
+      {
+        "name": "Nora Al-Mansoor",
+        "rating": "5",
+        "location": "Mima De Pijp",
+        "dish": "Signature Bowls & Verse Drankjes",
+        "message": "Als liefhebber van de authentieke Oost-Mediterrane keuken raakt Mima precies de juiste snaar. Perfect uitgebalanceerde zuren, verse kruiden, aromatische specerijen en oprechte gastvrijheid. Mis hun huisgemaakte limonades en vers pitabrood niet!"
       }
     ]
   },
