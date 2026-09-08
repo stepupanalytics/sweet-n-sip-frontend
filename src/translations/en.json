@@ -5,78 +5,96 @@
     "menu": "Menu",
     "gallery": "Gallery",
     "contact": "Contact",
-    "reservationBtn": "Reservation"
+    "reservationBtn": "Reserve a Table",
+    "locationsBtn": "Amsterdam: West · De Pijp · Zuidas",
+    "orderBtn": "Order Online"
   },
   "hero": {
-    "primaryCta": "Reservation",
-    "secondaryCta": "Explore Gallery",
+    "primaryCta": "Reserve a Table",
+    "secondaryCta": "Explore Menu",
+    "storyCta": "Our Story",
     "currentSlideLabel": "Featured Right Now",
     "slideIndicatorAria": "Show slide {{index}}",
+    "locationTag": "Amsterdam: West · De Pijp · Zuidas",
+    "tagline": "Fresh Mediterranean Cuisine",
     "slides": [
       {
-        "eyebrow": "Yemeni Fine Dining",
-        "title": "Tradition On The Plate, Elegance In Every Bite",
-        "description": "Step into Belqees for slow-cooked Yemeni classics, thoughtful service, and a warm table made for memorable meals.",
-        "pillars": ["Slow-Cooked Signatures", "House-Ground Spices", "Warm Hospitality"],
-        "badge": "Chef Signature",
-        "note": "Lamb mandi and aromatic basmati layered with saffron and hawaij.",
-        "imageAlt": "Belqees signature mandi platter"
+        "eyebrow": "Fresh Mediterranean • Amsterdam",
+        "title": "Where Mediterranean Soul Meets Modern Elegance",
+        "description": "Generous mezze, fire-kissed spices, and wholesome recipes inspired by the sun-drenched coasts of the Eastern Mediterranean.",
+        "pillars": [
+          "Fresh Daily Mezze",
+          "Secret Recipes",
+          "Boutique Hospitality"
+        ],
+        "badge": "Chef's Selection",
+        "note": "Velvety house hummus, warm za'atar flatbread, and fresh pomegranate.",
+        "imageAlt": "Mima fresh Mediterranean spread"
       },
       {
-        "eyebrow": "Evening Ambience",
-        "title": "A Calm Space For Gatherings, Celebrations, And Conversations",
-        "description": "From family dinners to special moments, our dining room is designed for comfort, rhythm, and a refined evening.",
-        "pillars": ["Intimate Seating", "Refined Service", "Soft Lighting"],
-        "badge": "Dining Ambience",
-        "note": "Crafted interiors and warm textures create an inviting atmosphere.",
-        "imageAlt": "Belqees restaurant interior"
+        "eyebrow": "Culinary Craft & Heritage",
+        "title": "Uncompromising Flavor In The Name Of Healthy Eating",
+        "description": "A destination for those unwilling to sacrifice flavor. Artisanal tahini, hand-blended spices, and farm-fresh ingredients crafted daily.",
+        "pillars": [
+          "Organic Tahini",
+          "House Falafel",
+          "Cold-Pressed Olive Oil"
+        ],
+        "badge": "Mima Signature",
+        "note": "Crispy golden falafel with creamy sumac tahini and pickles.",
+        "imageAlt": "Mima artisanal falafel and mezze bowls"
       },
       {
-        "eyebrow": "Curated Menu",
-        "title": "From Charcoal-Grilled Classics To Slow-Braised Comforts",
-        "description": "Each section of our menu balances depth, freshness, and heritage so every course feels complete and intentional.",
-        "pillars": ["Fresh Flatbread", "Balanced Spices", "Shareable Platters"],
-        "badge": "Guest Favorite",
-        "note": "Mix grills, rich stews, and fresh sides prepared daily.",
-        "imageAlt": "Belqees grilled specialties"
+        "eyebrow": "Atmosphere & Hospitality",
+        "title": "Warm Spaces For Gatherings, Feasts & Shared Moments",
+        "description": "Designed with organic textures, soft lighting, and serene warmth across our West, De Pijp, and Zuidas dining rooms.",
+        "pillars": [
+          "3 Amsterdam Spots",
+          "Natural Ambience",
+          "Catering & Events"
+        ],
+        "badge": "Amsterdam Living",
+        "note": "Experience the relaxed charm of Mediterranean dining in the heart of Amsterdam.",
+        "imageAlt": "Mima restaurant warm ambience"
       }
     ]
   },
   "about": {
     "eyebrow": "About",
-    "heading": "Yemeni Flavours, Served With Tradition",
-    "videoAriaLabel": "Belqees restaurant ambience",
+    "heading": "Fresh Mediterranean Flavours, Crafted Daily",
+    "videoAriaLabel": "Mima restaurant ambience",
     "storyLabel": "Culinary Story",
-    "storyHeading": "Rooted In Yemen, Plated With Elegance",
-    "storyParagraphOne": "Belqees is built around the memory of Yemeni home tables where food is generous, spices are layered, and every guest is treated like family.",
-    "storyParagraphTwo": "Our chefs preserve that identity with slow methods, hand-prepared seasonings, and recipes that honor tradition while presenting them in a refined modern setting.",
+    "storyHeading": "Rooted in Freshness, Plated with Vibrance",
+    "storyParagraphOne": "Mima is built around the celebration of fresh Eastern Mediterranean tables where food is generous, produce is wholesome, and every guest is treated like family.",
+    "storyParagraphTwo": "Our chefs preserve that culinary craft with daily made mezze, stone-ground tahini, crispy golden falafel, and recipes that honor heritage with modern lightness.",
     "flavorPillars": [
       {
-        "title": "Slow-Cooked Depth",
-        "detail": "Traditional low-flame cooking creates tenderness and a richer, layered aroma in every serving."
+        "title": "Stone-Ground & Fresh",
+        "detail": "Prepared daily with authentic cold-pressed olive oil, herbs, and heirloom Mediterranean spices."
       },
       {
-        "title": "Spice Balance",
-        "detail": "House-ground hawaij, black pepper, and warm cardamom are blended for character, not heat alone."
+        "title": "Natural Balance",
+        "detail": "Zesty sumac, fresh mint, za'atar, and golden tahini blended for wholesome character and vibrant taste."
       },
       {
-        "title": "Heritage Service",
-        "detail": "Plates are designed for sharing, reflecting how Yemeni meals bring conversation and family together."
+        "title": "Warm Shared Tables",
+        "detail": "Plates designed for sharing, bringing conversation, connection, and joy together across Amsterdam."
       }
     ],
     "signatureLabel": "Signature Elements",
     "signatureTouches": [
-      "Fragrant Rice",
-      "Fresh Flatbread",
-      "Shared Platters",
-      "Yemeni Hospitality"
+      "Stone-Ground Tahini",
+      "Daily Baked Pita",
+      "Cold-Pressed Olive Oil",
+      "Fresh Mint & Sumac",
+      "Handcrafted Pickles"
     ]
   },
   "gallery": {
     "eyebrow": "Gallery",
-    "heading": "Warm Space, Rich Plates",
-    "description": "Ambience and appetite - Explore chef-crafted plates, seasonal ingredients, and cozy dining moments that bring our restaurant to life.",
-    "imageAlt": "{{name}} at Belqees"
+    "heading": "Warm Spaces, Vibrant Plates",
+    "description": "Ambience and appetite — Explore handcrafted mezze, seasonal ingredients, and cozy dining moments that bring Mima to life.",
+    "imageAlt": "{{name}} at Mima"
   },
   "contactSection": {
     "kvkLabel": "KVK Number",
@@ -85,14 +103,14 @@
       "email": "Email",
       "phone": "Phone"
     },
-    "mapTitle": "Belqees Restaurant location map"
+    "mapTitle": "Mima Restaurant location map"
   },
   "reservationSection": {
     "eyebrow": "Table Booking",
-    "heading": "Reserve Your Perfect Evening",
+    "heading": "Reserve Your Perfect Table",
     "badge": "Curated Dining",
     "sideHeading": "A Seat Saved For Your Best Moments",
-    "sideDescription": "Book in advance and enjoy a calm, personalized dining experience inspired by warm Yemeni hospitality.",
+    "sideDescription": "Book in advance and enjoy a vibrant, personalized dining experience inspired by warm Mediterranean hospitality.",
     "celebrationMoments": [
       "Anniversaries",
       "Family dinners",
@@ -240,7 +258,7 @@
       {
         "name": "Suzanne Rastovac",
         "rating": "5",
-        "message": "My friend and I had an absolutely wonderful experience at Yemeni restaurant Belqees. The atmosphere is warm and inviting, with lovely decorations and music that make you feel as if you are visiting someone's cozy living room rather than a restaurant. The food is truly fantastic. Every dish was full of flavor and prepared with great care. The hospitality was friendly and genuine, making us feel very welcome throughout the evening. A special mention goes to the flatbread: perfectly baked, deliciously seasoned, and so generous in portion that we were able to enjoy the leftovers at home for days. Belqees is an absolute gem and has immediately earned a place at the very top of my list of favorite restaurants. I can wholeheartedly recommend it to anyone looking for authentic, delicious food and a warm, memorable dining experience."
+        "message": "My friend and I had an absolutely wonderful experience at Mima. The atmosphere is warm and inviting, with lovely natural textures and music that make you feel right at home. The Mediterranean food is truly fantastic. Every dish was full of flavor and prepared with great care. The hospitality was friendly and genuine. A special mention goes to the warm flatbread and signature hummus: perfectly seasoned and so generous in portion. Mima is an absolute gem in Amsterdam. I can wholeheartedly recommend it to anyone looking for fresh, delicious Mediterranean dining."
       },
       {
         "name": "David P.",
@@ -259,12 +277,10 @@
       }
     ]
   },
-
   "dish": {
     "unavailable": "Unavailable",
     "currentlyUnavailable": "Currently unavailable at this location"
   },
-
   "cart": {
     "title": "Your cart",
     "empty": "Your cart is empty",
@@ -287,7 +303,6 @@
     "itemUnavailable": "Some items in your cart are no longer available at this location",
     "removeUnavailable": "Remove unavailable items"
   },
-
   "location": {
     "select_location": "Select Location",
     "switch_modal_title": "Switch Restaurant Location?",
@@ -299,7 +314,6 @@
     "phone": "Phone",
     "selected_location": "Selected Location"
   },
-
   "menu": {
     "eyebrow": "Menu",
     "title": "Yemeni Classics, Crafted Fresh Daily",
@@ -351,7 +365,6 @@
       "name14": "Sahaweq with cheese",
       "desc14": "Hara salad with feta and fresh tomatoes, a popular breakfast in central Yemen and the western coast."
     },
-
     "side_dishes": {
       "name1": "Grilled vegetables",
       "desc1": "Vegetable Edam (Yemeni vegetable stew), Mixed vegetable cooked in traditional Yemeni style.",
@@ -382,7 +395,6 @@
       "name14": "Moulawah",
       "desc14": "Traditional Yemeni flatbread."
     },
-
     "sharing_platters": {
       "name1": "Belqees Royal",
       "desc1": "Large mix appetizers, 2 marq, meat dish, fish dish, fahsa meat, 2 cold drinks.",
@@ -393,7 +405,6 @@
       "name4": "Belqees Seafood Platter (For 4 Persons)",
       "desc4": "Grilled & fried dorado fish, sayyadiyah rice, white rice, fried shrimp (approx. 15 pcs), crispy calamari, tahini sauce, spicy red sauce."
     },
-
     "side_sharing_platters": {
       "name1": "Moutabak Salty",
       "desc1": "Salty mutabak — stuffed pastry with salty cheese and eggs, fried until golden and crispy.",
@@ -404,7 +415,6 @@
       "name4": "Mutabak Nutella",
       "desc4": "Sweet folded pastry with Nutella, golden and crispy outside and soft inside."
     },
-
     "meat_dishes": {
       "name1": "Mandy lahm",
       "desc1": "Aromatic basmati rice served with slow-cooked lamb.",
@@ -419,7 +429,6 @@
       "name6": "Lamb Dish (Without Rice)",
       "desc6": "Meat cooked to order, served without rice."
     },
-
     "chicken_dishes": {
       "name1": "Mandi Chicken",
       "desc1": "Authentic Yemeni basmati rice infused with traditional spices, served with juicy slow-cooked chicken.",
@@ -434,7 +443,6 @@
       "name6": "Hadrami Chicken Mugalgal",
       "desc6": "Chicken sauteed with tomato, onion, and spices."
     },
-
     "fish_dishes": {
       "name1": "Belqees Shrimp",
       "desc1": "Shrimp bag with white rice, tahini, and humr. (weekends only)",
@@ -461,7 +469,6 @@
       "name12": "Fresh Parrotfish",
       "desc12": "Grilled or fried, served with Sayadiyah or white rice."
     },
-
     "desserts": {
       "name1": "Masoub Malaki",
       "desc1": "Masoub topped with cream, honey and black seeds.",
@@ -482,7 +489,6 @@
       "name9": "Belqees Cup",
       "desc9": "Muhallebi dessert cup with caramel or pistachio."
     },
-
     "drinks": {
       "name1": "Spa Blue",
       "desc1": "Spa Blue bottled water.",
@@ -509,7 +515,6 @@
       "name12": "Capri Sun",
       "desc12": "Fruit juice drink pouch."
     },
-
     "fresh_juices": {
       "name1": "Lemon",
       "desc1": "Fresh lemon juice.",
@@ -532,7 +537,6 @@
       "name10": "Belqees Cocktail",
       "desc10": "Mixed fruit cocktail juice."
     },
-
     "warm_drinks": {
       "name1": "Adni Thee",
       "desc1": "Traditional Yemeni Adni tea with milk and spices.",
@@ -561,7 +565,6 @@
       "name13": "V60",
       "desc13": "Pour-over coffee brewed using the V60 method."
     },
-
     "catering_and_whole_meals": {
       "name1": "Whole Lamb (Hele Lahm)",
       "desc1": "approx 18-22 kg — serves ~20 people",

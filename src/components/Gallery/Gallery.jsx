@@ -1,27 +1,30 @@
 import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 
-const bigImages = ["ambience1.jpg", "food16.jpg"];
+const bigImages = [
+  "642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+  "0e8f477e8f858732b95bd74b5e07a538.jpeg",
+];
 const smallImages = [
-  "food3.jpg",
-  "food2.jpg",
-  "food1.jpg",
-  "food20.jpg",
-  "food4.jpg",
-  "food5.jpg",
-  "food6.jpg",
-  "ambience2.jpg",
-  "food7.jpg",
+  "642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
+  "642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+  "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+  "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
+  "d03e52b3c8af19d8fa8222e23efd9cfa.jpeg",
+  "642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+  "642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
+  "642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+  "0e8f477e8f858732b95bd74b5e07a538.jpeg",
 
-  "food9.jpg",
-  "food18.jpg",
-  "food11.jpg",
-  "food21.jpg",
-  "food12.jpg",
-  "ambience3.jpg",
-  "food13.jpg",
-  "food14.jpg",
-  "food15.jpg",
+  "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+  "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
+  "642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
+  "d03e52b3c8af19d8fa8222e23efd9cfa.jpeg",
+  "642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+  "642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+  "0e8f477e8f858732b95bd74b5e07a538.jpeg",
+  "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+  "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
 ];
 
 const SMALL_IMAGES_PER_BLOCK = 9;
@@ -83,7 +86,7 @@ export default function Gallery() {
                   >
                     <div className="relative aspect-9/16 overflow-hidden rounded-[1.25rem]">
                       <img
-                        src={`/Images/${heroImage}`}
+                        src={`/mima-images/${heroImage}`}
                         alt={t("gallery.imageAlt", { name: formatMediaLabel(heroImage) })}
                         loading="lazy"
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
@@ -102,7 +105,7 @@ export default function Gallery() {
                         className="group relative min-h-24 overflow-hidden rounded-[1.35rem] border border-(--color-highlight)/14 bg-white p-1.5 shadow-[0_10px_20px_rgba(87,16,32,0.11)]"
                       >
                         <img
-                          src={`/Images/${fileName}`}
+                          src={`/mima-images/${fileName}`}
                           alt={t("gallery.imageAlt", { name: formatMediaLabel(fileName) })}
                           loading="lazy"
                           className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] rounded-2xl object-cover transition duration-500 group-hover:scale-[1.05]"

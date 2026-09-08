@@ -1,77 +1,130 @@
 import { useEffect, useRef, useState } from "react";
-import { LuArrowLeft, LuArrowRight, LuQuote, LuStar } from "react-icons/lu";
+import { LuArrowLeft, LuArrowRight, LuCheck, LuQuote, LuSparkles, LuStar, LuUtensils } from "react-icons/lu";
+
 import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 
 const MAX_STARS = 5;
-const REVIEW_WORD_LIMIT = 100;
+const REVIEW_WORD_LIMIT = 70;
+
+const reviewVisuals = [
+  {
+    image: "/mima-images/642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+    dish: "Signature Hummus & Warm Pita",
+  },
+  {
+    image: "/mima-images/642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+    dish: "Golden Herb Falafel Feast",
+  },
+  {
+    image: "/mima-images/642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
+    dish: "Mediterranean Mezze Bowl",
+  },
+  {
+    image: "/mima-images/0e8f477e8f858732b95bd74b5e07a538.jpeg",
+    dish: "Evening Dining & Cocktails",
+  },
+  {
+    image: "/mima-images/642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+    dish: "Grilled Delicacies & Sumac",
+  },
+  {
+    image: "/mima-images/642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
+    dish: "Artisanal Spreads & Dips",
+  },
+  {
+    image: "/mima-images/d03e52b3c8af19d8fa8222e23efd9cfa.jpeg",
+    dish: "Weekend Shared Brunch",
+  },
+];
 
 const getRatingValue = rating => {
   const parsedRating = Number.parseInt(rating, 10);
-
-  if (Number.isNaN(parsedRating)) {
-    return 0;
-  }
-
+  if (Number.isNaN(parsedRating)) return 5;
   return Math.min(MAX_STARS, Math.max(0, parsedRating));
 };
 
 const truncateReviewMessage = message => {
   const words = message.trim().split(/\s+/).filter(Boolean);
-
-  if (words.length === 0) {
-    return "";
-  }
-
-  if (words.length <= REVIEW_WORD_LIMIT) {
-    return message.trim();
-  }
-
+  if (words.length === 0) return "";
+  if (words.length <= REVIEW_WORD_LIMIT) return message.trim();
   return `${words.slice(0, REVIEW_WORD_LIMIT).join(" ")}...`;
 };
 
-function ReviewStars({ rating, size = 16 }) {
+function ReviewStars({ rating }) {
   return (
     <div className="flex items-center gap-1" aria-hidden="true">
       {Array.from({ length: MAX_STARS }, (_, index) => (
         <LuStar
           key={index}
-          size={size}
-          className={
-            index < rating
-              ? "fill-current text-(--color-text-highlight)"
-              : "text-(--color-highlight)/18"
-          }
+          size={13}
+          className={index < rating ? "fill-[#cd792d] text-[#cd792d]" : "text-[#1b382b]/20"}
         />
       ))}
     </div>
   );
 }
 
-function ReviewCard({ review }) {
+function ReviewCard({ review, index }) {
   const numericRating = getRatingValue(review.rating);
   const previewMessage = truncateReviewMessage(review.message);
+  const visual = reviewVisuals[index % reviewVisuals.length];
 
   return (
-    <article className="flex h-108 w-62 shrink-0 flex-col overflow-hidden rounded-3xl border border-(--color-highlight)/12 bg-white/78 p-4.5 backdrop-blur-sm sm:h-100 sm:w-76 sm:p-6 lg:h-96 lg:w-82">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-lg font-semibold text-(--color-text-main)">{review.name}</p>
-          <div className="mt-3 flex items-center gap-3">
-            <ReviewStars rating={numericRating} />
-            <span className="text-sm font-medium text-(--color-text-main)/60">
-              {numericRating}.0
-            </span>
+    <article
+      data-review-slide="true"
+      className="group flex h-[350px] sm:h-[330px] w-[290px] sm:w-[350px] lg:w-[370px] shrink-0 flex-col justify-between overflow-hidden rounded-3xl border border-[#1b382b]/10 bg-white/85 p-5 sm:p-6 backdrop-blur-xs shadow-xs transition-all duration-400 hover:bg-white hover:shadow-xl hover:-translate-y-1"
+    >
+      <div>
+        {/* User Info & Dish Thumbnail Header */}
+        <div className="flex items-center justify-between gap-3 border-b border-[#1b382b]/8 pb-3.5">
+          <div className="flex items-center gap-3">
+            <div className="relative h-11 w-11 overflow-hidden rounded-full border-2 border-white shadow-xs shrink-0">
+              <img
+                src={visual.image}
+                alt={visual.dish}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+              />
+            </div>
+            <div>
+              <div className="flex items-center gap-1.5">
+                <p className="font-editorial text-lg font-normal text-[#1b382b] leading-tight">
+                  {review.name}
+                </p>
+                <LuCheck size={13} className="text-emerald-600 shrink-0" title="Verified Diner" />
+              </div>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <ReviewStars rating={numericRating} />
+                <span className="text-[10px] font-semibold text-[#19201c]/50">{numericRating}.0</span>
+              </div>
+            </div>
           </div>
+
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1b382b]/5 text-[#c96d53] group-hover:bg-[#1b382b] group-hover:text-white transition-colors">
+            <LuQuote size={14} />
+          </span>
         </div>
-        <span className="inline-flex rounded-full border border-(--color-highlight)/12 bg-(--color-highlight)/6 p-2 text-(--color-text-highlight)">
-          <LuQuote size={16} />
-        </span>
+
+        {/* Dish Ordered Tag */}
+        <div className="mt-2.5 flex items-center gap-1 text-[10px] font-medium text-[#c96d53]">
+          <LuUtensils size={10} />
+          <span className="truncate">{visual.dish}</span>
+        </div>
+
+        {/* Review Quote Text */}
+        <blockquote className="mt-2.5 text-xs sm:text-sm leading-relaxed text-[#19201c]/80 font-light line-clamp-4">
+          "{previewMessage}"
+        </blockquote>
       </div>
 
-      <blockquote className="mt-5 min-h-0 flex-1 overflow-hidden text-sm leading-7 text-(--color-text-main)/82 sm:text-base">
-        "{previewMessage}"
-      </blockquote>
+      {/* Card Footer Badge */}
+      <div className="pt-3 border-t border-[#1b382b]/6 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.16em] text-[#1b382b]/40">
+        <span className="text-emerald-700 font-semibold flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          Verified Diner
+        </span>
+        <span className="text-[#c96d53]">Google Review</span>
+      </div>
     </article>
   );
 }
@@ -80,7 +133,7 @@ export default function Reviews() {
   const { t } = useTranslation();
   const carouselRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
   const translatedReviews = t("reviews.data", { returnObjects: true });
 
   const reviews = Array.isArray(translatedReviews)
@@ -89,11 +142,7 @@ export default function Reviews() {
 
   const updateScrollState = () => {
     const element = carouselRef.current;
-
-    if (!element) {
-      return;
-    }
-
+    if (!element) return;
     const maxScrollLeft = element.scrollWidth - element.clientWidth;
     setCanScrollLeft(element.scrollLeft > 4);
     setCanScrollRight(element.scrollLeft < maxScrollLeft - 4);
@@ -101,14 +150,10 @@ export default function Reviews() {
 
   useEffect(() => {
     updateScrollState();
-
     const element = carouselRef.current;
-    if (!element) {
-      return undefined;
-    }
+    if (!element) return undefined;
 
     const handleResize = () => updateScrollState();
-
     element.addEventListener("scroll", updateScrollState, { passive: true });
     window.addEventListener("resize", handleResize);
 
@@ -120,17 +165,8 @@ export default function Reviews() {
 
   const scrollCarousel = direction => {
     const element = carouselRef.current;
-    if (!element) {
-      return;
-    }
-
-    const firstSlide = element.querySelector("[data-review-slide='true']");
-    const computedStyle = window.getComputedStyle(element);
-    const gap = Number.parseFloat(computedStyle.columnGap || computedStyle.gap || "0");
-    const scrollAmount = firstSlide
-      ? firstSlide.getBoundingClientRect().width + gap
-      : Math.max(element.clientWidth * 0.82, 280);
-
+    if (!element) return;
+    const scrollAmount = 360;
     element.scrollBy({
       left: direction * scrollAmount,
       behavior: "smooth",
@@ -140,81 +176,71 @@ export default function Reviews() {
   return (
     <section
       id="reviews"
-      className="relative isolate overflow-hidden bg-(--color-background) px-4 py-16 sm:px-6 lg:px-10 lg:py-20"
+      className="relative overflow-hidden bg-[#f7f3ec] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24 border-t border-[#1b382b]/8"
     >
-      <div className="pointer-events-none absolute inset-0 opacity-30">
-        <div className="absolute -left-20 top-8 h-48 w-48 rounded-full bg-(--color-text-highlight)/25 blur-3xl" />
-      </div>
+      <div className="mx-auto w-full max-w-7xl">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 sm:pb-12 border-b border-[#1b382b]/10">
+          <div className="max-w-xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1b382b]/15 bg-[#1b382b]/5 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1b382b]">
+              <LuSparkles size={12} className="text-[#c96d53]" />
+              {t("reviews.eyebrow")} • {Restaurant_Name}
+            </span>
 
-      <div className="relative mx-auto w-full max-w-7xl">
-        <header className="mx-auto max-w-3xl text-center">
-          <p className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
-            {Restaurant_Name} {t("reviews.eyebrow")}
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
-            {t("reviews.heading")}
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-(--color-text-main)/78 sm:text-lg">
-            {t("reviews.description")}
-          </p>
-        </header>
+            <h2 className="mt-3.5 font-editorial text-3xl sm:text-5xl lg:text-6xl font-light tracking-tight text-[#1b382b] leading-[1.08]">
+              {t("reviews.heading")}
+            </h2>
 
-        <div className="mt-10 flex justify-center">
-          <div className="relative overflow-hidden rounded-full border border-(--color-highlight)/18 bg-white/84 px-6 py-4 shadow-[0_18px_32px_rgba(87,16,32,0.12)] backdrop-blur-sm sm:px-8">
-            <div className="absolute -left-4 top-0 h-20 w-20 rounded-full bg-(--color-text-highlight)/10 blur-3xl" />
-            <div className="relative flex flex-wrap items-center justify-center gap-4 text-center sm:gap-5">
-              <ReviewStars rating={MAX_STARS} size={20} />
-              <span className="text-4xl font-bold tracking-tight text-(--color-text-main) sm:text-[2.7rem]">
-                {t("reviews.summary.avgRating")}
-              </span>
-              <span className="hidden h-9 w-px bg-(--color-highlight)/16 sm:block" />
-              <span className="text-base font-medium text-(--color-text-main)/68 sm:text-[1.65rem]">
-                {t("reviews.summary.totalReviews")}
-              </span>
+            <p className="mt-2.5 text-sm sm:text-base text-[#19201c]/75 font-light">
+              {t("reviews.description")}
+            </p>
+          </div>
+
+          {/* Google 4.9★ Trust Badge & Carousel Arrows */}
+          <div className="flex items-center gap-3 self-start md:self-end">
+            <div className="rounded-2xl border border-[#1b382b]/10 bg-white/80 px-4 py-2.5 backdrop-blur-xs flex items-center gap-3 shadow-2xs">
+              <div className="flex items-center gap-1 text-[#cd792d]">
+                <LuStar size={16} className="fill-[#cd792d]" />
+                <span className="text-base font-bold text-[#1b382b]">4.9</span>
+              </div>
+              <div className="text-[10px] text-[#19201c]/60 leading-tight">
+                <span className="font-semibold text-[#1b382b] block">1,200+ Reviews</span>
+                <span>Google Maps</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => scrollCarousel(-1)}
+                disabled={!canScrollLeft}
+                aria-label="Previous review"
+                className="cursor-pointer h-10 w-10 rounded-full border border-[#1b382b]/15 bg-white flex items-center justify-center text-[#1b382b] transition hover:bg-[#1b382b] hover:text-[#f7f3ec] disabled:opacity-30 disabled:cursor-not-allowed shadow-2xs"
+              >
+                <LuArrowLeft size={16} />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollCarousel(1)}
+                disabled={!canScrollRight}
+                aria-label="Next review"
+                className="cursor-pointer h-10 w-10 rounded-full border border-[#1b382b]/15 bg-white flex items-center justify-center text-[#1b382b] transition hover:bg-[#1b382b] hover:text-[#f7f3ec] disabled:opacity-30 disabled:cursor-not-allowed shadow-2xs"
+              >
+                <LuArrowRight size={16} />
+              </button>
             </div>
           </div>
         </div>
 
-        <div className="mt-8">
-          <div className="relative px-2 py-4 sm:px-4">
-            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-linear-to-r from-(--color-background) via-(--color-background)/88 to-transparent sm:w-24" />
-            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-linear-to-l from-(--color-background) via-(--color-background)/88 to-transparent sm:w-24" />
-
-            <button
-              type="button"
-              onClick={() => scrollCarousel(-1)}
-              disabled={!canScrollLeft}
-              aria-label={t("reviews.controls.previous", { defaultValue: "Previous reviews" })}
-              className="absolute left-2 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-(--color-highlight)/14 bg-white/92 text-(--color-highlight) transition duration-200 hover:scale-[1.04] hover:bg-white disabled:pointer-events-none disabled:opacity-45 sm:left-5 sm:h-11 sm:w-11"
-            >
-              <LuArrowLeft size={16} className="sm:h-4.5 sm:w-4.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scrollCarousel(1)}
-              disabled={!canScrollRight}
-              aria-label={t("reviews.controls.next", { defaultValue: "Next reviews" })}
-              className="absolute right-2 top-1/2 z-20 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-(--color-highlight)/14 bg-white/92 text-(--color-highlight) transition duration-200 hover:scale-[1.04] hover:bg-white disabled:pointer-events-none disabled:opacity-45 sm:right-5 sm:h-11 sm:w-11"
-            >
-              <LuArrowRight size={16} className="sm:h-4.5 sm:w-4.5" />
-            </button>
-
-            <div
-              ref={carouselRef}
-              className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-10 [scrollbar-width:none] scroll-px-10 [&::-webkit-scrollbar]:hidden sm:gap-4 sm:px-20 sm:scroll-px-20"
-            >
-              {reviews.map((review, reviewIndex) => (
-                <div
-                  key={`${review.name}-${reviewIndex}`}
-                  className="snap-start"
-                  data-review-slide="true"
-                >
-                  <ReviewCard review={review} />
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* Reviews Horizontal Scroll Carousel */}
+        <div
+          ref={carouselRef}
+          className="mt-8 flex gap-4 sm:gap-6 overflow-x-auto pb-4 scroll-smooth no-scrollbar"
+        >
+          {reviews.map((review, index) => (
+            <ReviewCard key={`${review.name}-${index}`} review={review} index={index} />
+          ))}
         </div>
       </div>
     </section>

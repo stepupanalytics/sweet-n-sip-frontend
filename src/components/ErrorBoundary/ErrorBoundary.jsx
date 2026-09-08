@@ -31,9 +31,9 @@ class ErrorBoundary extends Component {
             aria-live="assertive"
           >
             <img
-              src="/belqees-logo.png"
-              alt="Belqees logo"
-              className="mx-auto h-16 w-16 rounded-full border-2 border-(--color-highlight)/20 object-cover shadow-sm sm:h-18 sm:w-18"
+              src="/61bcb6e4f68b4dd3a2fd59ae_Mima_Primary_Logo_Dark_Green-p-500.png"
+              alt="Mima logo"
+              className="mx-auto h-14 w-auto object-contain sm:h-16"
             />
 
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-(--color-highlight)/12 bg-(--color-background)/75 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-(--color-highlight)">

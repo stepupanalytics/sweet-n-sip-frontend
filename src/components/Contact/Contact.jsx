@@ -1,98 +1,149 @@
-import { LuMail, LuMapPin, LuPhone } from "react-icons/lu";
+import { useState } from "react";
+import { LuArrowUpRight, LuClock, LuMail, LuMapPin, LuPhone, LuSparkles } from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 import {
-  Restaurant_Address,
+  Mima_Locations,
   Restaurant_Email,
   Restaurant_KVK,
   Restaurant_Name,
-  Restaurant_Phone,
 } from "../../utils/constants";
+
+const locationCardDetails = [
+  {
+    id: "west",
+    name: "Mima | West",
+    address: "Jan Pieter Heijestraat 180",
+    postalCode: "1054 MN Amsterdam",
+    phone: "+31 20 237 3630",
+    phoneClean: "+3120 2373630",
+    email: "info@mimafood.nl",
+    mapsUrl: "https://maps.google.com/?q=Mima+West+Amsterdam",
+    image: "/mima-images/642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+    vibeTag: "West • Oud-West",
+    hours: "Monday - Sunday\n11.30 - 21.30",
+    highlight: "Daily Fresh Mezze & Sunlit Tables",
+  },
+  {
+    id: "depijp",
+    name: "Mima | De Pijp",
+    address: "Ceintuurbaan 326",
+    postalCode: "1075 GM Amsterdam",
+    phone: "+31 20 223 6980",
+    phoneClean: "+3120 2236980",
+    email: "info@mimafood.nl",
+    mapsUrl: "https://maps.google.com/?q=Mima+De+Pijp+Amsterdam",
+    image: "/mima-images/0e8f477e8f858732b95bd74b5e07a538.jpeg",
+    vibeTag: "De Pijp Quarter",
+    hours: "Monday - Sunday\n11.30 - 21.30",
+    highlight: "Warm Ambient Dining Room",
+  },
+  {
+    id: "zuidas",
+    name: "Mima | Zuidas",
+    address: "Arnold Schönberglaan 7",
+    postalCode: "1082 MJ Amsterdam",
+    phone: "+31 20 261 4879",
+    phoneClean: "+3120 2614879",
+    email: "info@mimafood.nl",
+    mapsUrl: "https://maps.google.com/?q=Mima+Zuidas+Amsterdam",
+    image: "/mima-images/642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+    vibeTag: "Financial Mile",
+    hours: "Monday - Sunday\n11.30 - 21.30",
+    highlight: "Quick Fresh Feasts & Express Lunch",
+  },
+];
 
 export default function Contact() {
   const { t } = useTranslation();
-  const displayRestaurantName = Restaurant_Name.replace(/\b\w/g, char => char.toUpperCase());
-  const contactDetails = [
-    {
-      id: "address",
-      label: t("contactSection.details.address"),
-      value: Restaurant_Address,
-      icon: <LuMapPin size={19} className="shrink-0 text-(--color-text-highlight)" />,
-      href: null,
-    },
-    {
-      id: "email",
-      label: t("contactSection.details.email"),
-      value: Restaurant_Email,
-      icon: <LuMail size={19} className="shrink-0 text-(--color-text-highlight)" />,
-      href: `mailto:${Restaurant_Email}`,
-    },
-    {
-      id: "phone",
-      label: t("contactSection.details.phone"),
-      value: Restaurant_Phone,
-      icon: <LuPhone size={19} className="shrink-0 text-(--color-text-highlight)" />,
-      href: `tel:${Restaurant_Phone}`,
-    },
-  ];
+  const [activeLocationIndex, setActiveLocationIndex] = useState(0);
 
   return (
     <section
       id="contact"
-      className="relative overflow-hidden bg-(--color-background) px-4 py-16 sm:px-6 lg:px-10"
+      className="relative overflow-hidden bg-[#f7f3ec] px-4 py-16 sm:px-6 sm:py-20 lg:px-10 lg:py-24 border-t border-[#1b382b]/8"
     >
-      <div className="pointer-events-none absolute inset-0 opacity-30">
-        <div className="absolute -left-20 top-8 h-48 w-48 rounded-full bg-(--color-text-highlight)/25 blur-3xl" />
-        <div className="absolute -right-20 bottom-16 h-56 w-56 rounded-full bg-(--color-highlight)/20 blur-3xl" />
-      </div>
+      <div className="mx-auto w-full max-w-7xl">
+        {/* Visual Header */}
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1b382b]/15 bg-[#1b382b]/5 px-3.5 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1b382b]">
+            <LuSparkles size={12} className="text-[#c96d53]" />
+            Locations • {Restaurant_Name}
+          </span>
 
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-8 sm:gap-10">
-        <div className="rounded-4xl border border-(--color-highlight)/15 bg-white/60 px-5 py-9 shadow-[0_20px_40px_rgba(87,16,32,0.12)] backdrop-blur-sm sm:px-8 sm:py-11 lg:px-12">
-          <div className="mx-auto max-w-3xl text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
-              {t("contactSection.kvkLabel")} {Restaurant_KVK}
-            </p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
-              {displayRestaurantName}
-            </h1>
-          </div>
-
-          <div className="mt-10 rounded-2xl border border-(--color-highlight)/10 bg-(--color-background)/55 px-5 py-6 sm:px-7">
-            <div className="grid gap-6 lg:grid-cols-3 lg:gap-0">
-              {contactDetails.map((detail, index) => (
-                <div
-                  key={detail.id}
-                  className={
-                    index === 0
-                      ? ""
-                      : "border-t border-(--color-highlight)/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
-                  }
-                >
-                  <p className="text-xl font-semibold text-(--color-text-main)">{detail.label}</p>
-                  {detail.href ? (
-                    <a
-                      href={detail.href}
-                      className="mt-3 inline-flex items-center gap-2.5 text-base text-(--color-text-main)/85 transition-colors duration-200 hover:text-(--color-highlight)"
-                    >
-                      {detail.icon}
-                      <span className="leading-relaxed">{detail.value}</span>
-                    </a>
-                  ) : (
-                    <p className="mt-3 inline-flex items-center gap-2.5 text-base text-(--color-text-main)/85">
-                      {detail.icon}
-                      <span className="leading-relaxed">{detail.value}</span>
-                    </p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
+          <h2 className="mt-3.5 font-editorial text-3xl sm:text-5xl lg:text-6xl font-light tracking-tight text-[#1b382b] leading-[1.08]">
+            Visit Us Across Amsterdam
+          </h2>
         </div>
 
-        <div className="overflow-hidden rounded-4xl border border-(--color-highlight)/15 bg-(--color-component-background) p-2.5 shadow-[0_20px_40px_rgba(87,16,32,0.16)] sm:p-3">
+        {/* 3 Visual Destination Image Cards */}
+        <div className="mt-8 sm:mt-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+          {locationCardDetails.map((loc, index) => {
+            const isSelected = activeLocationIndex === index;
+
+            return (
+              <div
+                key={loc.id}
+                onClick={() => setActiveLocationIndex(index)}
+                className={`group cursor-pointer overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between ${
+                  isSelected ? "border-[#1b382b]/40 ring-2 ring-[#c96d53]" : "border-[#1b382b]/10"
+                }`}
+              >
+                {/* Image Cover */}
+                <div className="relative aspect-[16/10] overflow-hidden bg-[#1b382b]">
+                  <img
+                    src={loc.image}
+                    alt={loc.name}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+
+                  <span className="absolute top-3 left-3 rounded-full bg-black/40 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#f7f3ec] backdrop-blur-md border border-white/20">
+                    {loc.vibeTag}
+                  </span>
+
+                  <span className="absolute top-3 right-3 rounded-full bg-[#c96d53] px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
+                    0{index + 1}
+                  </span>
+
+                  <div className="absolute bottom-3 left-3 right-3 text-white">
+                    <span className="font-editorial text-xl sm:text-2xl text-[#f2d5bb] font-normal block leading-tight">
+                      {loc.name}
+                    </span>
+                    <span className="text-[11px] text-white/85 font-light mt-0.5 block">
+                      {loc.highlight}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Quick Info & Actions */}
+                <div className="p-4 sm:p-5 flex items-center justify-between border-t border-[#1b382b]/8">
+                  <div className="text-xs text-[#19201c]/80 font-light">
+                    <p className="font-medium text-[#1b382b]">{loc.address}</p>
+                    <p className="text-[11px] text-[#19201c]/60">{loc.postalCode}</p>
+                  </div>
+
+                  <a
+                    href={loc.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={e => e.stopPropagation()}
+                    className="inline-flex items-center gap-1 rounded-full bg-[#1b382b]/8 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#1b382b] transition hover:bg-[#1b382b] hover:text-[#f7f3ec]"
+                  >
+                    <span>Maps</span>
+                    <LuArrowUpRight size={12} />
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Amsterdam Interactive Map Container */}
+        <div className="mt-8 sm:mt-12 overflow-hidden rounded-3xl border border-[#1b382b]/10 bg-white shadow-md p-2">
           <iframe
-            title={t("contactSection.mapTitle")}
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d137.82290104865834!2d4.929039401515451!3d52.35612633653054!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c6098a82590613%3A0xa353d9cde7b7f0f6!2zQmVscWVlcyBSZXN0YXVyYW50ICYgQ2FmZSDigJQg2YXYt9i52YUg2YjZg9in2YHZitmHINio2YTZgtmK2LM!5e1!3m2!1sen!2sin!4v1772705716230!5m2!1sen!2sin"
-            className="h-80 w-full rounded-[1.4rem] border-0 sm:h-100 lg:h-120"
+            title={t("contactSection.mapTitle", { defaultValue: "Mima Restaurant location map" })}
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d38978.43555231718!2d4.850406856037041!3d52.35515234988451!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c609e2cb039d99%3A0x6b82531e217596ad!2sMima!5e0!3m2!1sen!2snl!4v1710000000000!5m2!1sen!2snl"
+            className="h-64 sm:h-80 w-full rounded-2xl border-0"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allowFullScreen
