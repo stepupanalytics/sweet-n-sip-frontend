@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import {
   LuArrowRight,
   LuBike,
@@ -19,18 +19,10 @@ export default function OrderProcess({ navigateToSection }) {
   const { t } = useTranslation();
   const { cart, setFulfillmentType } = useCart();
 
-  // Sync state with CartContext fulfillment type
-  const [activeMode, setActiveMode] = useState(cart.fulfillment_type || "delivery");
-
-  useEffect(() => {
-    if (cart.fulfillment_type && cart.fulfillment_type !== activeMode) {
-      setActiveMode(cart.fulfillment_type);
-    }
-  }, [cart.fulfillment_type, activeMode]);
+  const activeMode = cart.fulfillment_type || "delivery";
 
   const handleModeSwitch = useCallback(
     mode => {
-      setActiveMode(mode);
       if (setFulfillmentType) {
         setFulfillmentType(mode);
       }

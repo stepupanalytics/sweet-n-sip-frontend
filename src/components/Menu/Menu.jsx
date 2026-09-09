@@ -63,26 +63,22 @@ export default function Menu() {
     });
   }
 
-  function openPdf() {
-    window.open("./belqees-menu.pdf", "_blank");
-  }
-
   return (
     <section
-      className="relative min-h-screen overflow-hidden bg-(--color-component-background) px-4 py-10 sm:px-6 sm:py-12 md:px-8 lg:px-10 lg:py-16"
+      className="relative min-h-screen overflow-hidden bg-(--color-component-background) px-3.5 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-10 lg:py-16"
       id="menu"
     >
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-20 top-14 h-64 w-64 rounded-full bg-(--color-text-highlight)/22 blur-3xl" />
+        <div className="absolute -left-20 top-14 h-48 w-48 sm:h-64 sm:w-64 rounded-full bg-(--color-text-highlight)/20 blur-3xl" />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl">
-        <header className="mx-auto mb-8 max-w-3xl text-center sm:mb-10">
-          <h1 className="text-sm font-semibold uppercase tracking-[0.24em] text-(--color-text-highlight) sm:text-base">
+        <header className="mx-auto mb-6 max-w-2xl text-center sm:mb-8 sm:max-w-4xl md:mb-10 md:max-w-5xl">
+          <h1 className="text-xs font-semibold uppercase tracking-[0.2em] text-(--color-text-highlight) sm:text-sm md:text-base sm:tracking-[0.24em]">
             {t("menu.eyebrow", { defaultValue: "Menu" })} {Restaurant_Name}
           </h1>
-          <h2 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
-            {t("menu.title", { defaultValue: "Menu" })}
+          <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-(--color-text-main) sm:mt-3 sm:text-3xl md:text-4xl lg:text-5xl leading-tight">
+            {t("menu.title", { defaultValue: "Mediterranean Classics, Crafted Fresh Daily" })}
           </h2>
         </header>
 
@@ -119,15 +115,6 @@ export default function Menu() {
           <div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
             <aside className="order-1 min-w-0 max-w-full sm:overflow-hidden lg:w-fit lg:overflow-visible">
               <div className="flex flex-nowrap gap-2.5 overflow-x-auto sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 lg:overflow-visible">
-                <button
-                  type="button"
-                  onClick={openPdf}
-                  className={
-                    "w-fit shrink-0 cursor-pointer rounded-xl border px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 sm:px-5 lg:w-full lg:shrink lg:rounded-2xl lg:px-4 lg:py-3 border-(--color-highlight)/14 bg-(--color-background)/55 text-(--color-text-main)/86 hover:border-(--color-highlight)/30 hover:bg-(--color-background) hover:text-(--color-highlight)"
-                  }
-                >
-                  {t("menu.tabs.open_pdf", { defaultValue: "Open PDF" })}
-                </button>
                 {categories.map(cat => {
                   const isActive = activeCategoryId === cat.id || activeCategoryId === cat.handle;
                   return (

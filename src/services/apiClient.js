@@ -1,10 +1,7 @@
-import {
-  Belqees_Backend_Url,
-  Belqees_Storefront_X_Publishable_Api_Key,
-} from "../utils/constants.js";
+import { Mima_Backend_Url, Mima_Storefront_X_Publishable_Api_Key } from "../utils/constants.js";
 
 export async function request(path, options = {}) {
-  const url = new URL(path, Belqees_Backend_Url);
+  const url = new URL(path, Mima_Backend_Url);
 
   if (options.params && typeof options.params === "object") {
     Object.entries(options.params).forEach(([key, value]) => {
@@ -19,8 +16,8 @@ export async function request(path, options = {}) {
     ...options.headers,
   };
 
-  if (Belqees_Storefront_X_Publishable_Api_Key) {
-    headers["x-publishable-api-key"] = Belqees_Storefront_X_Publishable_Api_Key;
+  if (Mima_Storefront_X_Publishable_Api_Key) {
+    headers["x-publishable-api-key"] = Mima_Storefront_X_Publishable_Api_Key;
   }
 
   const response = await fetch(url, {

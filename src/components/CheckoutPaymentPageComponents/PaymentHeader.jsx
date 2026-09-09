@@ -8,6 +8,7 @@ export default function PaymentHeader({
   requestedDate,
   requestedTime,
   errorMessage,
+  responsiveAlign = false,
 }) {
   const { t } = useTranslation();
   const refNum = displayId ? `#${displayId}` : orderId ? `#${orderId}` : "";
@@ -67,24 +68,30 @@ export default function PaymentHeader({
   }
 
   return (
-    <div className="text-center">
+    <div className={responsiveAlign ? "text-center md:text-left" : "text-center"}>
       <div
-        className={`mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full ${iconBg}`}
+        className={`mb-4 sm:mb-5 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl ${iconBg} ${
+          responsiveAlign ? "mx-auto md:mx-0" : "mx-auto"
+        }`}
       >
-        {icon}
+        <span className="[&>svg]:h-8 [&>svg]:w-8 sm:[&>svg]:h-10 sm:[&>svg]:w-10">{icon}</span>
       </div>
 
       <p
-        className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-1 text-xs font-bold uppercase tracking-wider ${badgeColor}`}
+        className={`inline-flex items-center gap-1.5 rounded-full border px-3 sm:px-4 py-0.5 sm:py-1 text-xs font-bold uppercase tracking-wider ${badgeColor}`}
       >
         {badgeText}
       </p>
 
-      <h1 className="mt-4 text-2xl font-bold tracking-tight text-(--color-text-main) sm:text-3xl lg:text-4xl">
+      <h1 className="mt-3 sm:mt-4 text-xl font-bold tracking-tight text-(--color-text-main) sm:text-2xl md:text-3xl lg:text-3xl">
         {title}
       </h1>
 
-      <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-(--color-text-main)/80 sm:text-base">
+      <p
+        className={`mt-2.5 sm:mt-3 text-xs sm:text-sm leading-relaxed text-(--color-text-main)/80 ${
+          responsiveAlign ? "mx-auto md:mx-0 max-w-xl" : "mx-auto max-w-xl"
+        }`}
+      >
         {subtitle}
       </p>
     </div>

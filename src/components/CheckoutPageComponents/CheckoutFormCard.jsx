@@ -33,15 +33,15 @@ export default function CheckoutFormCard({
   const isToday = formData.order_kind === "today";
 
   return (
-    <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 shadow-[0_16px_36px_rgba(87,16,32,0.06)] backdrop-blur-xs sm:p-7">
+    <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_16px_36px_rgba(27,56,43,0.06)] backdrop-blur-xs">
       {/* ── 1. Fulfillment Type Selection (Pickup vs Delivery) ── */}
       <div>
-        <div className="mb-3.5 flex items-center justify-between">
+        <div className="mb-3 sm:mb-3.5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
               {isDelivery ? <LuBike className="h-4 w-4" /> : <LuStore className="h-4 w-4" />}
             </div>
-            <h2 className="text-base font-bold text-(--color-text-main)">
+            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
               {t("checkout.fulfillmentType", { defaultValue: "Fulfillment Option" })}
             </h2>
           </div>
@@ -54,27 +54,27 @@ export default function CheckoutFormCard({
             id="checkout-fulfillment-delivery"
             type="button"
             onClick={() => handleFulfillmentTypeChange("delivery")}
-            className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+            className={`group flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 text-left transition duration-200 ${
               isDelivery
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-xs"
-                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35"
+                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(27,56,43,0.08)]"
+                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/35"
             }`}
           >
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2.5 sm:gap-3">
               <div
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                className={`mt-0.5 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg sm:rounded-xl transition-transform duration-200 group-hover:scale-105 ${
                   isDelivery
                     ? "bg-(--color-highlight) text-white"
                     : "bg-(--color-highlight)/10 text-(--color-highlight)"
                 }`}
               >
-                <LuBike className="h-4 w-4" />
+                <LuBike className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
               <div>
-                <div className="font-bold text-sm text-(--color-text-main)">
+                <div className="font-bold text-xs sm:text-sm text-(--color-text-main)">
                   {t("checkout.delivery", { defaultValue: "Delivery" })}
                 </div>
-                <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/60">
+                <p className="m-0 mt-0.5 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
                   {t("checkout.deliveryDesc", {
                     defaultValue: "Delivered directly to your door",
                   })}
@@ -82,7 +82,7 @@ export default function CheckoutFormCard({
               </div>
             </div>
             <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
                 isDelivery
                   ? "border-(--color-highlight) bg-(--color-highlight) text-white"
                   : "border-(--color-highlight)/30"
@@ -97,27 +97,27 @@ export default function CheckoutFormCard({
             id="checkout-fulfillment-pickup"
             type="button"
             onClick={() => handleFulfillmentTypeChange("pickup")}
-            className={`flex cursor-pointer items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+            className={`group flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 text-left transition duration-200 ${
               !isDelivery
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-xs"
-                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35"
+                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(27,56,43,0.08)]"
+                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/35"
             }`}
           >
-            <div className="flex items-start gap-3">
+            <div className="flex items-start gap-2.5 sm:gap-3">
               <div
-                className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                className={`mt-0.5 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg sm:rounded-xl transition-transform duration-200 group-hover:scale-105 ${
                   !isDelivery
                     ? "bg-(--color-highlight) text-white"
                     : "bg-(--color-highlight)/10 text-(--color-highlight)"
                 }`}
               >
-                <LuStore className="h-4 w-4" />
+                <LuStore className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </div>
               <div>
-                <div className="font-bold text-sm text-(--color-text-main)">
+                <div className="font-bold text-xs sm:text-sm text-(--color-text-main)">
                   {t("checkout.pickup", { defaultValue: "Pickup" })}
                 </div>
-                <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/60">
+                <p className="m-0 mt-0.5 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
                   {t("checkout.pickupDesc", {
                     defaultValue: "Collect your order at our restaurant",
                   })}
@@ -125,7 +125,7 @@ export default function CheckoutFormCard({
               </div>
             </div>
             <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
                 !isDelivery
                   ? "border-(--color-highlight) bg-(--color-highlight) text-white"
                   : "border-(--color-highlight)/30"
@@ -138,20 +138,20 @@ export default function CheckoutFormCard({
       </div>
 
       {/* Divider */}
-      <div className="my-5 border-t border-(--color-highlight)/10" />
+      <div className="my-4 sm:my-5 border-t border-(--color-highlight)/10" />
 
       {/* ── 2. Contact Information ── */}
       <div>
-        <div className="mb-3.5 flex items-center gap-2">
+        <div className="mb-3 sm:mb-3.5 flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
             <LuUser className="h-4 w-4" />
           </div>
-          <h2 className="text-base font-bold text-(--color-text-main)">
+          <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
             {t("checkout.contactInfo", { defaultValue: "Contact Information" })}
           </h2>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
           {/* Full Name */}
           <div>
             <label
@@ -175,8 +175,8 @@ export default function CheckoutFormCard({
                 aria-invalid={touched.name && !!validationErrors.name}
                 className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
                   touched.name && validationErrors.name
-                    ? "border-red-500 bg-red-500/5 focus:border-red-600"
-                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
+                    ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
+                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
                 }`}
               />
             </div>
@@ -210,8 +210,8 @@ export default function CheckoutFormCard({
                 aria-invalid={touched.phone && !!validationErrors.phone}
                 className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
                   touched.phone && validationErrors.phone
-                    ? "border-red-500 bg-red-500/5 focus:border-red-600"
-                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
+                    ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
+                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
                 }`}
               />
             </div>
@@ -245,8 +245,8 @@ export default function CheckoutFormCard({
                 aria-invalid={touched.email && !!validationErrors.email}
                 className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
                   touched.email && validationErrors.email
-                    ? "border-red-500 bg-red-500/5 focus:border-red-600"
-                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
+                    ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
+                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
                 }`}
               />
             </div>
@@ -258,21 +258,21 @@ export default function CheckoutFormCard({
       </div>
 
       {/* Divider */}
-      <div className="my-5 border-t border-(--color-highlight)/10" />
+      <div className="my-4 sm:my-5 border-t border-(--color-highlight)/10" />
 
       {/* ── 3. Delivery Address OR Pickup Details ── */}
       {isDelivery ? (
         <div>
-          <div className="mb-3.5 flex items-center gap-2">
+          <div className="mb-3 sm:mb-3.5 flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
               <LuMapPin className="h-4 w-4" />
             </div>
-            <h2 className="text-base font-bold text-(--color-text-main)">
+            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
               {t("checkout.deliveryDetails", { defaultValue: "Delivery Address" })}
             </h2>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-3">
             {/* Street & House Number */}
             <div className="sm:col-span-2">
               <label
@@ -298,8 +298,8 @@ export default function CheckoutFormCard({
                   aria-invalid={touched.address && !!validationErrors.address}
                   className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
                     touched.address && validationErrors.address
-                      ? "border-red-500 bg-red-500/5 focus:border-red-600"
-                      : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
+                      ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
+                      : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
                   }`}
                 />
               </div>
@@ -329,8 +329,8 @@ export default function CheckoutFormCard({
                 aria-invalid={touched.postal_code && !!validationErrors.postal_code}
                 className={`w-full rounded-xl border bg-(--color-component-background)/30 px-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
                   touched.postal_code && validationErrors.postal_code
-                    ? "border-red-500 bg-red-500/5 focus:border-red-600"
-                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background)"
+                    ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
+                    : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
                 }`}
               />
               {touched.postal_code && validationErrors.postal_code && (
@@ -345,12 +345,12 @@ export default function CheckoutFormCard({
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
               <LuStore className="h-4 w-4" />
             </div>
-            <h2 className="text-base font-bold text-(--color-text-main)">
+            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
               {t("checkout.pickupInfo", { defaultValue: "Pickup Location" })}
             </h2>
           </div>
 
-          <div className="rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-4">
+          <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3.5 sm:p-4">
             <p className="m-0 text-sm font-bold text-(--color-text-main)">
               {selectedLocationInfo?.name || "Mima Restaurant Amsterdam"}
             </p>
@@ -370,7 +370,7 @@ export default function CheckoutFormCard({
       )}
 
       {/* Order Notes (Always available) */}
-      <div className="mt-4">
+      <div className="mt-3.5 sm:mt-4">
         <label
           htmlFor="checkout-order_notes"
           className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
@@ -388,31 +388,31 @@ export default function CheckoutFormCard({
             })}
             value={formData.order_notes}
             onChange={handleInputChange}
-            className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background)"
+            className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
           />
         </div>
       </div>
 
       {/* Divider */}
-      <div className="my-5 border-t border-(--color-highlight)/10" />
+      <div className="my-4 sm:my-5 border-t border-(--color-highlight)/10" />
 
-      {/* ── 4. Order Timing / 15-Minute Slot Grid (No Boolean Toggle) ── */}
+      {/* ── 4. Order Timing / 15-Minute Slot Grid ── */}
       <div>
-        <div className="mb-3.5 flex items-center justify-between">
+        <div className="mb-3 sm:mb-3.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
               <LuCalendarDays className="h-4 w-4" />
             </div>
-            <h2 className="text-base font-bold text-(--color-text-main)">
+            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
               {t("checkout.orderScheduling", { defaultValue: "Order Date & Time" })}
             </h2>
           </div>
 
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider ${
               isToday
-                ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
-                : "border border-purple-600/30 bg-purple-500/12 text-purple-700 dark:text-purple-300"
+                ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-800"
+                : "border border-(--color-mima-terracotta)/30 bg-(--color-mima-terracotta)/12 text-(--color-mima-terracotta-dark)"
             }`}
           >
             <LuSparkles className="h-3 w-3" />
@@ -423,8 +423,8 @@ export default function CheckoutFormCard({
         </div>
 
         {/* Date & 15-Minute Slot Selectors */}
-        <div className="rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/25 p-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/25 p-3.5 sm:p-4">
+          <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
             {/* Date Input */}
             <div>
               <label
@@ -441,7 +441,7 @@ export default function CheckoutFormCard({
                 min={minSelectableDate}
                 value={formData.requested_date}
                 onChange={e => handleDateChange(e.target.value)}
-                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight)"
+                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:ring-2 focus:ring-(--color-highlight)/15"
               />
             </div>
 
@@ -460,7 +460,7 @@ export default function CheckoutFormCard({
                 value={formData.requested_time}
                 onChange={e => handleTimeChange(e.target.value)}
                 disabled={availableTimeSlots.length === 0}
-                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) disabled:cursor-not-allowed disabled:opacity-50"
+                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:ring-2 focus:ring-(--color-highlight)/15 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {availableTimeSlots.length === 0 ? (
                   <option value="">

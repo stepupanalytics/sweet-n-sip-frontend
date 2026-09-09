@@ -8,30 +8,62 @@ import {
   LuSearch,
   LuChevronRight,
   LuListOrdered,
+  LuPackage,
+  LuCheck,
+  LuCookingPot,
+  LuTruck,
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
 
-function getStatusBadgeStyle(status, canPay) {
+function getStatusBadgeConfig(status, canPay) {
   const s = (status || "").toLowerCase().replace(/_/g, "-");
   if (s === "accepted" || canPay) {
-    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+    return {
+      style: "border-emerald-600/30 bg-emerald-500/20 text-emerald-950",
+      dot: "bg-emerald-600",
+      icon: LuCheck,
+    };
   }
   if (s === "rejected") {
-    return "border border-red-500/30 bg-red-500/15 text-red-700 dark:text-red-300";
+    return {
+      style: "border-rose-600/30 bg-rose-500/20 text-rose-950",
+      dot: "bg-rose-600",
+      icon: null,
+    };
   }
   if (s === "cancelled") {
-    return "border border-stone-500/30 bg-stone-500/15 text-stone-700 dark:text-stone-300";
+    return {
+      style: "border-stone-400/40 bg-stone-200/90 text-stone-900",
+      dot: "bg-stone-500",
+      icon: null,
+    };
   }
   if (s === "ready-for-pickup" || s === "delivered" || s === "picked-up") {
-    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+    return {
+      style: "border-emerald-600/30 bg-emerald-500/20 text-emerald-950",
+      dot: "bg-emerald-600",
+      icon: LuCheck,
+    };
   }
   if (s === "out-for-delivery") {
-    return "border border-sky-500/30 bg-sky-500/15 text-sky-800 dark:text-sky-300";
+    return {
+      style: "border-sky-600/30 bg-sky-500/20 text-sky-950",
+      dot: "bg-sky-600",
+      icon: LuTruck,
+    };
   }
   if (s === "ready-for-delivery" || s === "preparing") {
-    return "border border-amber-500/30 bg-amber-500/15 text-amber-800 dark:text-amber-300";
+    return {
+      style: "border-amber-600/30 bg-amber-500/20 text-amber-950",
+      dot: "bg-amber-600",
+      icon: LuCookingPot,
+    };
   }
-  return "border border-(--color-highlight)/25 bg-(--color-highlight)/10 text-(--color-highlight)";
+  return {
+    style: "border-(--color-highlight)/30 bg-(--color-highlight)/15 text-(--color-highlight)",
+    dot: "bg-(--color-highlight)",
+    icon: null,
+  };
 }
 
 export default function OrdersSidebar({
@@ -43,19 +75,28 @@ export default function OrdersSidebar({
   const { t } = useTranslation();
 
   return (
-    <aside className="flex flex-col gap-4 rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 shadow-sm backdrop-blur-md sm:p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)]">
+    <aside className="flex flex-col gap-4 rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-4 sm:p-5 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)]">
       {/* Sidebar Header */}
-      <div className="flex items-center justify-between border-b border-(--color-highlight)/10 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-(--color-highlight)/10 text-(--color-highlight)">
+      <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3.5">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-(--color-highlight)/10 text-(--color-highlight) shadow-xs">
             <LuListOrdered className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-bold tracking-tight text-(--color-text-main) sm:text-base">
-              {t("trackOrder.activeOrdersTitle", { defaultValue: "Your Orders" })}
-            </h3>
-            <p className="text-[0.7rem] text-(--color-text-main)/60">
-              {orders.length} {orders.length === 1 ? "order" : "orders"}
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm sm:text-base font-bold tracking-tight text-(--color-text-main)">
+                {t("trackOrder.activeOrdersTitle", { defaultValue: "Your Orders" })}
+              </h3>
+              <span className="inline-flex items-center justify-center rounded-full bg-(--color-highlight)/15 px-2 py-0.5 text-[0.65rem] font-bold text-(--color-highlight)">
+                {orders.length}
+              </span>
+            </div>
+            <p className="text-[0.7rem] font-medium text-(--color-text-main)/60">
+              {orders.length === 1
+                ? t("trackOrder.singleOrderNotice", { defaultValue: "1 order in progress" })
+                : t("trackOrder.multipleOrdersNotice", {
+                    defaultValue: `${orders.length} orders in progress`,
+                  })}
             </p>
           </div>
         </div>
@@ -64,17 +105,15 @@ export default function OrdersSidebar({
           type="button"
           onClick={onSearchAnother}
           title={t("trackOrder.actionTrackAnother", { defaultValue: "Search Another Order" })}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/40 px-2.5 py-1.5 text-xs font-semibold text-(--color-highlight) transition hover:bg-(--color-highlight) hover:text-(--color-background)"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/60 px-3 py-1.5 text-xs font-bold text-(--color-highlight) shadow-2xs transition duration-200 hover:bg-(--color-highlight) hover:text-(--color-background) hover:shadow-xs active:scale-[0.98]"
         >
           <LuSearch className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">
-            {t("trackOrder.actionTrackAnother", { defaultValue: "Search" })}
-          </span>
+          <span>{t("trackOrder.actionTrackAnother", { defaultValue: "Search" })}</span>
         </button>
       </div>
 
       {/* Orders Scrollable List */}
-      <div className="flex flex-col gap-2.5 overflow-y-auto pr-1">
+      <div className="flex flex-col gap-3 overflow-y-auto pr-1 max-h-[60vh] sm:max-h-[65vh]">
         {orders.map((order, idx) => {
           const isSelected =
             selectedOrder &&
@@ -90,14 +129,17 @@ export default function OrdersSidebar({
             (order.operational_status === "created" && order.order_kind === "today") ||
             order.operational_status === "accepted";
           const items = Array.isArray(order.items) ? order.items : [];
+          const totalItemsCount = items.reduce((acc, it) => acc + (it.quantity || 1), 0);
           const itemsSummary = items
             .map(it => `${it.quantity}x ${it.title}`)
             .slice(0, 2)
             .join(", ");
 
-          const badgeClass = isSelected
-            ? "bg-(--color-highlight) text-(--color-background)"
-            : getStatusBadgeStyle(order.operational_status || order.status, canPay);
+          const badgeConfig = getStatusBadgeConfig(
+            order.operational_status || order.status,
+            canPay
+          );
+          const StatusIcon = badgeConfig.icon;
 
           return (
             <div
@@ -111,19 +153,19 @@ export default function OrdersSidebar({
                   onSelectOrder(order);
                 }
               }}
-              className={`group relative cursor-pointer rounded-2xl border p-3.5 text-left transition-all duration-200 sm:p-4 ${
+              className={`group relative cursor-pointer rounded-2xl p-4 text-left transition-all duration-200 border ${
                 isSelected
-                  ? "border-(--color-highlight) bg-(--color-highlight)/10 shadow-xs ring-1 ring-(--color-highlight)"
-                  : "border-(--color-highlight)/12 bg-(--color-component-background)/20 hover:border-(--color-highlight)/30 hover:bg-(--color-component-background)/40"
+                  ? "border-(--color-highlight) bg-(--color-component-background) shadow-sm"
+                  : "border-(--color-highlight)/15 bg-(--color-background) hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/30"
               }`}
             >
               {/* Header Row: Reference & Status */}
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-sm font-bold text-(--color-highlight)">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono text-sm font-bold tracking-tight text-(--color-text-main)">
                     #{displayId}
                   </span>
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-(--color-component-background)/60 px-2 py-0.5 text-[0.65rem] font-semibold text-(--color-text-main)/80">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-(--color-background) px-2.5 py-0.5 text-[0.65rem] font-bold text-(--color-text-main)/85 border border-(--color-highlight)/15">
                     {isDelivery ? (
                       <LuBike className="h-3 w-3 text-(--color-highlight)" />
                     ) : (
@@ -137,75 +179,87 @@ export default function OrdersSidebar({
                   </span>
                 </div>
 
+                {/* Status Pill Badge */}
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.65rem] font-bold ${badgeClass}`}
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[0.65rem] font-bold shadow-2xs ${badgeConfig.style}`}
                 >
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span
-                      className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${
-                        isSelected ? "bg-white" : "bg-current"
-                      }`}
-                    />
-                    <span
-                      className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
-                        isSelected ? "bg-white" : "bg-current"
-                      }`}
-                    />
-                  </span>
-                  <span className="truncate max-w-[90px]">
+                  {StatusIcon ? (
+                    <StatusIcon className="h-3 w-3 shrink-0" />
+                  ) : (
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span
+                        className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${badgeConfig.dot}`}
+                      />
+                      <span
+                        className={`relative inline-flex h-1.5 w-1.5 rounded-full ${badgeConfig.dot}`}
+                      />
+                    </span>
+                  )}
+                  <span className="truncate max-w-[95px]">
                     {meaning.label || order.operational_status?.replace(/-/g, " ") || "In Progress"}
                   </span>
                 </span>
               </div>
 
-              {/* Schedule row */}
-              <div className="mt-2 flex items-center gap-1.5 text-xs text-(--color-text-main)/75">
-                <LuCalendarDays className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
-                <span className="truncate">{order.requested_date || "Today"}</span>
+              {/* Schedule Info */}
+              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs font-medium text-(--color-text-main)/80">
+                <span className="inline-flex items-center gap-1.5">
+                  <LuCalendarDays className="h-3.5 w-3.5 text-(--color-highlight)" />
+                  <span>{order.requested_date || "Today"}</span>
+                </span>
                 {order.requested_time && (
                   <>
-                    <LuClock3 className="ml-1 h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
-                    <span>{order.requested_time}</span>
+                    <span className="text-(--color-text-main)/30">•</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <LuClock3 className="h-3.5 w-3.5 text-(--color-highlight)" />
+                      <span>{order.requested_time}</span>
+                    </span>
                   </>
                 )}
               </div>
 
               {/* Items summary */}
               {itemsSummary && (
-                <p className="m-0 mt-1 truncate text-[0.7rem] text-(--color-text-main)/60">
-                  {itemsSummary}
-                  {items.length > 2 && ` +${items.length - 2} more`}
-                </p>
+                <div className="mt-2 flex items-center gap-2 rounded-xl bg-(--color-background)/80 px-2.5 py-1.5 text-[0.7rem] text-(--color-text-main)/85 border border-(--color-highlight)/10">
+                  <LuPackage className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
+                  <span className="truncate flex-1 font-medium">{itemsSummary}</span>
+                  {totalItemsCount > 2 && (
+                    <span className="shrink-0 rounded-md bg-(--color-highlight)/15 px-1.5 py-0.5 text-[0.65rem] font-bold text-(--color-highlight)">
+                      +{totalItemsCount - 2}
+                    </span>
+                  )}
+                </div>
               )}
 
-              {/* Bottom total & select prompt */}
-              <div className="mt-2.5 flex items-center justify-between border-t border-(--color-highlight)/10 pt-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-mono text-xs font-bold text-(--color-text-main)">
+              {/* Bottom total & action */}
+              <div className="mt-3 flex items-center justify-between border-t border-(--color-highlight)/10 pt-2.5">
+                <div className="flex items-center gap-2">
+                  <span className="font-mono font-bold text-sm text-(--color-text-main)">
                     {formatEUR(order.total)}
                   </span>
                   {canPay && (
-                    <span className="inline-flex items-center gap-0.5 rounded bg-emerald-500/20 px-1.5 py-0.2 text-[0.65rem] font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-600/30 px-2 py-0.5 text-[0.65rem] font-bold text-amber-950">
                       <LuCreditCard className="h-2.5 w-2.5" />
                       <span>{t("trackOrder.actionPayNow", { defaultValue: "Pay" })}</span>
                     </span>
                   )}
                 </div>
 
-                <div
-                  className={`inline-flex items-center gap-0.5 text-xs font-semibold ${
-                    isSelected
-                      ? "text-(--color-highlight)"
-                      : "text-(--color-text-main)/50 group-hover:text-(--color-highlight)"
-                  }`}
-                >
-                  <span className="text-[0.7rem]">
-                    {isSelected
-                      ? t("trackOrder.liveBadge", { defaultValue: "Viewing" })
-                      : t("trackOrder.viewTracking", { defaultValue: "View" })}
-                  </span>
-                  <LuChevronRight className="h-3.5 w-3.5" />
-                </div>
+                {/* Selected vs Non-Selected Action Badge */}
+                {isSelected ? (
+                  <div className="inline-flex items-center gap-1.5 rounded-full bg-(--color-highlight) px-3 py-1 text-xs font-bold text-(--color-background) shadow-2xs">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+                    </span>
+                    <span>{t("trackOrder.liveBadge", { defaultValue: "Viewing" })}</span>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1 text-xs font-bold text-(--color-text-main)/60 transition group-hover:text-(--color-highlight) group-hover:translate-x-0.5">
+                    <span>{t("trackOrder.viewTracking", { defaultValue: "Track" })}</span>
+                    <LuChevronRight className="h-3.5 w-3.5" />
+                  </div>
+                )}
               </div>
             </div>
           );

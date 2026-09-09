@@ -46,10 +46,10 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
         : 0;
 
   return (
-    <div className="mx-auto mt-6 max-w-xl text-left">
-      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background) p-5 shadow-xs sm:p-6">
+    <div className="w-full text-left">
+      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
         {/* Header Grid: Order Ref, Fulfillment, Time */}
-        <div className="grid grid-cols-1 gap-4 border-b border-(--color-highlight)/10 pb-5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3.5 border-b border-(--color-highlight)/10 pb-4 sm:grid-cols-[0.9fr_1.1fr_1.5fr] sm:gap-4 sm:pb-5">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
               {t("paymentStep.orderReference", { defaultValue: "Order Reference" })}
@@ -81,12 +81,12 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
             <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
               {t("paymentStep.requestedTime", { defaultValue: "Requested Time" })}
             </span>
-            <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-(--color-text-main)">
-              <LuCalendarDays className="h-4 w-4 text-(--color-highlight)" />
+            <p className="m-0 mt-1 flex flex-wrap items-center gap-1.5 font-semibold text-(--color-text-main)">
+              <LuCalendarDays className="h-4 w-4 text-(--color-highlight) shrink-0" />
               <span>{requestedDate}</span>
               {requestedTime && (
                 <>
-                  <LuClock3 className="ml-1 h-4 w-4 text-(--color-highlight)" />
+                  <LuClock3 className="ml-1 h-4 w-4 text-(--color-highlight) shrink-0" />
                   <span>{requestedTime}</span>
                 </>
               )}

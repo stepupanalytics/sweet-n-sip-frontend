@@ -8,30 +8,62 @@ import {
   LuCreditCard,
   LuSearch,
   LuUtensils,
+  LuCheck,
+  LuCookingPot,
+  LuTruck,
+  LuPackage,
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
 
-function getStatusBadgeStyle(status, canPay) {
+function getStatusBadgeConfig(status, canPay) {
   const s = (status || "").toLowerCase().replace(/_/g, "-");
   if (s === "accepted" || canPay) {
-    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+    return {
+      style: "border-emerald-600/30 bg-emerald-500/20 text-emerald-950",
+      dot: "bg-emerald-600",
+      icon: LuCheck,
+    };
   }
   if (s === "rejected") {
-    return "border border-red-500/30 bg-red-500/15 text-red-700 dark:text-red-300";
+    return {
+      style: "border-rose-600/30 bg-rose-500/20 text-rose-950",
+      dot: "bg-rose-600",
+      icon: null,
+    };
   }
   if (s === "cancelled") {
-    return "border border-stone-500/30 bg-stone-500/15 text-stone-700 dark:text-stone-300";
+    return {
+      style: "border-stone-400/40 bg-stone-200/90 text-stone-900",
+      dot: "bg-stone-500",
+      icon: null,
+    };
   }
   if (s === "ready-for-pickup" || s === "delivered" || s === "picked-up") {
-    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300";
+    return {
+      style: "border-emerald-600/30 bg-emerald-500/20 text-emerald-950",
+      dot: "bg-emerald-600",
+      icon: LuCheck,
+    };
   }
   if (s === "out-for-delivery") {
-    return "border border-sky-500/30 bg-sky-500/15 text-sky-800 dark:text-sky-300";
+    return {
+      style: "border-sky-600/30 bg-sky-500/20 text-sky-950",
+      dot: "bg-sky-600",
+      icon: LuTruck,
+    };
   }
   if (s === "ready-for-delivery" || s === "preparing") {
-    return "border border-amber-500/30 bg-amber-500/15 text-amber-800 dark:text-amber-300";
+    return {
+      style: "border-amber-600/30 bg-amber-500/20 text-amber-950",
+      dot: "bg-amber-600",
+      icon: LuCookingPot,
+    };
   }
-  return "border border-(--color-highlight)/25 bg-(--color-highlight)/10 text-(--color-highlight)";
+  return {
+    style: "border-(--color-highlight)/30 bg-(--color-highlight)/15 text-(--color-highlight)",
+    dot: "bg-(--color-highlight)",
+    icon: null,
+  };
 }
 
 export default function ActiveOrdersList({
@@ -47,9 +79,14 @@ export default function ActiveOrdersList({
       {/* Header Banner */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--color-highlight)/12 pb-4">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-(--color-text-main) sm:text-2xl">
-            {t("trackOrder.activeOrdersTitle", { defaultValue: "Your Active Orders" })}
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-bold tracking-tight text-(--color-text-main) sm:text-2xl">
+              {t("trackOrder.activeOrdersTitle", { defaultValue: "Your Active Orders" })}
+            </h2>
+            <span className="inline-flex items-center justify-center rounded-full bg-(--color-highlight)/15 px-2.5 py-0.5 text-xs font-bold text-(--color-highlight)">
+              {orders.length}
+            </span>
+          </div>
           <p className="mt-1 text-xs text-(--color-text-main)/75 sm:text-sm">
             {t("trackOrder.activeOrdersSubtitle", {
               count: orders.length,
@@ -61,7 +98,7 @@ export default function ActiveOrdersList({
         <button
           type="button"
           onClick={onSearchAnother}
-          className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/60 px-3.5 py-1.5 text-xs font-bold text-(--color-highlight) shadow-2xs transition duration-200 hover:bg-(--color-highlight) hover:text-(--color-background) active:scale-[0.98] sm:text-sm"
         >
           <LuSearch className="h-3.5 w-3.5" />
           <span>{t("trackOrder.actionTrackAnother", { defaultValue: "Search Another" })}</span>
@@ -84,7 +121,11 @@ export default function ActiveOrdersList({
             .slice(0, 3)
             .join(", ");
           const moreCount = items.length > 3 ? items.length - 3 : 0;
-          const badgeClass = getStatusBadgeStyle(order.operational_status || order.status, canPay);
+          const badgeConfig = getStatusBadgeConfig(
+            order.operational_status || order.status,
+            canPay
+          );
+          const StatusIcon = badgeConfig.icon;
 
           return (
             <div
@@ -98,15 +139,15 @@ export default function ActiveOrdersList({
                   onSelectOrder(order);
                 }
               }}
-              className="group relative cursor-pointer rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 shadow-xs backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-highlight)/35 hover:shadow-[0_12px_28px_rgba(87,16,32,0.12)] sm:p-6"
+              className="group relative cursor-pointer rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-5 shadow-[0_12px_28px_rgba(27,56,43,0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/30 hover:shadow-[0_16px_36px_rgba(27,56,43,0.12)] sm:p-6"
             >
               {/* Top Row: Ref, Fulfillment & Status Badge */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--color-highlight)/10 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-base font-bold text-(--color-highlight)">
+                  <span className="font-mono text-base font-bold text-(--color-text-main)">
                     #{displayId}
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-(--color-component-background)/50 px-2.5 py-0.5 text-xs font-semibold text-(--color-text-main)/80">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-(--color-component-background)/60 px-2.5 py-0.5 text-xs font-bold text-(--color-text-main)/85 border border-(--color-highlight)/15">
                     {isDelivery ? (
                       <>
                         <LuBike className="h-3 w-3 text-(--color-highlight)" />
@@ -123,12 +164,20 @@ export default function ActiveOrdersList({
 
                 {/* Status Pill */}
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${badgeClass}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold shadow-2xs ${badgeConfig.style}`}
                 >
-                  <span className="relative flex h-2 w-2">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-current" />
-                  </span>
+                  {StatusIcon ? (
+                    <StatusIcon className="h-3.5 w-3.5 shrink-0" />
+                  ) : (
+                    <span className="relative flex h-2 w-2">
+                      <span
+                        className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-75 ${badgeConfig.dot}`}
+                      />
+                      <span
+                        className={`relative inline-flex h-2 w-2 rounded-full ${badgeConfig.dot}`}
+                      />
+                    </span>
+                  )}
                   <span>
                     {meaning.label || order.operational_status?.replace(/-/g, " ") || "In Progress"}
                   </span>
@@ -163,10 +212,13 @@ export default function ActiveOrdersList({
                   <span className="text-[0.7rem] font-semibold uppercase tracking-wider text-(--color-text-main)/60">
                     {t("paymentStep.itemsSummary", { defaultValue: "Items" })} ({items.length})
                   </span>
-                  <p className="m-0 mt-0.5 truncate text-xs text-(--color-text-main)/80 sm:text-sm">
-                    {itemsSummary}
-                    {moreCount > 0 && ` +${moreCount} more`}
-                  </p>
+                  <div className="mt-1 flex items-center gap-1.5 text-xs text-(--color-text-main)/85">
+                    <LuPackage className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
+                    <p className="m-0 truncate font-medium">
+                      {itemsSummary}
+                      {moreCount > 0 && ` +${moreCount} more`}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -176,11 +228,11 @@ export default function ActiveOrdersList({
                   <span className="text-xs text-(--color-text-main)/60">
                     {t("paymentStep.total", { defaultValue: "Total" })}:
                   </span>
-                  <span className="font-mono text-base font-bold text-(--color-highlight)">
+                  <span className="font-mono text-base font-bold text-(--color-text-main)">
                     {formatEUR(order.total)}
                   </span>
                   {canPay && (
-                    <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/15 px-2 py-0.5 text-[0.7rem] font-bold text-emerald-800 dark:text-emerald-300">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-600/30 px-2.5 py-0.5 text-[0.7rem] font-bold text-amber-950">
                       <LuCreditCard className="h-3 w-3" />
                       <span>{t("trackOrder.actionPayNow", { defaultValue: "Ready to Pay" })}</span>
                     </span>
@@ -202,7 +254,7 @@ export default function ActiveOrdersList({
         <button
           type="button"
           onClick={onSearchAnother}
-          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40 active:scale-[0.99] sm:w-auto"
         >
           <LuSearch className="h-4 w-4" />
           <span>
@@ -214,7 +266,7 @@ export default function ActiveOrdersList({
           <button
             type="button"
             onClick={onGoToMenu}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40 active:scale-[0.99] sm:w-auto"
           >
             <LuUtensils className="h-4 w-4" />
             <span>{t("trackOrder.browseMenu", { defaultValue: "Browse Menu" })}</span>

@@ -30,10 +30,10 @@ export default function CheckoutOrderSummary({
   const isDelivery = fulfillmentType === "delivery";
 
   return (
-    <aside className="h-fit space-y-4 lg:sticky lg:top-28">
-      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 shadow-[0_16px_36px_rgba(87,16,32,0.06)] backdrop-blur-xs sm:p-6">
-        <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3.5">
-          <h2 className="text-base font-bold text-(--color-text-main)">
+    <aside className="h-fit space-y-3.5 sm:space-y-4 lg:sticky lg:top-24 xl:top-28">
+      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-5 md:p-6 shadow-[0_16px_36px_rgba(27,56,43,0.06)] backdrop-blur-xs">
+        <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3 sm:pb-3.5">
+          <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
             {t("checkout.orderSummary", { defaultValue: "Order Summary" })}
           </h2>
           <button
@@ -48,7 +48,7 @@ export default function CheckoutOrderSummary({
         </div>
 
         {/* Fulfillment & Timing Quick Overview */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/30 px-3 py-2 text-xs">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/30 px-3 py-2 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-(--color-text-main)">
             {isDelivery ? (
               <LuBike className="h-3.5 w-3.5 text-(--color-highlight)" />
@@ -65,7 +65,7 @@ export default function CheckoutOrderSummary({
             <div className="flex items-center gap-1.5 text-(--color-text-main)/80 font-medium">
               <LuCalendarDays className="h-3.5 w-3.5 text-(--color-highlight)" />
               <span>{requestedDate}</span>
-              <LuClock3 className="ml-1 h-3.5 w-3.5 text-(--color-highlight)" />
+              <LuClock3 className="ml-0.5 sm:ml-1 h-3.5 w-3.5 text-(--color-highlight)" />
               <span>{requestedTime}</span>
             </div>
           )}
@@ -95,17 +95,17 @@ export default function CheckoutOrderSummary({
         )}
 
         {/* Cart Items List */}
-        <ul className="m-0 max-h-64 list-none divide-y divide-(--color-highlight)/8 overflow-y-auto p-0 py-1 [scrollbar-width:thin]">
+        <ul className="m-0 max-h-56 sm:max-h-64 list-none divide-y divide-(--color-highlight)/8 overflow-y-auto p-0 py-1 [scrollbar-width:thin]">
           {cart.items.map(item => {
             const isUnavailable = unavailableVariantIds.includes(item.variant_id);
             return (
               <li
                 key={item.variant_id}
-                className={`flex items-center justify-between py-2 text-sm ${
+                className={`flex items-center justify-between py-2 text-xs sm:text-sm ${
                   isUnavailable ? "bg-amber-500/5 rounded-lg px-1.5" : ""
                 }`}
               >
-                <div className="min-w-0 pr-3">
+                <div className="min-w-0 pr-2 sm:pr-3">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <p className="m-0 truncate font-semibold text-(--color-text-main)">
                       <span className="text-(--color-highlight)">{item.quantity}x</span>{" "}
@@ -120,7 +120,7 @@ export default function CheckoutOrderSummary({
                       </span>
                     )}
                   </div>
-                  <p className="m-0 text-xs text-(--color-text-main)/60">
+                  <p className="m-0 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
                     {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                   </p>
                 </div>
@@ -133,7 +133,7 @@ export default function CheckoutOrderSummary({
         </ul>
 
         {/* Price Breakdown */}
-        <div className="space-y-1.5 border-t border-(--color-highlight)/12 pt-3 text-sm">
+        <div className="space-y-1.5 border-t border-(--color-highlight)/12 pt-3 text-xs sm:text-sm">
           <div className="flex justify-between text-(--color-text-main)/75">
             <span>{t("checkout.subtotal", { defaultValue: "Subtotal" })}</span>
             <span className="font-semibold text-(--color-text-main)">{formatEur(subtotal)}</span>
@@ -146,7 +146,7 @@ export default function CheckoutOrderSummary({
               </span>
             </div>
           )}
-          <div className="flex items-center justify-between border-t border-(--color-highlight)/12 pt-2.5 text-base font-bold text-(--color-highlight)">
+          <div className="flex items-center justify-between border-t border-(--color-highlight)/12 pt-2.5 text-sm sm:text-base font-bold text-(--color-highlight)">
             <span>{t("checkout.estimatedTotal", { defaultValue: "Estimated Total" })}</span>
             <span>{formatEur(subtotal)}</span>
           </div>
@@ -161,13 +161,13 @@ export default function CheckoutOrderSummary({
         </p>
 
         {/* Desktop Submit Button */}
-        <div className="mt-5 hidden lg:block">
+        <div className="mt-4 sm:mt-5 hidden lg:block">
           <button
             id="checkout-submit-btn"
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting || hasUnavailableItems}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isSubmitting ? (
               <>
@@ -191,12 +191,12 @@ export default function CheckoutOrderSummary({
       </div>
 
       {/* Restaurant Badge & Security Assurance */}
-      <div className="rounded-2xl border border-(--color-highlight)/10 bg-(--color-component-background)/35 p-3 text-center text-xs text-(--color-text-main)/70">
+      <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/10 bg-(--color-component-background)/35 p-3 text-center text-xs text-(--color-text-main)/70">
         <p className="m-0 font-semibold uppercase tracking-wider text-(--color-highlight)">
           {Restaurant_Name}
         </p>
         <p className="m-0 mt-0.5">
-          Authentic Yemeni Cuisine • Prepared Fresh • Safe & Secure Checkout
+          Authentic Mediterranean Cuisine • Prepared Fresh • Safe & Secure Checkout
         </p>
       </div>
     </aside>

@@ -5,7 +5,7 @@ export default function PageLoader({ text = "Loading..." }) {
     <div
       role="status"
       aria-live="polite"
-      className="relative isolate flex min-h-[70vh] flex-col items-center justify-center overflow-hidden bg-(--color-background) px-4 py-16 text-(--color-text-main)"
+      className="relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-(--color-background) px-4 py-16 text-(--color-text-main)"
     >
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(234,140,37,0.1),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(87,16,32,0.1),transparent_40%)]" />

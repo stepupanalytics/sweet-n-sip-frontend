@@ -515,7 +515,7 @@
   },
   "menu": {
     "eyebrow": "Menu",
-    "title": "Jemenitische klassiekers, vers bereid elke dag",
+    "title": "Mediterraanse klassiekers, vers bereid elke dag",
     "unavailable": "Niet beschikbaar",
     "item_unavailable": "Dit gerecht is momenteel niet beschikbaar",
     "remove_from_cart": "Verwijderen uit winkelwagen",
@@ -823,7 +823,7 @@
     "submitScheduled": "Geplande bestelling plaatsen",
     "submitting": "Bestelling verwerken...",
     "emptyCartTitle": "Uw winkelwagen is leeg",
-    "emptyCartDesc": "U heeft nog geen gerechten in uw winkelwagen. Bekijk onze authentieke Jemenitische menukaart en voeg uw favoriete gerechten toe.",
+    "emptyCartDesc": "U heeft nog geen gerechten in uw winkelwagen. Bekijk onze authentieke Mediterraanse menukaart en voeg uw favoriete gerechten toe.",
     "exploreMenu": "Bekijk menukaart",
     "backToHome": "Terug naar startpagina",
     "validation": {

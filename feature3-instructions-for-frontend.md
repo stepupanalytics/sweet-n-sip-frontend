@@ -26,7 +26,7 @@ x-publishable-api-key: pk_...
 ```
 
 - **Header Name:** `x-publishable-api-key`
-- **Source:** Defined in your frontend constants / env (e.g. `VITE_MEDUSA_PUBLISHABLE_KEY` or `Belqees_Storefront_X_Publishable_Api_Key`).
+- **Source:** Defined in your frontend constants / env (e.g. `VITE_MEDUSA_PUBLISHABLE_KEY` or `Mima_Storefront_X_Publishable_Api_Key`).
 - **Base URL (Local):** `http://localhost:9000`
 - **Guest Auth:** No login, cookies, or JWT required for browsing.
 

@@ -46,9 +46,9 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 shadow-[0_16px_36px_rgba(87,16,32,0.08)] backdrop-blur-md sm:p-8">
+      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md sm:p-8">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-full bg-(--color-highlight)/10 text-(--color-highlight)">
+          <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-(--color-highlight)/10 text-(--color-highlight) shadow-xs">
             <LuSearch className="h-7 w-7" />
           </div>
           <h2 className="text-xl font-bold tracking-tight text-(--color-text-main) sm:text-2xl">
@@ -67,9 +67,9 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
           <button
             type="button"
             onClick={() => handleTabChange("order_id")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 font-semibold transition ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-semibold transition duration-200 ${
               activeTab === "order_id"
-                ? "bg-(--color-highlight) text-(--color-background) shadow-xs"
+                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(27,56,43,0.18)]"
                 : "text-(--color-text-main)/75 hover:text-(--color-highlight)"
             }`}
           >
@@ -79,9 +79,9 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
           <button
             type="button"
             onClick={() => handleTabChange("email")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 font-semibold transition ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-semibold transition duration-200 ${
               activeTab === "email"
-                ? "bg-(--color-highlight) text-(--color-background) shadow-xs"
+                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(27,56,43,0.18)]"
                 : "text-(--color-text-main)/75 hover:text-(--color-highlight)"
             }`}
           >
@@ -91,9 +91,9 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
           <button
             type="button"
             onClick={() => handleTabChange("phone")}
-            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2 font-semibold transition ${
+            className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-semibold transition duration-200 ${
               activeTab === "phone"
-                ? "bg-(--color-highlight) text-(--color-background) shadow-xs"
+                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(27,56,43,0.18)]"
                 : "text-(--color-text-main)/75 hover:text-(--color-highlight)"
             }`}
           >
@@ -106,7 +106,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
         {(validationError || error) && (
           <div
             role="alert"
-            className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 p-3 text-xs text-red-800 dark:text-red-300"
+            className="mb-4 flex items-start gap-2.5 rounded-2xl border border-red-500/25 bg-red-500/10 p-3 text-xs text-red-800 dark:text-red-300 shadow-xs"
           >
             <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
             <p className="m-0 leading-relaxed font-medium">
@@ -155,7 +155,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
                           defaultValue: "e.g. +31612345678",
                         })
                 }
-                className="w-full rounded-2xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 px-4 py-3 text-sm text-(--color-text-main) placeholder:text-(--color-text-main)/40 outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background)"
+                className="w-full rounded-2xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 px-4 py-3.5 text-sm text-(--color-text-main) placeholder:text-(--color-text-main)/40 outline-none transition duration-200 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
               />
             </div>
           </div>
@@ -164,16 +164,16 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
             id="track-order-submit-btn"
             type="submit"
             disabled={isLoading}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) py-3.5 text-sm font-bold text-(--color-background) shadow-[0_10px_22px_rgba(87,16,32,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(87,16,32,0.32)] disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isLoading ? (
               <>
-                <LuLoaderCircle className="h-4 w-4 animate-spin" />
+                <LuLoaderCircle className="h-5 w-5 animate-spin" />
                 <span>{t("trackOrder.searching", { defaultValue: "Searching..." })}</span>
               </>
             ) : (
               <>
-                <LuSearch className="h-4 w-4" />
+                <LuSearch className="h-5 w-5" />
                 <span>{t("trackOrder.searchBtn", { defaultValue: "Track Order" })}</span>
               </>
             )}

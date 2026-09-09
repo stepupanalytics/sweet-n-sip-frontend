@@ -521,7 +521,7 @@
   },
   "menu": {
     "eyebrow": "Menu",
-    "title": "Yemeni Classics, Crafted Fresh Daily",
+    "title": "Mediterranean Classics, Crafted Fresh Daily",
     "unavailable": "Unavailable",
     "item_unavailable": "This dish is currently unavailable",
     "remove_from_cart": "Remove from cart",
@@ -829,7 +829,7 @@
     "submitScheduled": "Submit Scheduled Order",
     "submitting": "Processing your order...",
     "emptyCartTitle": "Your cart is empty",
-    "emptyCartDesc": "You don't have any items in your cart yet. Explore our authentic Yemeni menu and add your favorite dishes to start checking out.",
+    "emptyCartDesc": "You don't have any items in your cart yet. Explore our authentic Mediterranean menu and add your favorite dishes to start checking out.",
     "exploreMenu": "Explore Menu",
     "backToHome": "Return to Home",
     "validation": {

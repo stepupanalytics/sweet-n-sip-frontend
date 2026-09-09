@@ -114,8 +114,8 @@ function SchedulePanel({ cart }) {
         <span
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider ${
             isOrderToday
-              ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-400"
-              : "border border-purple-600/30 bg-purple-500/12 text-purple-700 dark:text-purple-300"
+              ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-800"
+              : "border border-(--color-mima-terracotta)/30 bg-(--color-mima-terracotta)/12 text-(--color-mima-terracotta-dark)"
           }`}
         >
           <LuSparkles className="h-3 w-3" />
@@ -210,7 +210,7 @@ function FloatingCartBtn() {
       type="button"
       aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} items` : ""}`}
       onClick={openCart}
-      className="fixed bottom-6 right-6 z-70 flex cursor-pointer items-center gap-2 rounded-full border-none bg-(--color-highlight) px-5 py-4 text-(--color-background) shadow-[0_8px_28px_rgba(87,16,32,0.38),0_2px_8px_rgba(87,16,32,0.2)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(87,16,32,0.45)]"
+      className="fixed bottom-6 right-6 z-70 flex cursor-pointer items-center gap-2 rounded-full border-none bg-(--color-highlight) px-5 py-4 text-(--color-background) shadow-[0_8px_28px_rgba(27,56,43,0.35),0_2px_8px_rgba(27,56,43,0.18)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(27,56,43,0.45)]"
     >
       <LuShoppingCart className="h-6 w-6 shrink-0" />
       {itemCount > 0 && (
@@ -288,7 +288,7 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label={t("cart.title", { defaultValue: "Your cart" })}
-        className={`fixed bottom-0 right-0 top-0 z-90 flex w-full max-w-[420px] flex-col bg-(--color-background) shadow-[-8px_0_32px_rgba(87,16,32,0.18)] transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        className={`fixed bottom-0 right-0 top-0 z-90 flex w-full max-w-[420px] flex-col bg-(--color-background) shadow-[-8px_0_32px_rgba(27,56,43,0.15)] transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
@@ -439,7 +439,7 @@ export default function CartDrawer() {
                 closeCart();
                 navigate("/checkout");
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(87,16,32,0.35)] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(27,56,43,0.32)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
             >
               {t("cart.checkout", { defaultValue: "Proceed to Checkout" })}
               <LuArrowRight className="h-5 w-5 shrink-0" />

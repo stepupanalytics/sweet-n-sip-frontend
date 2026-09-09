@@ -338,32 +338,32 @@ export default function TrackOrderPage({ navigateToSection }) {
     selectedOrder && !isTerminalStatus(selectedOrder.operational_status || selectedOrder.status);
 
   return (
-    <main className="relative isolate min-h-[85vh] overflow-hidden bg-(--color-background) py-10 text-(--color-text-main) sm:py-14">
-      {/* Ambient Background Glow */}
+    <main className="relative isolate min-h-[85vh] overflow-hidden bg-(--color-background) py-8 sm:py-12 lg:py-14 text-(--color-text-main)">
+      {/* Ambient Background Glow with Mima Palette */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(234,140,37,0.12),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(87,16,32,0.14),transparent_40%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(27,56,43,0.1),transparent_40%)]" />
         <div className="absolute inset-x-0 top-0 h-72 bg-linear-to-b from-(--color-component-background)/45 to-transparent" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
         {/* Page Title & Live Sync Badge */}
-        <header className="mb-10 text-center">
+        <header className="mb-8 sm:mb-10 text-center">
           <div className="inline-flex flex-wrap items-center justify-center gap-2">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/25 bg-(--color-highlight)/10 px-4 py-1 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
+            <p className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/20 bg-(--color-highlight)/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
               {t("trackOrder.badge", { defaultValue: "Live Order Tracking" })}
             </p>
 
             {isCurrentOrderActive && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-950 shadow-2xs">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
                 </span>
                 <span>
                   {t("trackOrder.liveUpdatesActive", { defaultValue: "Live updates active" })}
                 </span>
                 {lastPolledAt && (
-                  <span className="text-[0.65rem] text-emerald-700/75 dark:text-emerald-300/75">
+                  <span className="text-[0.65rem] font-semibold text-emerald-900/80">
                     •{" "}
                     {lastPolledAt.toLocaleTimeString([], {
                       hour: "2-digit",
@@ -376,10 +376,10 @@ export default function TrackOrderPage({ navigateToSection }) {
             )}
           </div>
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
             {t("trackOrder.title", { defaultValue: "Track Your Order" })}
           </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-(--color-text-main)/75 sm:text-base">
+          <p className="mx-auto mt-2 sm:mt-3 max-w-xl text-xs sm:text-base leading-relaxed text-(--color-text-main)/75">
             {t("trackOrder.subtitle", {
               defaultValue:
                 "View live kitchen updates, preparation status, and delivery progress for your order.",
@@ -389,7 +389,7 @@ export default function TrackOrderPage({ navigateToSection }) {
 
         {/* Content View */}
         {loading ? (
-          <div className="mx-auto max-w-xl rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-12 text-center shadow-md backdrop-blur-md">
+          <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 sm:p-12 text-center shadow-[0_24px_48px_rgba(27,56,43,0.08)] backdrop-blur-md">
             <LuLoaderCircle className="mx-auto h-10 w-10 animate-spin text-(--color-highlight)" />
             <p className="mt-4 text-sm font-semibold text-(--color-text-main)/80">
               {t("trackOrder.searching", { defaultValue: "Loading orders..." })}
@@ -397,7 +397,7 @@ export default function TrackOrderPage({ navigateToSection }) {
           </div>
         ) : activeOrders.length > 0 && !showLookupForm ? (
           /* Master-Detail 2-Column Layout: Left Sidebar + Right Tracking Details */
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-8">
+          <div className="grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-12 lg:gap-8 items-start">
             {/* Left Column: Orders Sidebar */}
             <div className="lg:col-span-4 xl:col-span-4">
               <OrdersSidebar
@@ -409,7 +409,7 @@ export default function TrackOrderPage({ navigateToSection }) {
             </div>
 
             {/* Right Column: Order Tracking Details */}
-            <div className="lg:col-span-8 xl:col-span-8 space-y-6">
+            <div className="lg:col-span-8 xl:col-span-8 space-y-5 sm:space-y-6">
               {selectedOrder ? (
                 <>
                   {/* 1. Live Progress Stepper & Dynamic Context Cards */}
@@ -425,7 +425,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                       id="track-order-refresh-btn"
                       onClick={handleRefreshStatus}
                       disabled={refreshing}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(87,16,32,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(87,16,32,0.32)] disabled:opacity-50 sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
                     >
                       <LuRefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
                       <span>
@@ -437,7 +437,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                       type="button"
                       id="track-another-order-btn"
                       onClick={handleOpenSearchForm}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40 active:scale-[0.99] sm:w-auto"
                     >
                       <LuSearch className="h-4 w-4" />
                       <span>
@@ -450,7 +450,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                     <button
                       type="button"
                       onClick={handleGoToMenu}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40 active:scale-[0.99] sm:w-auto"
                     >
                       <LuUtensils className="h-4 w-4" />
                       <span>{t("trackOrder.browseMenu", { defaultValue: "Browse Menu" })}</span>
@@ -458,7 +458,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                   </div>
                 </>
               ) : (
-                <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 text-center">
+                <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 text-center shadow-[0_16px_32px_rgba(27,56,43,0.06)]">
                   <p className="text-sm text-(--color-text-main)/80">
                     Select an order from the list on the left to view tracking details.
                   </p>

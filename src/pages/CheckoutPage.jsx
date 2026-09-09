@@ -396,42 +396,42 @@ export default function CheckoutPage({ navigateToSection }) {
   const isScheduled = formData.order_kind === "scheduled";
 
   return (
-    <main className="relative isolate overflow-hidden bg-(--color-background) py-8 text-(--color-text-main) sm:py-10">
-      {/* Background Ambience */}
+    <main className="relative isolate overflow-hidden bg-(--color-background) py-6 sm:py-8 md:py-10 text-(--color-text-main)">
+      {/* Background Ambience with Mima Palette */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_15%,rgba(234,140,37,0.1),transparent_32%),radial-gradient(circle_at_88%_85%,rgba(87,16,32,0.1),transparent_42%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_15%,rgba(201,109,83,0.1),transparent_32%),radial-gradient(circle_at_88%_85%,rgba(27,56,43,0.09),transparent_42%)]" />
         <div className="absolute inset-x-0 top-0 h-64 bg-linear-to-b from-(--color-component-background)/35 to-transparent" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-10">
         {/* Focused Checkout Header */}
-        <header className="mb-6">
-          <div className="flex items-center justify-between gap-4 border-b border-(--color-highlight)/12 pb-4">
+        <header className="mb-5 sm:mb-6">
+          <div className="flex items-center justify-between gap-3 border-b border-(--color-highlight)/12 pb-3.5 sm:pb-4">
             <button
               type="button"
               onClick={handleReturnHome}
-              className="flex cursor-pointer items-center gap-2.5 transition hover:opacity-90"
+              className="flex cursor-pointer items-center gap-2 sm:gap-2.5 transition hover:opacity-90"
               aria-label="Return to home"
             >
               <img
                 src="/61bcb6e4f68b4dd3a2fd59ae_Mima_Primary_Logo_Dark_Green-p-500.png"
                 alt="Mima"
-                className="h-9 w-auto object-contain"
+                className="h-8 sm:h-9 w-auto object-contain"
               />
               <span className="text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
                 Mima
               </span>
             </button>
 
-            <div className="flex items-center gap-3 sm:gap-5">
-              <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700">
+            <div className="flex items-center gap-2.5 sm:gap-4">
+              <div className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/20 bg-(--color-highlight)/8 px-3 py-1 text-xs font-semibold text-(--color-highlight)">
                 <LuShieldCheck className="h-3.5 w-3.5" />
                 <span>Secure Checkout</span>
               </div>
               <button
                 type="button"
                 onClick={handleGoToMenu}
-                className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
               >
                 <LuArrowLeft className="h-3.5 w-3.5" />
                 <span>{t("checkout.exploreMenu", { defaultValue: "Return to Menu" })}</span>
@@ -439,12 +439,12 @@ export default function CheckoutPage({ navigateToSection }) {
             </div>
           </div>
 
-          <div className="mt-4 flex items-center justify-between">
+          <div className="mt-3.5 sm:mt-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/18 bg-(--color-background)/80 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
                 <span>{t("checkout.step1Badge", { defaultValue: "Step 1 of 2" })}</span>
               </div>
-              <h1 className="mt-1 text-xl font-bold tracking-tight text-(--color-text-main) sm:text-2xl">
+              <h1 className="mt-1 text-lg font-bold tracking-tight text-(--color-text-main) sm:text-xl md:text-2xl">
                 {t("checkout.step1Title", { defaultValue: "Contact & Delivery Details" })}
               </h1>
             </div>
@@ -456,7 +456,7 @@ export default function CheckoutPage({ navigateToSection }) {
           <div
             id="checkout-error-banner"
             role="alert"
-            className="mb-6 flex items-start gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 p-3.5 text-sm text-red-800 shadow-sm"
+            className="mb-5 sm:mb-6 flex items-start gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs sm:text-sm text-red-800 shadow-xs"
           >
             <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
             <div className="flex-1">
@@ -467,7 +467,7 @@ export default function CheckoutPage({ navigateToSection }) {
         )}
 
         {/* Layout: Form on left, Summary Sidebar on right */}
-        <div className="grid gap-6 lg:grid-cols-[1.3fr_0.7fr] xl:gap-8">
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1.25fr_0.75fr] xl:gap-8">
           {/* Step 1 Form — Unified Compact Card */}
           <form id="checkout-step1-form" onSubmit={handleSubmit} noValidate className="space-y-4">
             <CheckoutFormCard
@@ -485,12 +485,12 @@ export default function CheckoutPage({ navigateToSection }) {
             />
 
             {/* Mobile Submit Button inside form */}
-            <div className="block lg:hidden">
+            <div className="block lg:hidden pt-1">
               <button
                 id="checkout-submit-btn-mobile"
                 type="submit"
                 disabled={isSubmitting || hasUnavailableItems}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(87,16,32,0.28)] transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
                   <>
