@@ -44,11 +44,7 @@ export default function Strip2() {
             className="group flex items-center gap-3 rounded-full bg-white/10 px-3.5 py-1.5 backdrop-blur-md border border-white/15 shrink-0 transition-transform hover:scale-105"
           >
             <div className="h-8 w-8 overflow-hidden rounded-full border border-white/30 shrink-0">
-              <img
-                src={item.image}
-                alt={item.title}
-                className="h-full w-full object-cover"
-              />
+              <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
             </div>
             <span className="font-editorial text-sm sm:text-base text-[#f7f3ec] font-normal whitespace-nowrap">
               {item.title}

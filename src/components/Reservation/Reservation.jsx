@@ -1,7 +1,24 @@
 import { useMemo, useState } from "react";
-import { LuCalendarDays, LuCheck, LuChevronDown, LuClock3, LuHeart, LuMail, LuMapPin, LuPhone, LuSparkles, LuUsers, LuUtensils } from "react-icons/lu";
+import {
+  LuCalendarDays,
+  LuCheck,
+  LuChevronDown,
+  LuClock3,
+  LuHeart,
+  LuMail,
+  LuMapPin,
+  LuPhone,
+  LuSparkles,
+  LuUsers,
+  LuUtensils,
+} from "react-icons/lu";
 import { useTranslation } from "react-i18next";
-import { backendUrl, Restaurant_Email, Restaurant_Name, Restaurant_Phone } from "../../utils/constants";
+import {
+  backendUrl,
+  Restaurant_Email,
+  Restaurant_Name,
+  Restaurant_Phone,
+} from "../../utils/constants";
 
 const initialForm = {
   name: "",
@@ -177,9 +194,7 @@ export default function Reservation() {
                 <p className="font-editorial text-xl font-normal text-[#f2d5bb] leading-tight">
                   {activeSpace.name}
                 </p>
-                <p className="text-xs text-white/75 mt-0.5 font-light">
-                  {activeSpace.vibe}
-                </p>
+                <p className="text-xs text-white/75 mt-0.5 font-light">{activeSpace.vibe}</p>
               </div>
             </div>
 
@@ -224,7 +239,10 @@ export default function Reservation() {
               </div>
 
               <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#1b382b]/8">
-                {(Array.isArray(celebrationMoments) ? celebrationMoments : ["Daily Mezze", "Group Feasts", "Fresh Baked Pita"]).map(item => (
+                {(Array.isArray(celebrationMoments)
+                  ? celebrationMoments
+                  : ["Daily Mezze", "Group Feasts", "Fresh Baked Pita"]
+                ).map(item => (
                   <span
                     key={item}
                     className="inline-flex items-center gap-1 rounded-full border border-[#1b382b]/10 bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#1b382b]"
@@ -319,7 +337,10 @@ export default function Reservation() {
                       {t("reservationSection.form.dateLabel")} *
                     </label>
                     <div className="relative">
-                      <LuCalendarDays size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none" />
+                      <LuCalendarDays
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none"
+                      />
                       <input
                         type="date"
                         name="date"
@@ -340,7 +361,10 @@ export default function Reservation() {
                       {t("reservationSection.form.timeLabel")} *
                     </label>
                     <div className="relative">
-                      <LuClock3 size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none" />
+                      <LuClock3
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none"
+                      />
                       <input
                         type="time"
                         name="time"
@@ -360,7 +384,10 @@ export default function Reservation() {
                       {t("reservationSection.form.personsLabel")} *
                     </label>
                     <div className="relative">
-                      <LuUsers size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none" />
+                      <LuUsers
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none"
+                      />
                       <select
                         name="persons"
                         value={form.persons}
@@ -378,7 +405,10 @@ export default function Reservation() {
                           </option>
                         ))}
                       </select>
-                      <LuChevronDown size={15} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none" />
+                      <LuChevronDown
+                        size={15}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#1b382b]/50 pointer-events-none"
+                      />
                     </div>
                   </div>
                 </div>

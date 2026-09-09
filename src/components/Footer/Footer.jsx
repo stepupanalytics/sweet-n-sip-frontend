@@ -175,19 +175,26 @@ export default function Footer({ navigateToSection }) {
               </a>
 
               <p className="mt-4 text-xs font-light text-white/70 max-w-sm leading-relaxed">
-                The best of Eastern Mediterranean cuisine in Amsterdam. A culinary home for those unwilling to sacrifice flavor in the name of healthy eating.
+                The best of Eastern Mediterranean cuisine in Amsterdam. A culinary home for those
+                unwilling to sacrifice flavor in the name of healthy eating.
               </p>
 
               <div className="mt-6 space-y-2 text-xs font-light text-white/80">
                 <p className="flex items-center gap-2">
                   <LuMail size={14} className="text-[#c96d53]" />
-                  <a href={`mailto:${Restaurant_Email}`} className="hover:text-[#f2d5bb] transition">
+                  <a
+                    href={`mailto:${Restaurant_Email}`}
+                    className="hover:text-[#f2d5bb] transition"
+                  >
                     {Restaurant_Email}
                   </a>
                 </p>
                 <p className="flex items-center gap-2">
                   <LuPhone size={14} className="text-[#c96d53]" />
-                  <a href={`tel:${Mima_Locations[0].phone}`} className="hover:text-[#f2d5bb] transition">
+                  <a
+                    href={`tel:${Mima_Locations[0].phone}`}
+                    className="hover:text-[#f2d5bb] transition"
+                  >
                     {Mima_Locations[0].phone}
                   </a>
                 </p>
@@ -234,7 +241,10 @@ export default function Footer({ navigateToSection }) {
 
             <div className="mt-6 space-y-5">
               {Mima_Locations.map(loc => (
-                <div key={loc.id} className="border-b border-white/10 pb-4 last:border-b-0 last:pb-0">
+                <div
+                  key={loc.id}
+                  className="border-b border-white/10 pb-4 last:border-b-0 last:pb-0"
+                >
                   <div className="flex items-center justify-between">
                     <h5 className="font-editorial text-lg font-medium text-[#f2d5bb]">
                       {loc.name}
@@ -291,9 +301,7 @@ export default function Footer({ navigateToSection }) {
 
         {/* Bottom Bar */}
         <div className="mt-14 sm:mt-18 border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50 font-light">
-          <p>
-            KvK {Restaurant_KVK}. Copyright © My Mima. All rights reserved.
-          </p>
+          <p>KvK {Restaurant_KVK}. Copyright © My Mima. All rights reserved.</p>
 
           <p>
             <a

@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { LuCookingPot, LuHeartHandshake, LuLeaf, LuPlay, LuSparkles, LuUtensils, LuVolume2, LuVolumeX } from "react-icons/lu";
+import {
+  LuCookingPot,
+  LuHeartHandshake,
+  LuLeaf,
+  LuPlay,
+  LuSparkles,
+  LuUtensils,
+  LuVolume2,
+  LuVolumeX,
+} from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 
@@ -10,7 +19,8 @@ const culinaryStories = [
     title: "Artisanal Mezze",
     subtitle: "Stone-ground tahini, crispy chickpeas & sumac",
     image: "/mima-images/642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
-    details: "Prepared fresh every morning using authentic cold-pressed olive oil and heirloom spices.",
+    details:
+      "Prepared fresh every morning using authentic cold-pressed olive oil and heirloom spices.",
   },
   {
     id: "falafel",
@@ -26,7 +36,8 @@ const culinaryStories = [
     title: "Sanctuary of Warmth",
     subtitle: "Sunlit dining rooms across Amsterdam",
     image: "/mima-images/0e8f477e8f858732b95bd74b5e07a538.jpeg",
-    details: "An intimate oasis designed for leisurely lunches, lively dinner tables, and shared moments.",
+    details:
+      "An intimate oasis designed for leisurely lunches, lively dinner tables, and shared moments.",
   },
   {
     id: "bowls",
@@ -34,7 +45,8 @@ const culinaryStories = [
     title: "Mediterranean Feasts",
     subtitle: "Grilled delicacies & vibrant seasonal salads",
     image: "/mima-images/642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
-    details: "Generous, colorful plates celebrating the rich biodiversity of Eastern Mediterranean shores.",
+    details:
+      "Generous, colorful plates celebrating the rich biodiversity of Eastern Mediterranean shores.",
   },
 ];
 
@@ -74,7 +86,13 @@ export default function About() {
   const translatedSignatureTouches = t("about.signatureTouches", { returnObjects: true });
   const signatureTouches = Array.isArray(translatedSignatureTouches)
     ? translatedSignatureTouches
-    : ["Stone-Ground Tahini", "Daily Baked Pita", "Cold-Pressed Olive Oil", "Fresh Mint & Sumac", "Handcrafted Pickles"];
+    : [
+        "Stone-Ground Tahini",
+        "Daily Baked Pita",
+        "Cold-Pressed Olive Oil",
+        "Fresh Mint & Sumac",
+        "Handcrafted Pickles",
+      ];
 
   const currentMedia = culinaryStories[activeMediaIndex];
 
@@ -100,7 +118,8 @@ export default function About() {
           </h2>
 
           <p className="mt-3 text-sm sm:text-base text-[#19201c]/75 max-w-xl mx-auto font-light">
-            Where Eastern Mediterranean culinary heritage meets Amsterdam's vibrant lifestyle. Crafted with passion, fresh herbs, and wholesome integrity.
+            Where Eastern Mediterranean culinary heritage meets Amsterdam's vibrant lifestyle.
+            Crafted with passion, fresh herbs, and wholesome integrity.
           </p>
         </div>
 

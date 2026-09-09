@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LuArrowRight, LuCalendarCheck, LuChevronLeft, LuChevronRight, LuMapPin, LuSparkles, LuStar, LuUtensils } from "react-icons/lu";
+import {
+  LuArrowRight,
+  LuChevronLeft,
+  LuChevronRight,
+  LuMapPin,
+  LuSparkles,
+  LuStar,
+  LuUtensils,
+} from "react-icons/lu";
 import { useTranslation } from "react-i18next";
 
 const AUTO_PLAY_DELAY = 6500;
@@ -171,10 +179,11 @@ export default function Hero({ navigateToSection }) {
                     key={loc.id}
                     type="button"
                     onClick={() => handleLocationSelect(idx)}
-                    className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${activeSlideIndex === idx
+                    className={`cursor-pointer rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-300 ${
+                      activeSlideIndex === idx
                         ? "bg-[#1b382b] text-[#f7f3ec] shadow-md scale-[1.02]"
                         : "border border-[#1b382b]/15 bg-white/70 text-[#1b382b]/70 hover:border-[#1b382b]/40 hover:bg-white"
-                      }`}
+                    }`}
                   >
                     {loc.name}
                   </button>
@@ -185,22 +194,25 @@ export default function Hero({ navigateToSection }) {
             {/* Action Buttons */}
             <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-4 sm:gap-5">
               <a
-                href="/#reservation"
-                onClick={handleSectionNavigate("reservation")}
+                href="/#menu"
+                onClick={handleSectionNavigate("menu")}
                 className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-[#1b382b] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] shadow-[0_8px_25px_rgba(27,56,43,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#274938] hover:shadow-[0_12px_30px_rgba(27,56,43,0.26)]"
               >
-                <LuCalendarCheck size={14} className="text-[#f2d5bb]" />
-                <span>{t("hero.primaryCta")}</span>
-                <LuArrowRight size={13} className="transition-transform duration-300 group-hover:translate-x-1" />
+                <LuUtensils size={14} className="text-[#f2d5bb]" />
+                <span>{t("hero.primaryCta", { defaultValue: "Order Now" })}</span>
+                <LuArrowRight
+                  size={13}
+                  className="transition-transform duration-300 group-hover:translate-x-1"
+                />
               </a>
 
               <a
-                href="/#menu"
-                onClick={handleSectionNavigate("menu")}
+                href="/#about"
+                onClick={handleSectionNavigate("about")}
                 className="group inline-flex items-center justify-center gap-2 rounded-full border border-[#1b382b]/20 bg-white/50 px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#1b382b] backdrop-blur-xs transition-all duration-300 hover:border-[#1b382b]/50 hover:bg-white hover:-translate-y-0.5"
               >
-                <LuUtensils size={13} className="text-[#c96d53]" />
-                <span>{t("hero.secondaryCta")}</span>
+                <LuSparkles size={13} className="text-[#c96d53]" />
+                <span>{t("hero.secondaryCta", { defaultValue: "Our Story" })}</span>
               </a>
             </div>
 
@@ -225,8 +237,11 @@ export default function Hero({ navigateToSection }) {
               {slides.map((slide, index) => (
                 <div
                   key={`arch-photo-${index}`}
-                  className={`absolute inset-0 transition-all duration-1000 ease-in-out ${activeSlideIndex === index ? "opacity-100 scale-100" : "opacity-0 scale-105 pointer-events-none"
-                    }`}
+                  className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
+                    activeSlideIndex === index
+                      ? "opacity-100 scale-100"
+                      : "opacity-0 scale-105 pointer-events-none"
+                  }`}
                 >
                   <img
                     src={slide.imageSrc}
@@ -296,8 +311,9 @@ export default function Hero({ navigateToSection }) {
                       className="cursor-pointer flex-1 py-1"
                     >
                       <span
-                        className={`block h-1 rounded-full transition-all duration-500 ${activeSlideIndex === idx ? "bg-[#1b382b]" : "bg-[#1b382b]/15"
-                          }`}
+                        className={`block h-1 rounded-full transition-all duration-500 ${
+                          activeSlideIndex === idx ? "bg-[#1b382b]" : "bg-[#1b382b]/15"
+                        }`}
                       />
                     </button>
                   ))}
@@ -314,10 +330,11 @@ export default function Hero({ navigateToSection }) {
               <div
                 key={`footer-loc-${loc.id}`}
                 onClick={() => setActiveSlideIndex(idx)}
-                className={`cursor-pointer rounded-2xl p-4 transition-all duration-300 ${activeSlideIndex === idx
+                className={`cursor-pointer rounded-2xl p-4 transition-all duration-300 ${
+                  activeSlideIndex === idx
                     ? "bg-white/80 shadow-xs border border-[#1b382b]/10"
                     : "hover:bg-white/40"
-                  }`}
+                }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#c96d53]">

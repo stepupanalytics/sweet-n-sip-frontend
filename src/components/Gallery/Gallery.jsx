@@ -3,7 +3,7 @@ import { Restaurant_Name } from "../../utils/constants";
 
 const bigImages = [
   "642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
-  "0e8f477e8f858732b95bd74b5e07a538.jpeg",
+  // "0e8f477e8f858732b95bd74b5e07a538.jpeg",
 ];
 const smallImages = [
   "642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
@@ -16,15 +16,15 @@ const smallImages = [
   "642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
   "0e8f477e8f858732b95bd74b5e07a538.jpeg",
 
-  "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
-  "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
-  "642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
-  "d03e52b3c8af19d8fa8222e23efd9cfa.jpeg",
-  "642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
-  "642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
-  "0e8f477e8f858732b95bd74b5e07a538.jpeg",
-  "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
-  "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
+  // "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+  // "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
+  // "642d1e04e3a4945f453e234d_Mima-124_websafe-p-1080.jpg",
+  // "d03e52b3c8af19d8fa8222e23efd9cfa.jpeg",
+  // "642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
+  // "642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
+  // "0e8f477e8f858732b95bd74b5e07a538.jpeg",
+  // "642d2925480f67381d40c6fe_Mima-173_crop_websafe-p-1080.jpg",
+  // "642d2648a355e81c6d988176_Mima-256_websafe-p-800.jpg",
 ];
 
 const SMALL_IMAGES_PER_BLOCK = 9;

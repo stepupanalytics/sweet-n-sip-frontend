@@ -106,7 +106,9 @@ function ReviewCard({ review, index }) {
               </div>
               <div className="mt-0.5 flex items-center gap-1.5">
                 <ReviewStars rating={numericRating} />
-                <span className="text-[10px] font-semibold text-[#19201c]/50">{numericRating}.0</span>
+                <span className="text-[10px] font-semibold text-[#19201c]/50">
+                  {numericRating}.0
+                </span>
               </div>
             </div>
           </div>

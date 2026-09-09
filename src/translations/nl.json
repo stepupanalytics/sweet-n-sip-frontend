@@ -7,11 +7,11 @@
     "contact": "Contact",
     "reservationBtn": "Tafel Reserveren",
     "locationsBtn": "Amsterdam: West · De Pijp · Zuidas",
-    "orderBtn": "Online Bestellen"
+    "orderBtn": "Bestel Nu"
   },
   "hero": {
-    "primaryCta": "Tafel Reserveren",
-    "secondaryCta": "Menukaart Bekijken",
+    "primaryCta": "Bestel Nu",
+    "secondaryCta": "Ons Verhaal",
     "storyCta": "Ons Verhaal",
     "currentSlideLabel": "Nu Uitgelicht",
     "slideIndicatorAria": "Toon slide {{index}}",
@@ -22,11 +22,7 @@
         "eyebrow": "Fresh Mediterranean • Amsterdam",
         "title": "Waar Mediterrane Ziel Moderne Elegantie Ontmoet",
         "description": "Royaal mezze-aanbod, geurige specerijen en gezonde gerechten geïnspireerd op de zonnige kusten van het Oost-Middellandse Zeegebied.",
-        "pillars": [
-          "Dagverse Mezze",
-          "Geheime Recepten",
-          "Boutique Gastvrijheid"
-        ],
+        "pillars": ["Dagverse Mezze", "Geheime Recepten", "Boutique Gastvrijheid"],
         "badge": "Keuze van de Chef",
         "note": "Fluweelzachte huisgemaakte hummus, warm za'atar brood en verse granaatappel.",
         "imageAlt": "Mima verse mediterrane tafel"
@@ -35,11 +31,7 @@
         "eyebrow": "Culinair Vakmanschap & Erfgoed",
         "title": "Ongeëvenaarde Smaak In Het Teken Van Gezond Genieten",
         "description": "Een plek voor wie geen concessies wil doen aan smaak. Ambachtelijke tahini, handgemalen specerijen en dagverse ingrediënten.",
-        "pillars": [
-          "Biologische Tahini",
-          "Huisgemaakte Falafel",
-          "Koudgeperste Olijfolie"
-        ],
+        "pillars": ["Biologische Tahini", "Huisgemaakte Falafel", "Koudgeperste Olijfolie"],
         "badge": "Mima Signature",
         "note": "Knapperige goudbruine falafel met romige sumaktahini en pickles.",
         "imageAlt": "Mima ambachtelijke falafel en mezze bowls"
@@ -48,11 +40,7 @@
         "eyebrow": "Sfeer & Gastvrijheid",
         "title": "Warme Ruimtes Voor Samenkomen, Tafelen En Genieten",
         "description": "Ontworpen met natuurlijke texturen, zachte verlichting en serene warmte in onze locaties in West, De Pijp en Zuidas.",
-        "pillars": [
-          "3 Amsterdamse Spots",
-          "Natuurlijke Sfeer",
-          "Catering & Events"
-        ],
+        "pillars": ["3 Amsterdamse Spots", "Natuurlijke Sfeer", "Catering & Events"],
         "badge": "Amsterdam Living",
         "note": "Ervaar de ontspannen charme van mediterraan tafelen in hartje Amsterdam.",
         "imageAlt": "Mima restaurant warme sfeer"
@@ -111,12 +99,7 @@
     "badge": "Samengestelde Beleving",
     "sideHeading": "Een tafel voor jouw mooiste momenten",
     "sideDescription": "Reserveer vooraf en geniet van een levendige, persoonlijke dinerervaring, geïnspireerd door warme mediterrane gastvrijheid.",
-    "celebrationMoments": [
-      "Jubilea",
-      "Familiediners",
-      "Zakelijke lunches",
-      "Verjaardagsavonden"
-    ],
+    "celebrationMoments": ["Jubilea", "Familiediners", "Zakelijke lunches", "Verjaardagsavonden"],
     "tipsLabel": "Reserveringstips",
     "tipsText": "Voor groepen van 6+ gasten, vermeld details in je bericht zodat ons team de tafelopstelling vooraf kan voorbereiden.",
     "form": {

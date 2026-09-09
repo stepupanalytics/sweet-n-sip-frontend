@@ -16,10 +16,7 @@ export default function Strip() {
     <div className="relative w-full overflow-hidden bg-[#1b382b] py-3.5 sm:py-4.5 border-y border-white/10 select-none">
       <div className="animate-marquee flex items-center gap-6 sm:gap-10">
         {[...ribbonItems, ...ribbonItems].map((item, index) => (
-          <div
-            key={`strip-item-${index}`}
-            className="flex items-center gap-4 sm:gap-6 shrink-0"
-          >
+          <div key={`strip-item-${index}`} className="flex items-center gap-4 sm:gap-6 shrink-0">
             <span className="font-editorial text-sm sm:text-base lg:text-lg font-normal tracking-[0.14em] uppercase text-[#f7f3ec] whitespace-nowrap">
               {item}
             </span>

@@ -7,11 +7,11 @@
     "contact": "Contact",
     "reservationBtn": "Reserve a Table",
     "locationsBtn": "Amsterdam: West · De Pijp · Zuidas",
-    "orderBtn": "Order Online"
+    "orderBtn": "Order Now"
   },
   "hero": {
-    "primaryCta": "Reserve a Table",
-    "secondaryCta": "Explore Menu",
+    "primaryCta": "Order Now",
+    "secondaryCta": "Our Story",
     "storyCta": "Our Story",
     "currentSlideLabel": "Featured Right Now",
     "slideIndicatorAria": "Show slide {{index}}",
@@ -22,11 +22,7 @@
         "eyebrow": "Fresh Mediterranean • Amsterdam",
         "title": "Where Mediterranean Soul Meets Modern Elegance",
         "description": "Generous mezze, fire-kissed spices, and wholesome recipes inspired by the sun-drenched coasts of the Eastern Mediterranean.",
-        "pillars": [
-          "Fresh Daily Mezze",
-          "Secret Recipes",
-          "Boutique Hospitality"
-        ],
+        "pillars": ["Fresh Daily Mezze", "Secret Recipes", "Boutique Hospitality"],
         "badge": "Chef's Selection",
         "note": "Velvety house hummus, warm za'atar flatbread, and fresh pomegranate.",
         "imageAlt": "Mima fresh Mediterranean spread"
@@ -35,11 +31,7 @@
         "eyebrow": "Culinary Craft & Heritage",
         "title": "Uncompromising Flavor In The Name Of Healthy Eating",
         "description": "A destination for those unwilling to sacrifice flavor. Artisanal tahini, hand-blended spices, and farm-fresh ingredients crafted daily.",
-        "pillars": [
-          "Organic Tahini",
-          "House Falafel",
-          "Cold-Pressed Olive Oil"
-        ],
+        "pillars": ["Organic Tahini", "House Falafel", "Cold-Pressed Olive Oil"],
         "badge": "Mima Signature",
         "note": "Crispy golden falafel with creamy sumac tahini and pickles.",
         "imageAlt": "Mima artisanal falafel and mezze bowls"
@@ -48,11 +40,7 @@
         "eyebrow": "Atmosphere & Hospitality",
         "title": "Warm Spaces For Gatherings, Feasts & Shared Moments",
         "description": "Designed with organic textures, soft lighting, and serene warmth across our West, De Pijp, and Zuidas dining rooms.",
-        "pillars": [
-          "3 Amsterdam Spots",
-          "Natural Ambience",
-          "Catering & Events"
-        ],
+        "pillars": ["3 Amsterdam Spots", "Natural Ambience", "Catering & Events"],
         "badge": "Amsterdam Living",
         "note": "Experience the relaxed charm of Mediterranean dining in the heart of Amsterdam.",
         "imageAlt": "Mima restaurant warm ambience"

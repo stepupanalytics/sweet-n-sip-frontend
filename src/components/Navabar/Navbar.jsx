@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { navSections } from "../../utils/constants";
 import setAppLanguage from "../../utils/i18nHelper";
 import { useTranslation } from "react-i18next";
-import { LuArrowUpRight, LuMenu, LuX } from "react-icons/lu";
+import { LuArrowUpRight, LuMenu, LuUtensils, LuX } from "react-icons/lu";
 
 export default function Navbar({ navigateToSection }) {
   const { t } = useTranslation();
@@ -77,7 +77,9 @@ export default function Navbar({ navigateToSection }) {
               type="button"
               onClick={() => handleLangToggle("en")}
               className={`cursor-pointer transition-colors ${
-                lang === "en" ? "font-bold text-[#1b382b] underline underline-offset-4" : "hover:text-[#1b382b]"
+                lang === "en"
+                  ? "font-bold text-[#1b382b] underline underline-offset-4"
+                  : "hover:text-[#1b382b]"
               }`}
             >
               EN
@@ -87,20 +89,23 @@ export default function Navbar({ navigateToSection }) {
               type="button"
               onClick={() => handleLangToggle("nl")}
               className={`cursor-pointer transition-colors ${
-                lang === "nl" ? "font-bold text-[#1b382b] underline underline-offset-4" : "hover:text-[#1b382b]"
+                lang === "nl"
+                  ? "font-bold text-[#1b382b] underline underline-offset-4"
+                  : "hover:text-[#1b382b]"
               }`}
             >
               NL
             </button>
           </div>
 
-          {/* Minimalist Luxury Reserve CTA */}
+          {/* Minimalist Luxury Order CTA */}
           <button
             type="button"
-            onClick={() => handleNavClick("reservation")}
-            className="hidden sm:inline-flex cursor-pointer items-center justify-center rounded-full bg-[#1b382b] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] shadow-xs transition-all duration-300 hover:bg-[#274938] hover:shadow-[0_6px_18px_rgba(27,56,43,0.2)] hover:-translate-y-0.5"
+            onClick={() => handleNavClick("menu")}
+            className="hidden sm:inline-flex cursor-pointer items-center justify-center gap-2 rounded-full bg-[#1b382b] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] shadow-xs transition-all duration-300 hover:bg-[#274938] hover:shadow-[0_6px_18px_rgba(27,56,43,0.2)] hover:-translate-y-0.5"
           >
-            {t("navbar.reservationBtn")}
+            <LuUtensils size={13} className="text-[#f2d5bb]" />
+            <span>{t("navbar.orderBtn", { defaultValue: "Order Now" })}</span>
           </button>
 
           {/* Mobile Menu Trigger */}
@@ -146,10 +151,11 @@ export default function Navbar({ navigateToSection }) {
 
             <button
               type="button"
-              onClick={() => handleNavClick("reservation")}
-              className="w-full rounded-full bg-[#1b382b] py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] transition-all hover:bg-[#274938]"
+              onClick={() => handleNavClick("menu")}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1b382b] py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#f7f3ec] transition-all hover:bg-[#274938]"
             >
-              {t("navbar.reservationBtn")}
+              <LuUtensils size={14} className="text-[#f2d5bb]" />
+              <span>{t("navbar.orderBtn", { defaultValue: "Order Now" })}</span>
             </button>
           </div>
         </div>
