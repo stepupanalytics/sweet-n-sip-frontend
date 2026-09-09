@@ -10,73 +10,284 @@
     "orderBtn": "Order Now"
   },
   "hero": {
-    "primaryCta": "Order Now",
+    "primaryCta": "Get Your Mima",
     "secondaryCta": "Our Story",
-    "storyCta": "Our Story",
-    "currentSlideLabel": "Featured Right Now",
-    "slideIndicatorAria": "Show slide {{index}}",
-    "locationTag": "Amsterdam: West · De Pijp · Zuidas",
-    "tagline": "Fresh Mediterranean Cuisine",
+    "badges": {
+      "est": "Amsterdam • Est. 2021",
+      "hungryHumans": "Made for Hungry Humans"
+    },
+    "socialProof": {
+      "rating": "4.9",
+      "reviewsCount": "1,200+",
+      "reviewsLabel": "Guest Reviews"
+    },
+    "locationSelector": {
+      "title": "Pick Your Amsterdam Spot:",
+      "counter": "Spot 0{{current}} of 0{{total}}"
+    },
+    "hallmarks": {
+      "tahini": "Stone-ground tahini",
+      "pita": "Daily-baked pita",
+      "plantForward": "100% Plant & Herb Forward"
+    },
+    "controls": {
+      "pauseVideo": "Pause video",
+      "playVideo": "Play video",
+      "toggleVideoAria": "Toggle ambient video",
+      "prevSlide": "Previous slide",
+      "nextSlide": "Next slide",
+      "goToSlide": "Go to slide {{index}}"
+    },
+    "ticker": [
+      "BOWLS",
+      "WARM PITAS",
+      "STONE-GROUND TAHINI",
+      "CRUNCHY HERB FALAFEL",
+      "FRESH DAILY MEZZE",
+      "AMSTERDAM PICNICS",
+      "COLD-PRESSED OLIVE OIL",
+      "MADE FOR HUNGRY HUMANS",
+      "3 AMSTERDAM SPOTS",
+      "EST. 2021"
+    ],
     "slides": [
       {
+        "id": "west",
+        "name": "Mima West",
+        "shortName": "West",
+        "neighborhood": "Jan Pieter Heijestraat",
+        "street": "Jan Pieter Heijestraat 180",
         "eyebrow": "Fresh Mediterranean • Amsterdam",
-        "title": "Where Mediterranean Soul Meets Modern Elegance",
-        "description": "Generous mezze, fire-kissed spices, and wholesome recipes inspired by the sun-drenched coasts of the Eastern Mediterranean.",
-        "pillars": ["Fresh Daily Mezze", "Secret Recipes", "Boutique Hospitality"],
-        "badge": "Chef's Selection",
-        "note": "Velvety house hummus, warm za'atar flatbread, and fresh pomegranate.",
-        "imageAlt": "Mima fresh Mediterranean spread"
+        "titleLine1": "BOWLS. PITAS.",
+        "titleLine2A": "Good Mood Only,",
+        "titleLine2B": "Served Daily.",
+        "titleLine3": "Made for hungry humans.",
+        "description": "Warm pita straight from the stone oven, crispy herb falafel, velvety stone-ground tahini, and big smiles across 3 vibrant Amsterdam spots.",
+        "badge": "DAILY FRESH MEZZE",
+        "stickerNote": "Crunchy falafel & warm dips",
+        "moodTag": "Bowls • Pitas • West",
+        "storyQuote": "“When someone asks: What's Mima?”",
+        "secondaryCaption": "Fiets → Falafel • 100% AMS",
+        "secondaryTag": "MEME OF THE DAY",
+        "openStatus": "Fresh today • Open till 21:30"
       },
       {
-        "eyebrow": "Culinary Craft & Heritage",
-        "title": "Uncompromising Flavor In The Name Of Healthy Eating",
-        "description": "A destination for those unwilling to sacrifice flavor. Artisanal tahini, hand-blended spices, and farm-fresh ingredients crafted daily.",
-        "pillars": ["Organic Tahini", "House Falafel", "Cold-Pressed Olive Oil"],
-        "badge": "Mima Signature",
-        "note": "Crispy golden falafel with creamy sumac tahini and pickles.",
-        "imageAlt": "Mima artisanal falafel and mezze bowls"
+        "id": "depijp",
+        "name": "Mima De Pijp",
+        "shortName": "De Pijp",
+        "neighborhood": "Ceintuurbaan Hotspot",
+        "street": "Ceintuurbaan 326",
+        "eyebrow": "Amsterdam Picnics & Sunshine",
+        "titleLine1": "FRESH TA'AM.",
+        "titleLine2A": "Shared In The Sun,",
+        "titleLine2B": "Feasted Together.",
+        "titleLine3": "Tables made for connection.",
+        "description": "Handcrafted mezze feasts, cold-pressed olive oils, and lively banter. Grab your Mima bag and head to the park or canal.",
+        "badge": "SUNSHINE & JUICE VIBES",
+        "stickerNote": "Feasting with friends",
+        "moodTag": "Park Days • Dips • De Pijp",
+        "storyQuote": "“POV: Date cancels, you don't share 🥙”",
+        "secondaryCaption": "Amsterdam picnic, but Mediterranean",
+        "secondaryTag": "PARK & CANAL VIBES",
+        "openStatus": "Fresh today • Open till 21:30"
       },
       {
-        "eyebrow": "Atmosphere & Hospitality",
-        "title": "Warm Spaces For Gatherings, Feasts & Shared Moments",
-        "description": "Designed with organic textures, soft lighting, and serene warmth across our West, De Pijp, and Zuidas dining rooms.",
-        "pillars": ["3 Amsterdam Spots", "Natural Ambience", "Catering & Events"],
-        "badge": "Amsterdam Living",
-        "note": "Experience the relaxed charm of Mediterranean dining in the heart of Amsterdam.",
-        "imageAlt": "Mima restaurant warm ambience"
+        "id": "zuidas",
+        "name": "Mima Zuidas",
+        "shortName": "Zuidas",
+        "neighborhood": "Schönberglaan Courtyard",
+        "street": "Arnold Schönberglaan 7",
+        "eyebrow": "Our Amsterdam Story",
+        "titleLine1": "DAILY MEZZE.",
+        "titleLine2A": "Plated With Soul,",
+        "titleLine2B": "Made With Love.",
+        "titleLine3": "From kitchen to table.",
+        "description": "From quitting our jobs to opening our dream kitchen in Amsterdam. Natural ingredients, hearty recipes, and genuine hospitality.",
+        "badge": "CANAL PICNICS & PLATES",
+        "stickerNote": "Fresh Mediterranean soul",
+        "moodTag": "Canals • Bowls • Zuidas",
+        "storyQuote": "“Made for connection & big appetites”",
+        "secondaryCaption": "From late shifts to our dream spot",
+        "secondaryTag": "FOUNDERS' STORY",
+        "openStatus": "Fresh today • Open till 21:30"
       }
     ]
   },
   "about": {
-    "eyebrow": "About",
-    "heading": "Fresh Mediterranean Flavours, Crafted Daily",
-    "videoAriaLabel": "Mima restaurant ambience",
-    "storyLabel": "Culinary Story",
-    "storyHeading": "Rooted in Freshness, Plated with Vibrance",
-    "storyParagraphOne": "Mima is built around the celebration of fresh Eastern Mediterranean tables where food is generous, produce is wholesome, and every guest is treated like family.",
-    "storyParagraphTwo": "Our chefs preserve that culinary craft with daily made mezze, stone-ground tahini, crispy golden falafel, and recipes that honor heritage with modern lightness.",
-    "flavorPillars": [
-      {
-        "title": "Stone-Ground & Fresh",
-        "detail": "Prepared daily with authentic cold-pressed olive oil, herbs, and heirloom Mediterranean spices."
-      },
-      {
-        "title": "Natural Balance",
-        "detail": "Zesty sumac, fresh mint, za'atar, and golden tahini blended for wholesome character and vibrant taste."
-      },
-      {
-        "title": "Warm Shared Tables",
-        "detail": "Plates designed for sharing, bringing conversation, connection, and joy together across Amsterdam."
-      }
-    ],
-    "signatureLabel": "Signature Elements",
+    "eyebrow": "Our Story",
+    "amsterdamTag": "Amsterdam Made 🚲",
+    "headingLine1": "From Late Night Shifts to",
+    "headingLine2": "Our Dream Amsterdam Kitchen.",
+    "storyParagraphOne": "Mima started with a simple belief: Mediterranean food should be vibrant, generous, and served with pure joy. We quit our corporate jobs to bake fresh pitas, stone-grind velvety tahini, and create spaces where friends, neighbors, and hungry humans gather.",
+    "storyParagraphTwo": "Every morning across West, De Pijp, and Zuidas, our maestros chop fresh parsley, roast eggplants to smoky perfection, and fry golden falafel that's gloriously crispy outside and bright green inside.",
+    "hallmarks": {
+      "salt": "Pinch of salt",
+      "oil": "Cold-pressed oil",
+      "herbs": "Fresh mint & sumac",
+      "love": "Made with love"
+    },
+    "founders": {
+      "tag": "FOUNDERS & MAESTROS",
+      "quote": "“How we opened our own restaurant”",
+      "names": "Marc, Michiel & the Mima family",
+      "stamp": "✦ 100% AMSTERDAM",
+      "locations": "West • De Pijp • Zuidas",
+      "imageAlt": "Mima Founders Story",
+      "storefrontAlt": "Mima Storefront Amsterdam"
+    },
+    "reels": {
+      "tag": "Instagram Feed Highlights",
+      "heading": "Behind The Counter & On The Streets",
+      "counter": "Reel 0{{current}} / 0{{total}}",
+      "dailyBadge": "Fresh Daily in Amsterdam",
+      "pauseReel": "Pause reel",
+      "playReel": "Play reel",
+      "muteReel": "Mute reel",
+      "unmuteReel": "Unmute reel",
+      "items": [
+        {
+          "id": "mezze",
+          "tag": "Daily Fresh",
+          "badge": "FRESH MEZZE",
+          "title": "Artisanal Mezze & Tahini",
+          "subtitle": "Stone-ground tahini, crispy chickpeas & sumac",
+          "details": "Prepared fresh every morning in Amsterdam using authentic cold-pressed olive oil, fresh lemon juice, and heirloom spices.",
+          "caption": "Velvety hummus & warm za'atar pita"
+        },
+        {
+          "id": "falafel",
+          "tag": "Secret Recipe",
+          "badge": "CRUNCHY FALAFEL",
+          "title": "Golden Herb Falafel",
+          "subtitle": "Vibrant greens inside, crispy crunch outside",
+          "details": "Crispy on the exterior, bright green and fragrant inside with parsley, coriander, and warm cumin. 100% plant-based and wholesome.",
+          "caption": "Fire → Fiets → Mima Falafel 🥙"
+        },
+        {
+          "id": "ambience",
+          "tag": "Atmosphere",
+          "badge": "AMS PICNICS",
+          "title": "Canals, Parks & Warm Rooms",
+          "subtitle": "Sunlit dining rooms across Amsterdam",
+          "details": "From sunny canal docks to cozy dining rooms in West, De Pijp, and Zuidas. Food made for lively banter and shared moments.",
+          "caption": "Amsterdam picnic, but Mediterranean"
+        },
+        {
+          "id": "bowls",
+          "tag": "Maestros",
+          "badge": "KITCHEN SOUL",
+          "title": "Plates Made For Sharing",
+          "subtitle": "Generous bowls & warm hospitality",
+          "details": "Generous, colorful plates celebrating the soul of Eastern Mediterranean tables. Made with genuine care by our Mima maestros.",
+          "caption": "From late shifts to our dream spot 💚"
+        }
+      ]
+    },
+    "philosophy": {
+      "tag": "Our Philosophy",
+      "heading": "Crafted With Purpose, Shared With Love",
+      "signatureTitle": "Signature Touches:",
+      "pillars": [
+        {
+          "number": "01",
+          "title": "100% Wholesome Living",
+          "subtitle": "No compromises on flavor",
+          "desc": "Food that nourishes your body and exhilarates your taste buds. Zero preservatives, only vibrant, natural produce, and fresh herbs daily.",
+          "highlightTag": "FRESH & NATURAL"
+        },
+        {
+          "number": "02",
+          "title": "Generous Heritage Recipes",
+          "subtitle": "Secret family formulas",
+          "desc": "From our velvety stone-ground hummus to our secret zhoug and sumac tahini, each recipe is crafted with deep respect for Mediterranean tradition.",
+          "highlightTag": "SECRET RECIPES"
+        },
+        {
+          "number": "03",
+          "title": "Warm Shared Hospitality",
+          "subtitle": "Tables made for connection",
+          "desc": "In Mediterranean culture, food is the universal language of joy. Come as guests, pull up a chair, and leave as lifelong Mima family.",
+          "highlightTag": "COMMUNITY FIRST"
+        }
+      ]
+    },
     "signatureTouches": [
       "Stone-Ground Tahini",
       "Daily Baked Pita",
       "Cold-Pressed Olive Oil",
       "Fresh Mint & Sumac",
-      "Handcrafted Pickles"
-    ]
+      "Handcrafted Pickles",
+      "Crispy Herb Falafel",
+      "Spicy Zhoug"
+    ],
+    "timeline": {
+      "eyebrow": "The Chronology of Taste",
+      "scale": "1M BCE ➔ 2026",
+      "heading": "Most Important Events in Human History?",
+      "subheading": "From discovering how to cook over flame to cycling through Amsterdam's canal rings, history was really just setting the stage for Mima's crispy green falafel.",
+      "labels": {
+        "era": "ERA {{step}}",
+        "heatSource": "Heat Source",
+        "crunchLevel": "Crunch Level",
+        "tahiniStatus": "Tahini Status",
+        "transitMode": "Transit Mode",
+        "canalSpeed": "Canal Speed",
+        "commuteSolved": "Commute Solved",
+        "crunchScore": "Crunch Score",
+        "interiorColor": "Interior Color",
+        "craftedIn": "Crafted In"
+      },
+      "milestones": {
+        "fire": {
+          "era": "~1,000,000 BCE",
+          "period": "PREHISTORIC ERA",
+          "badge": "THE SPARK OF HEAT",
+          "title": "Discovery of Fire",
+          "subtitle": "Humans master cooking over embers",
+          "desc": "Flint strikes spark. Fire is born. Early humans immediately realize food tastes infinitely better warm and roasted — establishing the primal foundation for frying chickpeas.",
+          "stamp": "FIRST EVER BBQ",
+          "specs": {
+            "heat": "Raw Flame 🔥",
+            "crunch": "1 / 10 (Primitive)",
+            "tahini": "Not Yet Invented"
+          },
+          "funFact": "Humans spent nearly a million years waiting for someone to invent tahini and fresh parsley."
+        },
+        "fiets": {
+          "era": "19th CENTURY",
+          "period": "DUTCH HERITAGE",
+          "badge": "DUTCH MOBILITY",
+          "title": "De Fiets (The Bicycle)",
+          "subtitle": "Amsterdam perfects the lunch commute",
+          "desc": "Two wheels revolutionize Dutch transport. Amsterdammers master gliding effortlessly across bridge arches and canal rings to quickly reach their favorite food spots.",
+          "stamp": "CANAL CRUISERS",
+          "specs": {
+            "transit": "2 Wheels & Bell 🔔",
+            "speed": "Brisk & Hungry",
+            "commute": "100% Amsterdam"
+          },
+          "funFact": "Amsterdam has over 880,000 bicycles — almost all of them pointed toward fresh lunch tables."
+        },
+        "mima": {
+          "era": "2021 — PRESENT",
+          "period": "THE GOLDEN AGE",
+          "badge": "PINNACLE ACHIEVED ✦",
+          "title": "Mima’s Crunchy Falafel",
+          "subtitle": "Peak human achievement in crispiness",
+          "desc": "Evolution reaches its ultimate culinary peak in Amsterdam. Golden, crackling crust outside, bright green fresh herb soul inside, crowned with stone-ground tahini and spicy zhoug.",
+          "stamp": "THE HOLY GRAIL",
+          "specs": {
+            "crunch": "10 / 10 Crunch 🥙",
+            "interior": "Emerald Green 🌿",
+            "crafted": "Fresh Daily in AMS"
+          },
+          "funFact": "Freshly prepared every morning across West, De Pijp, and Zuidas using heirloom spices."
+        }
+      },
+      "conclusionTitle": "Historical Conclusion: Humanity Has Peaked.",
+      "conclusionDesc": "Taste the delicious culmination of a million years of evolution fresh daily in Amsterdam.",
+      "cta": "Explore The Menu"
+    }
   },
   "gallery": {
     "eyebrow": "Gallery",

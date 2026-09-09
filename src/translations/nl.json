@@ -10,73 +10,284 @@
     "orderBtn": "Bestel Nu"
   },
   "hero": {
-    "primaryCta": "Bestel Nu",
+    "primaryCta": "Ontdek Mima",
     "secondaryCta": "Ons Verhaal",
-    "storyCta": "Ons Verhaal",
-    "currentSlideLabel": "Nu Uitgelicht",
-    "slideIndicatorAria": "Toon slide {{index}}",
-    "locationTag": "Amsterdam: West · De Pijp · Zuidas",
-    "tagline": "Verse Mediterrane Keuken",
+    "badges": {
+      "est": "Amsterdam • Sinds 2021",
+      "hungryHumans": "Gemaakt voor Hongerige Mensen"
+    },
+    "socialProof": {
+      "rating": "4.9",
+      "reviewsCount": "1.200+",
+      "reviewsLabel": "Gastbeoordelingen"
+    },
+    "locationSelector": {
+      "title": "Kies Jouw Amsterdamse Spot:",
+      "counter": "Locatie 0{{current}} van 0{{total}}"
+    },
+    "hallmarks": {
+      "tahini": "Steengemalen tahini",
+      "pita": "Dagelijks versgebakken pita",
+      "plantForward": "100% Plantaardig & Kruidenrijk"
+    },
+    "controls": {
+      "pauseVideo": "Video pauzeren",
+      "playVideo": "Video afspelen",
+      "toggleVideoAria": "Sfeervideo in-/uitschakelen",
+      "prevSlide": "Vorige slide",
+      "nextSlide": "Volgende slide",
+      "goToSlide": "Ga naar slide {{index}}"
+    },
+    "ticker": [
+      "BOWLS",
+      "WARME PITA'S",
+      "STEENGEMALEN TAHINI",
+      "KROKANTE KRUIDENFALAFEL",
+      "DAGVERSE MEZZE",
+      "AMSTERDAMSE PICKNICKS",
+      "KOUDGEPERSTE OLIJFOLIE",
+      "GEMAAKT VOOR HONGERIGE MENSEN",
+      "3 AMSTERDAMSE SPOTS",
+      "SINDS 2021"
+    ],
     "slides": [
       {
-        "eyebrow": "Fresh Mediterranean • Amsterdam",
-        "title": "Waar Mediterrane Ziel Moderne Elegantie Ontmoet",
-        "description": "Royaal mezze-aanbod, geurige specerijen en gezonde gerechten geïnspireerd op de zonnige kusten van het Oost-Middellandse Zeegebied.",
-        "pillars": ["Dagverse Mezze", "Geheime Recepten", "Boutique Gastvrijheid"],
-        "badge": "Keuze van de Chef",
-        "note": "Fluweelzachte huisgemaakte hummus, warm za'atar brood en verse granaatappel.",
-        "imageAlt": "Mima verse mediterrane tafel"
+        "id": "west",
+        "name": "Mima West",
+        "shortName": "West",
+        "neighborhood": "Jan Pieter Heijestraat",
+        "street": "Jan Pieter Heijestraat 180",
+        "eyebrow": "Dagvers Mediterraans • Amsterdam",
+        "titleLine1": "BOWLS. PITA'S.",
+        "titleLine2A": "Alleen Goede Energie,",
+        "titleLine2B": "Dagelijks Geserveerd.",
+        "titleLine3": "Gemaakt voor hongerige magen.",
+        "description": "Warme pita rechtstreeks uit de steenoven, knapperige kruidenfalafel, fluweelzachte steengemalen tahini en een grote glimlach op 3 bruisende Amsterdamse locaties.",
+        "badge": "DAGVERSE MEZZE",
+        "stickerNote": "Knapperige falafel & warme dips",
+        "moodTag": "Bowls • Pita's • West",
+        "storyQuote": "“Als iemand vraagt: Wat is Mima?”",
+        "secondaryCaption": "Fiets → Falafel • 100% AMS",
+        "secondaryTag": "MEME VAN DE DAG",
+        "openStatus": "Vandaag vers • Open tot 21:30"
       },
       {
-        "eyebrow": "Culinair Vakmanschap & Erfgoed",
-        "title": "Ongeëvenaarde Smaak In Het Teken Van Gezond Genieten",
-        "description": "Een plek voor wie geen concessies wil doen aan smaak. Ambachtelijke tahini, handgemalen specerijen en dagverse ingrediënten.",
-        "pillars": ["Biologische Tahini", "Huisgemaakte Falafel", "Koudgeperste Olijfolie"],
-        "badge": "Mima Signature",
-        "note": "Knapperige goudbruine falafel met romige sumaktahini en pickles.",
-        "imageAlt": "Mima ambachtelijke falafel en mezze bowls"
+        "id": "depijp",
+        "name": "Mima De Pijp",
+        "shortName": "De Pijp",
+        "neighborhood": "Ceintuurbaan Hotspot",
+        "street": "Ceintuurbaan 326",
+        "eyebrow": "Amsterdamse Picknicks & Zon",
+        "titleLine1": "VERSE TA'AM.",
+        "titleLine2A": "Gedeeld In De Zon,",
+        "titleLine2B": "Samen Genieten.",
+        "titleLine3": "Tafels gemaakt voor verbinding.",
+        "description": "Ambachtelijke mezze-feesten, koudgeperste olijfolie en levendige gezelligheid. Pak je Mima-tas en trek naar het park of de gracht.",
+        "badge": "ZONNESCHIJN & JUICE SFEER",
+        "stickerNote": "Genieten met vrienden",
+        "moodTag": "Parkdagen • Dips • De Pijp",
+        "storyQuote": "“POV: Date zegt af, je hoeft niet te delen 🥙”",
+        "secondaryCaption": "Amsterdamse picknick, maar dan mediterraans",
+        "secondaryTag": "PARK & GRACHT SFEER",
+        "openStatus": "Vandaag vers • Open tot 21:30"
       },
       {
-        "eyebrow": "Sfeer & Gastvrijheid",
-        "title": "Warme Ruimtes Voor Samenkomen, Tafelen En Genieten",
-        "description": "Ontworpen met natuurlijke texturen, zachte verlichting en serene warmte in onze locaties in West, De Pijp en Zuidas.",
-        "pillars": ["3 Amsterdamse Spots", "Natuurlijke Sfeer", "Catering & Events"],
-        "badge": "Amsterdam Living",
-        "note": "Ervaar de ontspannen charme van mediterraan tafelen in hartje Amsterdam.",
-        "imageAlt": "Mima restaurant warme sfeer"
+        "id": "zuidas",
+        "name": "Mima Zuidas",
+        "shortName": "Zuidas",
+        "neighborhood": "Schönberglaan Binnenplaats",
+        "street": "Arnold Schönberglaan 7",
+        "eyebrow": "Ons Amsterdamse Verhaal",
+        "titleLine1": "DAGELIJKSE MEZZE.",
+        "titleLine2A": "Met Passie Geserveerd,",
+        "titleLine2B": "Met Liefde Gemaakt.",
+        "titleLine3": "Van keuken naar tafel.",
+        "description": "Van het opzeggen van onze banen tot het openen van onze droomkeuken in Amsterdam. Natuurlijke ingrediënten, smaakvolle recepten en oprechte gastvrijheid.",
+        "badge": "GRACHTENPICKNICKS & BORDEN",
+        "stickerNote": "Verse mediterrane ziel",
+        "moodTag": "Grachten • Bowls • Zuidas",
+        "storyQuote": "“Gemaakt voor verbinding & grote trek”",
+        "secondaryCaption": "Van late diensten naar onze droomlocatie",
+        "secondaryTag": "HET VERHAAL VAN DE OPRICHTERS",
+        "openStatus": "Vandaag vers • Open tot 21:30"
       }
     ]
   },
   "about": {
-    "eyebrow": "Over",
-    "heading": "Verse mediterrane smaken, dagelijks bereid",
-    "videoAriaLabel": "Sfeer in restaurant Mima",
-    "storyLabel": "Culinair Verhaal",
-    "storyHeading": "Geworteld in versheid, met passie geserveerd",
-    "storyParagraphOne": "Mima is gebouwd op het vieren van de verse Oost-Mediterrane eettafel, waar eten royaal is, producten voedzaam zijn en elke gast als familie wordt ontvangen.",
-    "storyParagraphTwo": "Onze chefs bewaren dit culinaire ambacht met dagelijks verse mezze, steengemalen tahini, knapperige kruidenfalafel en recepten die traditie eren met moderne lichtheid.",
-    "flavorPillars": [
-      {
-        "title": "Steengemalen & Vers",
-        "detail": "Dagelijks bereid met authentieke koudgeperste olijfolie, verse kruiden en mediterrane specerijen."
-      },
-      {
-        "title": "Natuurlijke Balans",
-        "detail": "Frisse sumak, verse munt, za'atar en gouden tahini voor een rijk en levendig smaakprofiel."
-      },
-      {
-        "title": "Warme Gastvrijheid",
-        "detail": "Gerechten om te delen, die gesprekken, verbinding en gezelligheid samenbrengen in Amsterdam."
-      }
-    ],
-    "signatureLabel": "Kenmerkende Elementen",
+    "eyebrow": "Ons Verhaal",
+    "amsterdamTag": "Gemaakt in Amsterdam 🚲",
+    "headingLine1": "Van Late Nachtdiensten naar",
+    "headingLine2": "Onze Droomkeuken in Amsterdam.",
+    "storyParagraphOne": "Mima begon met een simpel geloof: mediterraan eten moet levendig, royaal en met pure vreugde worden geserveerd. We zegden onze kantoorbanen op om verse pita's te bakken, fluweelzachte tahini te malen en plekken te creëren waar vrienden, buren en hongerige magen samenkomen.",
+    "storyParagraphTwo": "Elke ochtend snijden onze maestros in West, De Pijp en Zuidas verse peterselie, roosteren ze aubergines tot rokerige perfectie en bakken ze goudbruine falafel die heerlijk krokant is vanbuiten en smaragdgroen vanbinnen.",
+    "hallmarks": {
+      "salt": "Snufje zout",
+      "oil": "Koudgeperste olie",
+      "herbs": "Verse munt & sumak",
+      "love": "Met liefde gemaakt"
+    },
+    "founders": {
+      "tag": "OPRICHTERS & MAESTROS",
+      "quote": "“Hoe we ons eigen restaurant openden”",
+      "names": "Marc, Michiel & de Mima familie",
+      "stamp": "✦ 100% AMSTERDAM",
+      "locations": "West • De Pijp • Zuidas",
+      "imageAlt": "Mima Oprichtersverhaal",
+      "storefrontAlt": "Mima Restaurant Gevel Amsterdam"
+    },
+    "reels": {
+      "tag": "Instagram Feed Hoogtepunten",
+      "heading": "Achter De Toonbank & Op Straat",
+      "counter": "Reel 0{{current}} / 0{{total}}",
+      "dailyBadge": "Dagelijks Vers in Amsterdam",
+      "pauseReel": "Reel pauzeren",
+      "playReel": "Reel afspelen",
+      "muteReel": "Reel dempen",
+      "unmuteReel": "Reel dempen opheffen",
+      "items": [
+        {
+          "id": "mezze",
+          "tag": "Dagvers",
+          "badge": "DAGVERSE MEZZE",
+          "title": "Ambachtelijke Mezze & Tahini",
+          "subtitle": "Steengemalen tahini, knapperige kikkererwten & sumak",
+          "details": "Elke ochtend vers bereid in Amsterdam met authentieke koudgeperste olijfolie, vers citroensap en traditionele specerijen.",
+          "caption": "Fluweelzachte hummus & warme za'atar pita"
+        },
+        {
+          "id": "falafel",
+          "tag": "Geheim Recept",
+          "badge": "KROKANTE FALAFEL",
+          "title": "Goudbruine Kruidenfalafel",
+          "subtitle": "Smaragdgroen vanbinnen, knapperig vanbuiten",
+          "details": "Knapperig vanbuiten, frisgroen en geurig vanbinnen met peterselie, koriander en warme komijn. 100% plantaardig en puur.",
+          "caption": "Vuur → Fiets → Mima Falafel 🥙"
+        },
+        {
+          "id": "ambience",
+          "tag": "Sfeer",
+          "badge": "AMS PICKNICKS",
+          "title": "Grachten, Parken & Warme Ruimtes",
+          "subtitle": "Zonnige eetruimtes door heel Amsterdam",
+          "details": "Van zonnige grachtkanten tot gezellige eetruimtes in West, De Pijp en Zuidas. Eten gemaakt voor goede gesprekken en gedeelde momenten.",
+          "caption": "Amsterdamse picknick, maar dan mediterraans"
+        },
+        {
+          "id": "bowls",
+          "tag": "Maestros",
+          "badge": "KEUKENPASSIE",
+          "title": "Borden Gemaakt Om Te Delen",
+          "subtitle": "Royale bowls & warme gastvrijheid",
+          "details": "Royale, kleurrijke borden die de ziel van de Oost-Mediterrane tafel vieren. Bereid met oprechte passie door onze Mima maestros.",
+          "caption": "Van late diensten naar onze droomplek 💚"
+        }
+      ]
+    },
+    "philosophy": {
+      "tag": "Onze Filosofie",
+      "heading": "Bereid Met Een Missie, Gedeeld Met Liefde",
+      "signatureTitle": "Kenmerkende Details:",
+      "pillars": [
+        {
+          "number": "01",
+          "title": "100% Puur & Gezond Leven",
+          "subtitle": "Geen concessies aan smaak",
+          "desc": "Eten dat je lichaam voedt en je smaakpapillen prikkelt. Geen conserveermiddelen, alleen dagverse, natuurlijke producten en verse kruiden.",
+          "highlightTag": "VERS & NATUURLIJK"
+        },
+        {
+          "number": "02",
+          "title": "Rijkelijke Erfgoedrecepten",
+          "subtitle": "Geheime familierecepten",
+          "desc": "Van onze fluweelzachte steengemalen hummus tot onze geheime zhoug en sumaktahini: elk recept is gemaakt met diep respect voor mediterrane traditie.",
+          "highlightTag": "GEHEIME RECEPTEN"
+        },
+        {
+          "number": "03",
+          "title": "Warme Gedeelde Gastvrijheid",
+          "subtitle": "Tafels gemaakt voor verbinding",
+          "desc": "In de mediterrane cultuur is eten de universele taal van vreugde. Kom binnen als gast, schuif aan en vertrek als levenslange Mima-familie.",
+          "highlightTag": "GEMEENSCHAP VOOROP"
+        }
+      ]
+    },
     "signatureTouches": [
       "Steengemalen Tahini",
-      "Dagelijks Vers Platbrood",
+      "Dagelijks Versgebakken Pita",
       "Koudgeperste Olijfolie",
       "Verse Munt & Sumak",
-      "Huisgemaakte Pickles"
-    ]
+      "Ambachtelijke Pickles",
+      "Krokante Kruidenfalafel",
+      "Pittige Zhoug"
+    ],
+    "timeline": {
+      "eyebrow": "De Chronologie van Smaak",
+      "scale": "1M v.Chr. ➔ 2026",
+      "heading": "De Belangrijkste Gebeurtenissen in de Geschiedenis?",
+      "subheading": "Van de ontdekking van vuur tot fietsen langs de Amsterdamse grachten: de geschiedenis bereidde ons voor op Mima's knapperige groene falafel.",
+      "labels": {
+        "era": "TIJDPERK {{step}}",
+        "heatSource": "Warmtebron",
+        "crunchLevel": "Crunch-niveau",
+        "tahiniStatus": "Tahini-status",
+        "transitMode": "Vervoersmiddel",
+        "canalSpeed": "Grachtensnelheid",
+        "commuteSolved": "Woon-werkverkeer",
+        "crunchScore": "Crunch-score",
+        "interiorColor": "Kleur vanbinnen",
+        "craftedIn": "Gemaakt in"
+      },
+      "milestones": {
+        "fire": {
+          "era": "~1.000.000 v.Chr.",
+          "period": "PREHISTORISCH TIJDPERK",
+          "badge": "DE VONK VAN WARMTE",
+          "title": "Ontdekking van Vuur",
+          "subtitle": "De mens leert koken boven sintels",
+          "desc": "Vuursteen vonkt. Vuur is geboren. De mens ontdekt meteen dat warm geroosterd eten oneindig veel lekkerder is — de oerbasis voor het bakken van kikkererwten.",
+          "stamp": "EERSTE BBQ OOIT",
+          "specs": {
+            "heat": "Open Vlam 🔥",
+            "crunch": "1 / 10 (Primitief)",
+            "tahini": "Nog Niet Uitgevonden"
+          },
+          "funFact": "De mensheid wachtte bijna een miljoen jaar totdat iemand tahini en verse peterselie uitvond."
+        },
+        "fiets": {
+          "era": "19e EEUW",
+          "period": "HOLLANDS ERFGOED",
+          "badge": "HOLLANDSE MOBILITEIT",
+          "title": "De Fiets",
+          "subtitle": "Amsterdam perfectioneert de lunchrit",
+          "desc": "Twee wielen transformeren het vervoer. Amsterdammers zoeven moeiteloos over grachtenbruggen om vliegensvlug hun favoriete lunch te halen.",
+          "stamp": "GRACHTENCRUISERS",
+          "specs": {
+            "transit": "2 Wielen & Bel 🔔",
+            "speed": "Vlot & Hongerig",
+            "commute": "100% Amsterdams"
+          },
+          "funFact": "Amsterdam telt ruim 880.000 fietsen — bijna allemaal onderweg naar een verse lunch."
+        },
+        "mima": {
+          "era": "2021 — HEDEN",
+          "period": "HET GOUDEN TIJDPERK",
+          "badge": "HOOGTEPUNT BEREIKT ✦",
+          "title": "Mima's Krokante Falafel",
+          "subtitle": "Het ultieme knapperige meesterwerk",
+          "desc": "De evolutie bereikt haar culinaire hoogtepunt in Amsterdam. Goudbruin en knapperig vanbuiten, smaragdgroen vanbinnen, overgoten met steengemalen tahini en verse zhoug.",
+          "stamp": "DE HEILIGE GRAAL",
+          "specs": {
+            "crunch": "10 / 10 Crunch 🥙",
+            "interior": "Smaragdgroen 🌿",
+            "crafted": "Dagelijks Vers in AMS"
+          },
+          "funFact": "Elke ochtend vers bereid in West, De Pijp en Zuidas met authentieke specerijen."
+        }
+      },
+      "conclusionTitle": "Historische Conclusie: De Mensheid Heeft Gezegevierd.",
+      "conclusionDesc": "Proef het verrukkelijke resultaat van een miljoen jaar evolutie, dagelijks vers in Amsterdam.",
+      "cta": "Bekijk Ons Menu"
+    }
   },
   "gallery": {
     "eyebrow": "Galerij",
