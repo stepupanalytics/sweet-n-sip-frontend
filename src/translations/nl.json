@@ -965,5 +965,52 @@
       "browseMenu": "Bekijk menu",
       "estimatedReady": "Gewenst moment"
     }
+  },
+  "orderProcess": {
+    "eyebrow": "HOE HET WERKT",
+    "heading": "Bestel in 3 Eenvoudige Stappen",
+    "tabDelivery": "Bezorgen",
+    "tabPickup": "Afhalen",
+    "ctaDelivery": "Bestel Bezorging",
+    "ctaPickup": "Bestel Afhalen",
+    "stepsDelivery": [
+      {
+        "title": "Kies Locatie",
+        "desc": "Selecteer West, De Pijp of Zuidas en bestel direct of plan vooruit."
+      },
+      {
+        "title": "Kies Je Eten",
+        "desc": "Kies dagversgebakken pita's, bowls, salades en mezze dips."
+      },
+      {
+        "title": "Bezorging",
+        "desc": "Warm en vers bezorgd aan de deur of in het park in ~25–35 min."
+      }
+    ],
+    "stepsPickup": [
+      {
+        "title": "Kies Locatie",
+        "desc": "Selecteer West, De Pijp of Zuidas en kies je gewenste afhaaltijd."
+      },
+      {
+        "title": "Kies Je Eten",
+        "desc": "Kies dagversgebakken pita's, bowls, salades en mezze dips."
+      },
+      {
+        "title": "Afhalen",
+        "desc": "Klaar om op te halen aan de balie in 10–15 min. Sla de rij over."
+      }
+    ],
+    "trustBadges": {
+      "fresh": "Dagelijks Vers",
+      "deliverySpeed": "~25–35 Min Bezorging",
+      "pickupSpeed": "10–15 Min Afhalen",
+      "payment": "iDEAL & Apple Pay"
+    },
+    "b2b": {
+      "title": "B2B & Grote Bestellingen:",
+      "desc": "Plan je gewenste datum & tijd tijdens het afrekenen. Het restaurant beoordeelt en accepteert de aanvraag.",
+      "tag": "Plan Vooruit"
+    }
   }
 }

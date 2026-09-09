@@ -224,7 +224,7 @@
       "eyebrow": "The Chronology of Taste",
       "scale": "1M BCE ➔ 2026",
       "heading": "Most Important Events in Human History?",
-      "subheading": "From discovering how to cook over flame to cycling through Amsterdam's canal rings, history was really just setting the stage for Mima's crispy green falafel.",
+      "subheading": "From the discovery of fire to Amsterdam bicycle commutes, humanity has been on a quest for the ultimate crunchy bite.",
       "labels": {
         "era": "ERA {{step}}",
         "heatSource": "Heat Source",
@@ -970,6 +970,53 @@
       "backToHome": "Back to Home",
       "browseMenu": "Browse Menu",
       "estimatedReady": "Requested For"
+    }
+  },
+  "orderProcess": {
+    "eyebrow": "HOW IT WORKS",
+    "heading": "Order in 3 Simple Steps",
+    "tabDelivery": "Delivery",
+    "tabPickup": "Pickup",
+    "ctaDelivery": "Order Delivery",
+    "ctaPickup": "Order Pickup",
+    "stepsDelivery": [
+      {
+        "title": "Choose Location",
+        "desc": "Select West, De Pijp, or Zuidas and pick ASAP or schedule ahead."
+      },
+      {
+        "title": "Pick Your Food",
+        "desc": "Choose fresh stone-baked pitas, bowls, salads, and mezze dips."
+      },
+      {
+        "title": "Delivery",
+        "desc": "Hot and fresh to your doorstep or park spot in ~25–35 mins."
+      }
+    ],
+    "stepsPickup": [
+      {
+        "title": "Choose Location",
+        "desc": "Select West, De Pijp, or Zuidas and choose your pickup time."
+      },
+      {
+        "title": "Pick Your Food",
+        "desc": "Choose fresh stone-baked pitas, bowls, salads, and mezze dips."
+      },
+      {
+        "title": "Pickup",
+        "desc": "Ready to collect at the counter in 10–15 mins. Skip the queue."
+      }
+    ],
+    "trustBadges": {
+      "fresh": "Fresh Daily",
+      "deliverySpeed": "~25–35 Min Delivery",
+      "pickupSpeed": "10–15 Min Pickup",
+      "payment": "iDEAL & Apple Pay"
+    },
+    "b2b": {
+      "title": "B2B & Bulk Orders:",
+      "desc": "Schedule your order date & time at checkout. The restaurant will review and accept your booking.",
+      "tag": "Schedule Ahead"
     }
   }
 }
