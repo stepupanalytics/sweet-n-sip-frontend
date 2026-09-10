@@ -15,6 +15,8 @@ import {
   LuClock3,
   LuCircleAlert,
   LuSparkles,
+  LuFlame,
+  LuScale,
 } from "react-icons/lu";
 import {
   formatEUR,
@@ -24,6 +26,7 @@ import {
   deriveOrderKind,
   isSlotValid,
 } from "../../utils/slotHelper";
+import { calculateCartNutrition } from "../../utils/mima-menu";
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
@@ -260,6 +263,9 @@ export default function CartDrawer() {
 
   const items = cart.items;
 
+  // Total nutritional values of items in cart (safely ignores non-mima items)
+  const nutritionSummary = useMemo(() => calculateCartNutrition(items || []), [items]);
+
   const handleOverlayClick = useCallback(
     e => {
       if (e.target === overlayRef.current) closeCart();
@@ -401,6 +407,58 @@ export default function CartDrawer() {
           <div className="flex shrink-0 flex-col gap-3 border-t border-(--color-highlight)/12 bg-(--color-component-background) px-5 py-4">
             {/* Schedule Slot Panel */}
             <SchedulePanel cart={cart} />
+
+            {/* Total Nutrition Summary in Cart Drawer */}
+            {nutritionSummary.hasData && (
+              <div className="rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/70 p-2.5 sm:p-3">
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wider text-(--color-highlight)">
+                    <LuFlame className="h-3.5 w-3.5" />
+                    <span>{t("cart.total_nutrition", { defaultValue: "Total Nutrition" })}</span>
+                  </div>
+                  {nutritionSummary.totalGrams > 0 && (
+                    <span className="text-[0.68rem] font-semibold text-(--color-text-main)/75">
+                      ~{nutritionSummary.totalGrams}g
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-4 gap-1 text-center">
+                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
+                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                      Calories
+                    </span>
+                    <span className="block text-xs font-bold text-(--color-highlight)">
+                      {nutritionSummary.calories}{" "}
+                      <span className="text-[0.5rem] font-normal">kcal</span>
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
+                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                      Protein
+                    </span>
+                    <span className="block text-xs font-bold text-(--color-text-main)">
+                      {nutritionSummary.protein}g
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
+                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                      Carbs
+                    </span>
+                    <span className="block text-xs font-bold text-(--color-text-main)">
+                      {nutritionSummary.carbs}g
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
+                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                      Fat
+                    </span>
+                    <span className="block text-xs font-bold text-(--color-text-main)">
+                      {nutritionSummary.fat}g
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Subtotal + disclaimer */}
             <div className="flex flex-col gap-1.5">

@@ -5,9 +5,9 @@ export default function CheckoutEmptyCart({ handleGoToMenu, handleReturnHome }) 
   const { t } = useTranslation();
 
   return (
-    <main className="relative isolate min-h-[70vh] overflow-hidden bg-(--color-background) py-12 text-(--color-text-main) sm:py-16 md:py-20">
+    <main className="relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-(--color-background) px-4 py-12 text-(--color-text-main) sm:py-16">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_14%_18%,rgba(201,109,83,0.1),transparent_32%),radial-gradient(circle_at_88%_78%,rgba(27,56,43,0.09),transparent_42%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(234,140,37,0.1),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(87,16,32,0.1),transparent_40%)]" />
       </div>
 
       <div className="relative mx-auto w-full max-w-xl px-3 sm:px-6 text-center">

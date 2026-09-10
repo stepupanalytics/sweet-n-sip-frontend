@@ -654,6 +654,159 @@ export const bowls: Bowl[] = [
 export const mezze: Dish[] = [];
 
 // ---------------------------------------------------------------------------
+// Menu Items formatted for Store/Menu Category display
+// ---------------------------------------------------------------------------
+
+function getDishPrice(id: string, category: string): number {
+  if (category === "Bowls") {
+    if (id.includes("chicken")) return 14.5;
+    if (id.includes("sabich")) return 13.95;
+    return 13.5;
+  }
+  if (category === "Flatbreads") {
+    if (id.includes("chicken")) return 12.5;
+    if (id.includes("sabich")) return 11.95;
+    return 11.5;
+  }
+  // Pita's
+  if (id.includes("chicken")) return 10.95;
+  if (id.includes("sabich")) return 10.5;
+  return 9.95;
+}
+
+export const mimaMenuItems = [
+  ...dishes.map(dish => ({
+    id: dish.id,
+    variant_id: dish.id,
+    name: `${dish.name} ${dish.category === "Pita's" ? "Pita" : "Flatbread"}`,
+    category: dish.category,
+    price: getDishPrice(dish.id, dish.category),
+    description:
+      dish.category === "Flatbreads"
+        ? `Fresh flatbread filled with ${dish.ingredients
+            .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
+            .filter(n => n !== "Flatbread")
+            .join(", ")}.`
+        : `Warm pita packed with ${dish.ingredients
+            .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
+            .filter(n => n !== "Pita")
+            .join(", ")}.`,
+    available: true,
+    ingredients: dish.ingredients,
+    totalGrams: dish.totalGrams,
+    nutrition: dish.nutrition,
+    isMimaMenu: true,
+  })),
+  ...bowls.map(bowl => ({
+    id: bowl.id,
+    variant_id: bowl.id,
+    name: `${bowl.name} Bowl`,
+    category: bowl.category,
+    price: getDishPrice(bowl.id, bowl.category),
+    description: `Generous Mediterranean bowl topped with ${bowl.toppings
+      .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
+      .join(", ")} and your choice of fresh base.`,
+    available: true,
+    ingredients: bowl.toppings,
+    toppings: bowl.toppings,
+    toppingsGrams: bowl.toppingsGrams,
+    toppingsNutrition: bowl.toppingsNutrition,
+    baseOptions: bowl.baseOptions,
+    totalGrams: bowl.toppingsGrams,
+    nutrition: bowl.toppingsNutrition,
+    isMimaMenu: true,
+  })),
+];
+
+export const mimaMenuCategory = {
+  id: "mima-menu",
+  handle: "mima-menu",
+  name: "Mima Menu",
+  items: mimaMenuItems,
+};
+
+// ---------------------------------------------------------------------------
+// Cart Nutrition Aggregator (safe for mixed old & new menu items)
+// ---------------------------------------------------------------------------
+
+export interface CartNutritionSummary {
+  calories: number;
+  protein: number;
+  carbs: number;
+  sugar: number;
+  fat: number;
+  saturatedFat: number;
+  fiber: number;
+  salt: number;
+  totalGrams: number;
+  hasData: boolean;
+  itemCountWithNutrition: number;
+}
+
+export function calculateCartNutrition(
+  cartItems: Array<{
+    product_id?: string;
+    variant_id?: string;
+    title?: string;
+    quantity?: number;
+  }> = []
+): CartNutritionSummary {
+  const zero: CartNutritionSummary = {
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    sugar: 0,
+    fat: 0,
+    saturatedFat: 0,
+    fiber: 0,
+    salt: 0,
+    totalGrams: 0,
+    hasData: false,
+    itemCountWithNutrition: 0,
+  };
+
+  if (!Array.isArray(cartItems) || cartItems.length === 0) {
+    return zero;
+  }
+
+  const lookup = new Map<string, (typeof mimaMenuItems)[0]>();
+  mimaMenuItems.forEach(item => {
+    if (item.id) lookup.set(item.id, item);
+    if (item.variant_id) lookup.set(item.variant_id, item);
+    if (item.name) lookup.set(item.name.toLowerCase().trim(), item);
+  });
+
+  return cartItems.reduce((acc, cartItem) => {
+    if (!cartItem) return acc;
+    const matched =
+      (cartItem.variant_id ? lookup.get(cartItem.variant_id) : undefined) ||
+      (cartItem.product_id ? lookup.get(cartItem.product_id) : undefined) ||
+      (cartItem.title ? lookup.get(cartItem.title.toLowerCase().trim()) : undefined);
+
+    if (matched && matched.nutrition) {
+      const qty = Math.max(1, Number(cartItem.quantity) || 1);
+      const n = matched.nutrition;
+      const grams = Number(matched.totalGrams) || 0;
+
+      return {
+        calories: Math.round(acc.calories + (Number(n.calories) || 0) * qty),
+        protein: Number((acc.protein + (Number(n.protein) || 0) * qty).toFixed(1)),
+        carbs: Number((acc.carbs + (Number(n.carbs) || 0) * qty).toFixed(1)),
+        sugar: Number((acc.sugar + (Number(n.sugar) || 0) * qty).toFixed(1)),
+        fat: Number((acc.fat + (Number(n.fat) || 0) * qty).toFixed(1)),
+        saturatedFat: Number((acc.saturatedFat + (Number(n.saturatedFat) || 0) * qty).toFixed(1)),
+        fiber: Number((acc.fiber + (Number(n.fiber) || 0) * qty).toFixed(1)),
+        salt: Number((acc.salt + (Number(n.salt) || 0) * qty).toFixed(2)),
+        totalGrams: Math.round(acc.totalGrams + grams * qty),
+        hasData: true,
+        itemCountWithNutrition: acc.itemCountWithNutrition + qty,
+      };
+    }
+    return acc;
+  }, zero);
+}
+
+// ---------------------------------------------------------------------------
 // Everything together
 // ---------------------------------------------------------------------------
 
@@ -664,6 +817,9 @@ const mimaMenu = {
   bowlBaseCombos,
   bowls,
   mezze,
+  mimaMenuItems,
+  mimaMenuCategory,
+  calculateCartNutrition,
 };
 
 export default mimaMenu;

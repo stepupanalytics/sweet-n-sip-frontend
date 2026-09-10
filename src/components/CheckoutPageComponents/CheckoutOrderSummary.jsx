@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LuPencil,
@@ -7,8 +8,11 @@ import {
   LuClock3,
   LuBike,
   LuStore,
+  LuFlame,
+  LuScale,
 } from "react-icons/lu";
 import { Restaurant_Name } from "../../utils/constants";
+import { calculateCartNutrition } from "../../utils/mima-menu";
 
 export default function CheckoutOrderSummary({
   cart,
@@ -28,6 +32,10 @@ export default function CheckoutOrderSummary({
   const requestedDate = formData?.requested_date || cart?.requested_date;
   const requestedTime = formData?.requested_time || cart?.requested_time;
   const isDelivery = fulfillmentType === "delivery";
+
+  const cartItems = cart?.items;
+  // Total nutritional values of all items in cart (safely sums mima items, ignores items without nutrition)
+  const nutritionSummary = useMemo(() => calculateCartNutrition(cartItems || []), [cartItems]);
 
   return (
     <aside className="h-fit space-y-3.5 sm:space-y-4 lg:sticky lg:top-24 xl:top-28">
@@ -132,8 +140,91 @@ export default function CheckoutOrderSummary({
           })}
         </ul>
 
+        {/* Total Cart Nutritional Values (Safe for mixed cart) */}
+        {nutritionSummary.hasData && (
+          <div className="mt-3 rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/35 p-3 sm:p-3.5">
+            <div className="flex items-center justify-between mb-2">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
+                <LuFlame className="h-3.5 w-3.5" />
+                <span>{t("checkout.cartNutrition", { defaultValue: "Total Nutrition" })}</span>
+              </div>
+              {nutritionSummary.totalGrams > 0 && (
+                <div className="flex items-center gap-1 text-[0.7rem] font-semibold text-(--color-text-main)/75">
+                  <LuScale className="h-3 w-3 text-(--color-highlight)" />
+                  <span>~{nutritionSummary.totalGrams}g total</span>
+                </div>
+              )}
+            </div>
+
+            {/* Primary Macros Row */}
+            <div className="grid grid-cols-4 gap-1.5 text-center">
+              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
+                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
+                  Calories
+                </span>
+                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-highlight)">
+                  {nutritionSummary.calories}{" "}
+                  <span className="text-[0.55rem] font-normal">kcal</span>
+                </span>
+              </div>
+              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
+                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
+                  Protein
+                </span>
+                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
+                  {nutritionSummary.protein}g
+                </span>
+              </div>
+              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
+                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
+                  Carbs
+                </span>
+                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
+                  {nutritionSummary.carbs}g
+                </span>
+              </div>
+              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
+                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
+                  Fat
+                </span>
+                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
+                  {nutritionSummary.fat}g
+                </span>
+              </div>
+            </div>
+
+            {/* Secondary Nutrients Row */}
+            <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-xs">
+              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
+                <span>Sugar:</span>
+                <strong className="font-semibold text-(--color-text-main)">
+                  {nutritionSummary.sugar}g
+                </strong>
+              </div>
+              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
+                <span>Sat. Fat:</span>
+                <strong className="font-semibold text-(--color-text-main)">
+                  {nutritionSummary.saturatedFat}g
+                </strong>
+              </div>
+              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
+                <span>Fiber:</span>
+                <strong className="font-semibold text-(--color-text-main)">
+                  {nutritionSummary.fiber}g
+                </strong>
+              </div>
+              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
+                <span>Salt:</span>
+                <strong className="font-semibold text-(--color-text-main)">
+                  {nutritionSummary.salt}g
+                </strong>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Price Breakdown */}
-        <div className="space-y-1.5 border-t border-(--color-highlight)/12 pt-3 text-xs sm:text-sm">
+        <div className="mt-3.5 space-y-1.5 border-t border-(--color-highlight)/12 pt-3 text-xs sm:text-sm">
           <div className="flex justify-between text-(--color-text-main)/75">
             <span>{t("checkout.subtotal", { defaultValue: "Subtotal" })}</span>
             <span className="font-semibold text-(--color-text-main)">{formatEur(subtotal)}</span>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getStoreLocations, getStoreMenu } from "../services/menuService";
 import { useCart } from "../context/CartContext";
+import { mimaMenuCategory } from "../utils/mima-menu";
 
 const LOCATION_STORAGE_KEY = "mima_selected_location";
 const FALLBACK_STORAGE_KEY = "belqees_selected_location";
@@ -39,8 +40,8 @@ export function useMenu() {
   const [locationsLoading, setLocationsLoading] = useState(true);
   const [locationsError, setLocationsError] = useState(null);
 
-  const [categories, setCategories] = useState([]);
-  const [activeCategoryId, setActiveCategoryId] = useState("");
+  const [categories, setCategories] = useState([mimaMenuCategory]);
+  const [activeCategoryId, setActiveCategoryId] = useState("mima-menu");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -115,19 +116,22 @@ export function useMenu() {
         if (!isMounted.current) return;
 
         const rawCats = data?.categories || [];
-        const cats = rawCats.map(cat => ({
-          ...cat,
-          items: (cat.items || []).map(item => ({
-            ...item,
-            available: item.available !== false,
+        const cats = [
+          mimaMenuCategory,
+          ...rawCats.map(cat => ({
+            ...cat,
+            items: (cat.items || []).map(item => ({
+              ...item,
+              available: item.available !== false,
+            })),
           })),
-        }));
+        ];
 
         setCategories(cats);
         syncMenuAvailabilityRef.current?.(cats);
         setActiveCategoryId(prev => {
           const found = cats.find(c => c.id === prev || c.handle === prev);
-          return found ? found.id || found.handle : cats[0]?.id || cats[0]?.handle || "";
+          return found ? found.id || found.handle : cats[0]?.id || cats[0]?.handle || "mima-menu";
         });
 
         if (isBackground) {
