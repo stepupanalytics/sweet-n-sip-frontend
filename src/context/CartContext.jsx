@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { calculateCartSubtotal, deriveOrderKind, getInitialSlotState } from "../utils/slotHelper";
+import { getCartLineKey } from "../utils/cartLine";
 
 // ── Storage Keys ───────────────────────────────────────────────────────────
 
@@ -53,7 +54,14 @@ function loadCart() {
       requested_date: requestedDate,
       requested_time: parsed.requested_time || fallbackEmpty.requested_time,
       order_notes: typeof parsed.order_notes === "string" ? parsed.order_notes : "",
-      items: Array.isArray(parsed.items) ? parsed.items : [],
+      items: Array.isArray(parsed.items)
+        ? parsed.items.map(item => ({
+            ...item,
+            line_key: getCartLineKey(item),
+            base_id: item.base_id || null,
+            base_label: item.base_label || item.metadata?.base_label || null,
+          }))
+        : [],
     };
   } catch {
     return fallbackEmpty;
@@ -74,31 +82,32 @@ function cartReducer(cart, action) {
   switch (action.type) {
     case "ADD_ITEM": {
       const { item } = action;
-      const existing = cart.items.find(i => i.variant_id === item.variant_id);
+      const lineKey = getCartLineKey(item);
+      const existing = cart.items.find(i => getCartLineKey(i) === lineKey);
       if (existing) {
         return {
           ...cart,
           items: cart.items.map(i =>
-            i.variant_id === item.variant_id ? { ...i, quantity: i.quantity + item.quantity } : i
+            getCartLineKey(i) === lineKey ? { ...i, quantity: i.quantity + item.quantity } : i
           ),
         };
       }
-      return { ...cart, items: [...cart.items, item] };
+      return { ...cart, items: [...cart.items, { ...item, line_key: lineKey }] };
     }
 
     case "UPDATE_QUANTITY": {
-      const { variantId, quantity } = action;
+      const { lineKey, quantity } = action;
       if (quantity < 1) {
-        return { ...cart, items: cart.items.filter(i => i.variant_id !== variantId) };
+        return { ...cart, items: cart.items.filter(i => getCartLineKey(i) !== lineKey) };
       }
       return {
         ...cart,
-        items: cart.items.map(i => (i.variant_id === variantId ? { ...i, quantity } : i)),
+        items: cart.items.map(i => (getCartLineKey(i) === lineKey ? { ...i, quantity } : i)),
       };
     }
 
     case "REMOVE_ITEM":
-      return { ...cart, items: cart.items.filter(i => i.variant_id !== action.variantId) };
+      return { ...cart, items: cart.items.filter(i => getCartLineKey(i) !== action.lineKey) };
 
     case "REMOVE_UNAVAILABLE": {
       const unavailSet = new Set(action.unavailableVariantIds || []);
@@ -234,51 +243,61 @@ export function CartProvider({ children }) {
 
   /**
    * Add a menu item to the cart.
-   * @param {{ product_id: string, variant_id: string, title: string, unit_price: number, thumbnail?: string }} item
+   * @param {{ product_id: string, variant_id: string, title: string, unit_price: number, thumbnail?: string, base_id?: string, base_label?: string }} item
    */
   const addToCart = useCallback(item => {
+    const lineItem = {
+      product_id: item.product_id,
+      variant_id: item.variant_id,
+      title: item.title,
+      unit_price: item.unit_price,
+      thumbnail: item.thumbnail || null,
+      quantity: 1,
+      base_id: item.base_id || null,
+      base_label: item.base_label || null,
+    };
+    lineItem.line_key = getCartLineKey(lineItem);
     dispatch({
       type: "ADD_ITEM",
-      item: {
-        product_id: item.product_id,
-        variant_id: item.variant_id,
-        title: item.title,
-        unit_price: item.unit_price,
-        thumbnail: item.thumbnail || null,
-        quantity: 1,
-      },
+      item: lineItem,
     });
   }, []);
 
   /**
-   * Update quantity for a cart item by variantId. quantity < 1 → removes item.
+   * Update quantity for a cart line. quantity < 1 → removes item.
    * Disallows increasing quantity if item is unavailable.
-   * @param {string} variantId
+   * @param {string} lineKey
    * @param {number} quantity
    */
   const updateQuantity = useCallback(
-    (variantId, quantity) => {
-      const currentItem = cart.items.find(i => i.variant_id === variantId);
+    (lineKey, quantity) => {
+      const currentItem = cart.items.find(i => getCartLineKey(i) === lineKey);
       if (
         currentItem &&
         quantity > currentItem.quantity &&
-        effectiveUnavailableVariantIds.includes(variantId)
+        effectiveUnavailableVariantIds.includes(currentItem.variant_id)
       ) {
-        // Prevent increasing quantity for unavailable items
         return;
       }
-      dispatch({ type: "UPDATE_QUANTITY", variantId, quantity });
+      dispatch({ type: "UPDATE_QUANTITY", lineKey, quantity });
     },
     [cart.items, effectiveUnavailableVariantIds]
   );
 
   /**
-   * Remove an item from the cart by variantId.
-   * @param {string} variantId
+   * Remove an item from the cart by line key.
+   * @param {string} lineKey
    */
-  const removeFromCart = useCallback(variantId => {
-    dispatch({ type: "REMOVE_ITEM", variantId });
-    setUnavailableVariantIds(prev => prev.filter(id => id !== variantId));
+  const removeFromCart = useCallback(lineKey => {
+    const removed = cartItemsRef.current.find(i => getCartLineKey(i) === lineKey);
+    dispatch({ type: "REMOVE_ITEM", lineKey });
+    if (!removed?.variant_id) return;
+    const stillHasVariant = cartItemsRef.current.some(
+      i => getCartLineKey(i) !== lineKey && i.variant_id === removed.variant_id
+    );
+    if (!stillHasVariant) {
+      setUnavailableVariantIds(prev => prev.filter(id => id !== removed.variant_id));
+    }
   }, []);
 
   /**

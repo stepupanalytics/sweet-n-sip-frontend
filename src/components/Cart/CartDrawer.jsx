@@ -27,6 +27,8 @@ import {
   isSlotValid,
 } from "../../utils/slotHelper";
 import { calculateCartNutrition } from "../../utils/mima-menu";
+import { getCartLineKey } from "../../utils/cartLine";
+import CartItemBaseSubtitle from "./CartItemName";
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
@@ -36,17 +38,20 @@ function QuantityStepper({ item, isUnavailable = false }) {
   function change(delta) {
     if (delta > 0 && isUnavailable) return;
     const newQty = item.quantity + delta;
+    const lineKey = getCartLineKey(item);
     if (newQty <= 0) {
-      removeFromCart(item.variant_id);
+      removeFromCart(lineKey);
     } else {
-      updateQuantity(item.variant_id, newQty);
+      updateQuantity(lineKey, newQty);
     }
   }
+
+  const stepperId = getCartLineKey(item);
 
   return (
     <div className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-(--color-highlight)/20 bg-(--color-component-background)">
       <button
-        id={`cart-decrease-${item.variant_id}`}
+        id={`cart-decrease-${stepperId}`}
         aria-label="Decrease quantity"
         onClick={() => change(-1)}
         className="flex h-8 w-8 cursor-pointer items-center justify-center text-(--color-highlight) transition hover:bg-(--color-highlight)/10"
@@ -61,7 +66,7 @@ function QuantityStepper({ item, isUnavailable = false }) {
         {item.quantity}
       </span>
       <button
-        id={`cart-increase-${item.variant_id}`}
+        id={`cart-increase-${stepperId}`}
         aria-label="Increase quantity"
         disabled={isUnavailable}
         onClick={() => change(1)}
@@ -363,7 +368,7 @@ export default function CartDrawer() {
                 const isUnavailable = unavailableVariantIds.includes(item.variant_id);
                 return (
                   <li
-                    key={item.variant_id}
+                    key={getCartLineKey(item)}
                     data-variant-id={item.variant_id}
                     data-available={!isUnavailable}
                     className={`flex items-center gap-3 border-b border-(--color-highlight)/7 px-5 py-3 transition hover:bg-(--color-highlight)/3 ${
@@ -384,6 +389,7 @@ export default function CartDrawer() {
                           </span>
                         )}
                       </div>
+                      <CartItemBaseSubtitle item={item} />
                       <p className="m-0 text-xs text-(--color-text-main)/60">
                         {formatEUR(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                       </p>

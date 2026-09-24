@@ -328,6 +328,10 @@ export default function CheckoutPage({ navigateToSection }) {
           product_id: item.product_id,
           variant_id: item.variant_id,
           quantity: item.quantity,
+          title: item.title,
+          metadata: item.base_id
+            ? { base_id: item.base_id, base_label: item.base_label }
+            : undefined,
         })),
       };
 

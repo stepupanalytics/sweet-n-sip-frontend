@@ -15,6 +15,7 @@ import {
   LuCreditCard,
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
+import CartItemBaseSubtitle from "../Cart/CartItemName";
 
 export default function OrderDetailsSummary({ order }) {
   const { t } = useTranslation();
@@ -280,9 +281,12 @@ export default function OrderDetailsSummary({ order }) {
                   key={item.id || item.variant_id || idx}
                   className="flex items-center justify-between rounded-xl bg-(--color-component-background)/20 px-3.5 py-2.5 text-xs sm:text-sm"
                 >
-                  <span className="truncate pr-3">
-                    <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
-                    <span className="font-medium text-(--color-text-main)">{item.title}</span>
+                  <span className="min-w-0 truncate pr-3">
+                    <span className="block">
+                      <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
+                      <span className="font-medium text-(--color-text-main)">{item.title}</span>
+                    </span>
+                    <CartItemBaseSubtitle item={item} />
                   </span>
                   <span className="shrink-0 font-mono font-semibold text-(--color-text-main)">
                     {formatEUR(itemTotal)}

@@ -50,16 +50,17 @@ export default function Menu() {
     setPendingLocation(null);
   }, []);
 
-  function handleAddToCart(item) {
+  function handleAddToCart(item, selectedBase) {
     if (selectedLocation?.id && !cart.location_id) {
       setCartLocationId(selectedLocation.id, false);
     }
-    // Map menu API item → CartItem shape expected by CartContext
     addToCart({
       product_id: item.id,
       variant_id: item.variant_id,
       title: item.name,
-      unit_price: Number(item.price),
+      unit_price: Number(selectedBase?.price ?? item.price),
+      base_id: selectedBase?.id || null,
+      base_label: selectedBase?.label || null,
     });
   }
 

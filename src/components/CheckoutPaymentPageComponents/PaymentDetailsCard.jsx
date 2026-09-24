@@ -9,6 +9,7 @@ import {
   LuMapPin,
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
+import CartItemBaseSubtitle from "../Cart/CartItemName";
 
 export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
   const { t } = useTranslation();
@@ -143,9 +144,12 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
                     key={item.id || item.variant_id || idx}
                     className="flex items-center justify-between text-xs sm:text-sm"
                   >
-                    <span className="truncate pr-3">
-                      <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
-                      {item.title}
+                    <span className="min-w-0 truncate pr-3">
+                      <span className="block">
+                        <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
+                        {item.title}
+                      </span>
+                      <CartItemBaseSubtitle item={item} />
                     </span>
                     <span className="shrink-0 font-semibold text-(--color-text-main)">
                       {formatEUR(itemTotal)}

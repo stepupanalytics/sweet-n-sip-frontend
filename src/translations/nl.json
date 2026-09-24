@@ -491,12 +491,14 @@
     "sugar": "Suiker",
     "saturated_fat": "Verz. vet",
     "fiber": "Vezels",
-    "salt": "Zout"
+    "salt": "Zout",
+    "from_price": "vanaf"
   },
   "cart": {
     "title": "Uw winkelmand",
     "empty": "Uw winkelmand is leeg",
     "empty_sub": "Voeg gerechten toe van het menu om te beginnen.",
+    "bowl_base": "Basis: {{base}}",
     "per_unit": "per stuk",
     "orderTiming": "Bestelmoment",
     "scheduled": "Vooruit plannen",

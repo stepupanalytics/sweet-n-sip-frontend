@@ -9,6 +9,7 @@ import {
   LuStore,
   LuNavigation,
 } from "react-icons/lu";
+import CartItemBaseSubtitle from "../Cart/CartItemName";
 
 export default function CheckoutScheduledConfirmation({
   scheduledConfirmation,
@@ -136,10 +137,16 @@ export default function CheckoutScheduledConfirmation({
                 </span>
                 <ul className="m-0 mt-2 list-none space-y-1.5 sm:space-y-2 p-0">
                   {items.map((item, idx) => (
-                    <li key={item.id || idx} className="flex justify-between text-xs sm:text-sm">
-                      <span>
-                        <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
-                        {item.title}
+                    <li
+                      key={item.id || item.line_key || idx}
+                      className="flex justify-between text-xs sm:text-sm"
+                    >
+                      <span className="min-w-0 pr-3">
+                        <span className="block">
+                          <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
+                          {item.title}
+                        </span>
+                        <CartItemBaseSubtitle item={item} />
                       </span>
                       <span className="font-semibold text-(--color-text-main)">
                         {formatEur(item.total || item.unit_price * item.quantity)}

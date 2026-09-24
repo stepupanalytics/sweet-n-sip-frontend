@@ -21,12 +21,26 @@ export default function MenuItemCard({ item, onAddToCart }) {
   const [added, setAdded] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
+  const isBowl = Boolean(item?.baseOptions && item.baseOptions.length > 0);
+
   function handleAdd() {
     if (!onAddToCart || added) return;
+    if (isBowl) {
+      setIsModalOpen(true);
+      return;
+    }
     onAddToCart(item);
-    // Brief "Added ✓" flash feedback
     setAdded(true);
     setTimeout(() => setAdded(false), 1200);
+  }
+
+  function displayPrice() {
+    const formatted = formatPrice(item.price);
+    if (!formatted) return "";
+    if (item.priceIsFrom || isBowl) {
+      return `${t("dish.from_price", { defaultValue: "from" })} ${formatted}`;
+    }
+    return formatted;
   }
 
   if (!isAvailable) {
@@ -47,7 +61,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
 
             <div className="shrink-0 rounded-lg border border-(--color-highlight)/10 bg-(--color-highlight)/5 px-2.5 py-1 sm:px-3 sm:py-1.5">
               <p className="m-0 whitespace-nowrap text-sm font-semibold text-(--color-text-main)/60 sm:text-base">
-                {formatPrice(item.price)}
+                {displayPrice()}
               </p>
             </div>
           </div>
@@ -125,7 +139,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
           </h4>
           <div className="shrink-0 rounded-lg bg-(--color-highlight)/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
             <p className="m-0 whitespace-nowrap text-sm font-bold text-(--color-highlight) sm:text-base">
-              {formatPrice(item.price)}
+              {displayPrice()}
             </p>
           </div>
         </div>

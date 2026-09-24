@@ -68,6 +68,10 @@ export interface BowlBaseOption {
   label: string;
   /** The base-only ingredients added for this option (e.g. hummus 100g + lettuce 40g). */
   components: DishIngredient[];
+  /** Extra cost on top of the bowl protein price. */
+  surcharge: number;
+  /** Protein price + surcharge. */
+  price: number;
   /** Toppings + this base combined. */
   totalGrams: number;
   nutrition: Nutrition;
@@ -539,9 +543,37 @@ export const dishes: Dish[] = [
   ]),
 ];
 
+function getDishPrice(id: string, category: string): number {
+  if (category === "Bowls") {
+    if (id.includes("chicken")) return 14.5;
+    if (id.includes("sabich")) return 13.95;
+    return 13.5;
+  }
+  if (category === "Flatbreads") {
+    if (id.includes("chicken")) return 12.5;
+    if (id.includes("sabich")) return 11.95;
+    return 11.5;
+  }
+  // Pita's
+  if (id.includes("chicken")) return 10.95;
+  if (id.includes("sabich")) return 10.5;
+  return 9.95;
+}
+
 // ---------------------------------------------------------------------------
 // Bowls — build-your-own: fixed toppings per protein + a choice of base.
 // ---------------------------------------------------------------------------
+
+/** Extra cost for each single-ingredient bowl base. Combos sum these values. */
+export const bowlBaseSurcharges: Record<string, number> = {
+  hummus: 2,
+  lettuce: 1.5,
+  mudardara: 2.5,
+};
+
+export function getBowlBaseSurcharge(comboId: string): number {
+  return comboId.split("-").reduce((sum, part) => sum + (bowlBaseSurcharges[part] || 0), 0);
+}
 
 export const bowlBaseCombos: Record<
   string,
@@ -589,12 +621,16 @@ export const bowlBaseCombos: Record<
 };
 
 function makeBowl(id: string, name: string, toppings: DishIngredient[]): Bowl {
+  const proteinPrice = getDishPrice(id, "Bowls");
   const baseOptions: BowlBaseOption[] = Object.values(bowlBaseCombos).map(combo => {
     const combined = [...toppings, ...combo.components];
+    const surcharge = getBowlBaseSurcharge(combo.id);
     return {
       id: combo.id,
       label: combo.label,
       components: combo.components,
+      surcharge,
+      price: Number((proteinPrice + surcharge).toFixed(2)),
       totalGrams: totalGrams(combined),
       nutrition: calculateNutrition(combined),
     };
@@ -657,23 +693,6 @@ export const mezze: Dish[] = [];
 // Menu Items formatted for Store/Menu Category display
 // ---------------------------------------------------------------------------
 
-function getDishPrice(id: string, category: string): number {
-  if (category === "Bowls") {
-    if (id.includes("chicken")) return 14.5;
-    if (id.includes("sabich")) return 13.95;
-    return 13.5;
-  }
-  if (category === "Flatbreads") {
-    if (id.includes("chicken")) return 12.5;
-    if (id.includes("sabich")) return 11.95;
-    return 11.5;
-  }
-  // Pita's
-  if (id.includes("chicken")) return 10.95;
-  if (id.includes("sabich")) return 10.5;
-  return 9.95;
-}
-
 export const mimaMenuItems = [
   ...dishes.map(dish => ({
     id: dish.id,
@@ -697,25 +716,29 @@ export const mimaMenuItems = [
     nutrition: dish.nutrition,
     isMimaMenu: true,
   })),
-  ...bowls.map(bowl => ({
-    id: bowl.id,
-    variant_id: bowl.id,
-    name: `${bowl.name} Bowl`,
-    category: bowl.category,
-    price: getDishPrice(bowl.id, bowl.category),
-    description: `Generous Mediterranean bowl topped with ${bowl.toppings
-      .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
-      .join(", ")} and your choice of fresh base.`,
-    available: true,
-    ingredients: bowl.toppings,
-    toppings: bowl.toppings,
-    toppingsGrams: bowl.toppingsGrams,
-    toppingsNutrition: bowl.toppingsNutrition,
-    baseOptions: bowl.baseOptions,
-    totalGrams: bowl.toppingsGrams,
-    nutrition: bowl.toppingsNutrition,
-    isMimaMenu: true,
-  })),
+  ...bowls.map(bowl => {
+    const fromPrice = Math.min(...bowl.baseOptions.map(b => b.price));
+    return {
+      id: bowl.id,
+      variant_id: bowl.id,
+      name: `${bowl.name} Bowl`,
+      category: bowl.category,
+      price: fromPrice,
+      priceIsFrom: true,
+      description: `Generous Mediterranean bowl topped with ${bowl.toppings
+        .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
+        .join(", ")} and your choice of fresh base.`,
+      available: true,
+      ingredients: bowl.toppings,
+      toppings: bowl.toppings,
+      toppingsGrams: bowl.toppingsGrams,
+      toppingsNutrition: bowl.toppingsNutrition,
+      baseOptions: bowl.baseOptions,
+      totalGrams: bowl.toppingsGrams,
+      nutrition: bowl.toppingsNutrition,
+      isMimaMenu: true,
+    };
+  }),
 ];
 
 export const mimaMenuCategory = {
@@ -749,6 +772,7 @@ export function calculateCartNutrition(
     variant_id?: string;
     title?: string;
     quantity?: number;
+    base_id?: string;
   }> = []
 ): CartNutritionSummary {
   const zero: CartNutritionSummary = {
@@ -783,10 +807,16 @@ export function calculateCartNutrition(
       (cartItem.product_id ? lookup.get(cartItem.product_id) : undefined) ||
       (cartItem.title ? lookup.get(cartItem.title.toLowerCase().trim()) : undefined);
 
-    if (matched && matched.nutrition) {
+    if (matched) {
       const qty = Math.max(1, Number(cartItem.quantity) || 1);
-      const n = matched.nutrition;
-      const grams = Number(matched.totalGrams) || 0;
+      const selectedBase =
+        cartItem.base_id && "baseOptions" in matched
+          ? matched.baseOptions.find((b: BowlBaseOption) => b.id === cartItem.base_id)
+          : null;
+      const n = selectedBase?.nutrition || matched.nutrition;
+      const grams = Number(selectedBase?.totalGrams ?? matched.totalGrams) || 0;
+
+      if (!n) return acc;
 
       return {
         calories: Math.round(acc.calories + (Number(n.calories) || 0) * qty),

@@ -13,6 +13,8 @@ import {
 } from "react-icons/lu";
 import { Restaurant_Name } from "../../utils/constants";
 import { calculateCartNutrition } from "../../utils/mima-menu";
+import { getCartLineKey } from "../../utils/cartLine";
+import CartItemBaseSubtitle from "../Cart/CartItemName";
 
 export default function CheckoutOrderSummary({
   cart,
@@ -108,7 +110,7 @@ export default function CheckoutOrderSummary({
             const isUnavailable = unavailableVariantIds.includes(item.variant_id);
             return (
               <li
-                key={item.variant_id}
+                key={getCartLineKey(item)}
                 className={`flex items-center justify-between py-2 text-xs sm:text-sm ${
                   isUnavailable ? "bg-amber-500/5 rounded-lg px-1.5" : ""
                 }`}
@@ -128,6 +130,7 @@ export default function CheckoutOrderSummary({
                       </span>
                     )}
                   </div>
+                  <CartItemBaseSubtitle item={item} />
                   <p className="m-0 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
                     {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                   </p>

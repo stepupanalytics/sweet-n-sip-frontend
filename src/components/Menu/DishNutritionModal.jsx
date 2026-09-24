@@ -66,7 +66,7 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
 
   function handleAddDish() {
     if (!onAddToCart || added) return;
-    onAddToCart(item);
+    onAddToCart(item, isBowl ? currentBaseOption : null);
     setAdded(true);
     setTimeout(() => {
       setAdded(false);
@@ -123,9 +123,9 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
                     {item.category}
                   </span>
                 )}
-                {item.price && (
+                {(currentBaseOption?.price || item.price) && (
                   <span className="text-xs sm:text-sm font-bold text-(--color-highlight)">
-                    {formatPrice(item.price)}
+                    {formatPrice(currentBaseOption?.price || item.price)}
                   </span>
                 )}
               </div>
@@ -174,6 +174,17 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
                       }`}
                     >
                       {base.label}
+                      {base.price != null && (
+                        <span
+                          className={`mt-0.5 block text-[0.62rem] font-medium ${
+                            isSelected
+                              ? "text-(--color-background)/85"
+                              : "text-(--color-text-main)/55"
+                          }`}
+                        >
+                          {formatPrice(base.price)}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

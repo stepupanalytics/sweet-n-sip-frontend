@@ -497,12 +497,14 @@
     "sugar": "Sugar",
     "saturated_fat": "Sat. Fat",
     "fiber": "Fiber",
-    "salt": "Salt"
+    "salt": "Salt",
+    "from_price": "from"
   },
   "cart": {
     "title": "Your cart",
     "empty": "Your cart is empty",
     "empty_sub": "Add items from the menu to get started.",
+    "bowl_base": "Base: {{base}}",
     "per_unit": "each",
     "orderTiming": "Order Timing",
     "scheduled": "Schedule for later",
