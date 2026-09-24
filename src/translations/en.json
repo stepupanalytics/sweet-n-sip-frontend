@@ -498,7 +498,20 @@
     "saturated_fat": "Sat. Fat",
     "fiber": "Fiber",
     "salt": "Salt",
-    "from_price": "from"
+    "from_price": "from",
+    "dietary_and_allergens": "Allergens & dietary",
+    "tags_disclaimer": "Indicative only. Ask staff if you have a severe allergy.",
+    "tags": {
+      "vegan": "Vegan",
+      "vegetarian": "Vegetarian",
+      "meat": "Meat",
+      "halal": "Halal",
+      "gluten": "Gluten",
+      "gluten_free": "Gluten-free",
+      "dairy": "Dairy",
+      "egg": "Egg",
+      "sesame": "Sesame"
+    }
   },
   "cart": {
     "title": "Your cart",

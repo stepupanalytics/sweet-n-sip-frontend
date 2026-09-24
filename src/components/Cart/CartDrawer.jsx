@@ -16,7 +16,6 @@ import {
   LuCircleAlert,
   LuSparkles,
   LuFlame,
-  LuScale,
 } from "react-icons/lu";
 import {
   formatEUR,
@@ -49,7 +48,7 @@ function QuantityStepper({ item, isUnavailable = false }) {
   const stepperId = getCartLineKey(item);
 
   return (
-    <div className="flex items-center overflow-hidden rounded-lg border-[1.5px] border-(--color-highlight)/20 bg-(--color-component-background)">
+    <div className="flex items-center overflow-hidden rounded-lg border border-(--color-highlight)/20 bg-(--color-component-background)">
       <button
         id={`cart-decrease-${stepperId}`}
         aria-label="Decrease quantity"
@@ -62,7 +61,7 @@ function QuantityStepper({ item, isUnavailable = false }) {
           <LuMinus className="h-3.5 w-3.5" />
         )}
       </button>
-      <span className="min-w-[1.75rem] border-x-[1.5px] border-(--color-highlight)/15 text-center text-sm font-bold leading-8 text-(--color-text-main)">
+      <span className="min-w-7 border-x border-(--color-highlight)/15 text-center text-sm font-bold leading-8 text-(--color-text-main)">
         {item.quantity}
       </span>
       <button
@@ -110,7 +109,7 @@ function SchedulePanel({ cart }) {
   const hasValidSlot = isSlotValid(currentDate, cart.requested_time);
 
   return (
-    <div className="rounded-2xl border-[1.5px] border-(--color-highlight)/15 bg-(--color-background)/80 p-3.5 shadow-xs">
+    <div className="rounded-2xl border border-(--color-highlight)/15 bg-(--color-background)/80 p-3.5 shadow-xs">
       {/* Timing Header & Derived Badge */}
       <div className="flex items-center justify-between gap-2 border-b border-(--color-highlight)/10 pb-2.5">
         <div className="flex items-center gap-1.5">
@@ -120,10 +119,10 @@ function SchedulePanel({ cart }) {
           </span>
         </div>
         <span
-          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold uppercase tracking-wider ${
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
             isOrderToday
-              ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-800"
-              : "border border-(--color-mima-terracotta)/30 bg-(--color-mima-terracotta)/12 text-(--color-mima-terracotta-dark)"
+              ? "border border-emerald-600/30 bg-emerald-500/10 text-emerald-800"
+              : "border border-(--color-mima-terracotta)/30 bg-(--color-mima-terracotta)/10 text-(--color-mima-terracotta-dark)"
           }`}
         >
           <LuSparkles className="h-3 w-3" />
@@ -139,7 +138,7 @@ function SchedulePanel({ cart }) {
         <div className="flex flex-col gap-1">
           <label
             htmlFor="cart-date-input"
-            className="flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wide text-(--color-text-main)/65"
+            className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-(--color-text-main)/60"
           >
             <LuCalendarDays className="h-3 w-3 text-(--color-highlight)" />
             {t("cart.date", { defaultValue: "Date" })}
@@ -158,7 +157,7 @@ function SchedulePanel({ cart }) {
         <div className="flex flex-col gap-1">
           <label
             htmlFor="cart-time-select"
-            className="flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-wide text-(--color-text-main)/65"
+            className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-(--color-text-main)/60"
           >
             <LuClock3 className="h-3 w-3 text-(--color-highlight)" />
             {t("cart.time", { defaultValue: "Time Slot" })}
@@ -185,7 +184,7 @@ function SchedulePanel({ cart }) {
 
       {/* Warnings & Help Notices */}
       {isOrderToday && isAfterClosing && (
-        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 p-2 text-[0.72rem] text-amber-800 dark:text-amber-300">
+        <div className="mt-2.5 flex items-start gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-300">
           <LuCircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
           <span>
             {t("cart.closedAfter2130", {
@@ -197,7 +196,7 @@ function SchedulePanel({ cart }) {
       )}
 
       {!hasValidSlot && availableSlots.length > 0 && (
-        <p className="mt-2 text-[0.7rem] text-red-600">
+        <p className="mt-2 text-xs text-red-600">
           {t("cart.slot_in_past", {
             defaultValue:
               "Please choose a 15-minute slot between 11:30 and 21:30 (Amsterdam time).",
@@ -224,7 +223,7 @@ function FloatingCartBtn() {
       {itemCount > 0 && (
         <span
           aria-hidden="true"
-          className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-(--color-background) px-1.5 text-xs font-extrabold leading-none text-(--color-highlight)"
+          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-(--color-background) px-1.5 text-xs font-extrabold leading-none text-(--color-highlight)"
         >
           {itemCount > 99 ? "99+" : itemCount}
         </span>
@@ -299,12 +298,12 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label={t("cart.title", { defaultValue: "Your cart" })}
-        className={`fixed bottom-0 right-0 top-0 z-90 flex w-full max-w-[420px] flex-col bg-(--color-background) shadow-[-8px_0_32px_rgba(27,56,43,0.15)] transition-transform duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] ${
+        className={`fixed bottom-0 right-0 top-0 z-90 flex w-full max-w-sm flex-col bg-(--color-background) shadow-[-8px_0_32px_rgba(27,56,43,0.15)] transition-transform duration-300 ease-in-out ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-(--color-highlight)/12 bg-(--color-component-background) px-5 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-(--color-highlight)/10 bg-(--color-component-background) px-5 py-4">
           <h2 className="m-0 text-lg font-bold tracking-tight text-(--color-text-main)">
             {t("cart.title", { defaultValue: "Your cart" })}
           </h2>
@@ -313,7 +312,7 @@ export default function CartDrawer() {
             type="button"
             aria-label="Close cart"
             onClick={closeCart}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-(--color-text-main) transition hover:bg-(--color-highlight)/8 hover:text-(--color-highlight)"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-(--color-text-main) transition hover:bg-(--color-highlight)/10 hover:text-(--color-highlight)"
           >
             <LuX className="h-5 w-5" />
           </button>
@@ -348,12 +347,9 @@ export default function CartDrawer() {
         )}
 
         {/* Body — item list or empty state */}
-        <div
-          data-lenis-prevent
-          className="flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        >
+        <div data-lenis-prevent className="flex-1 overflow-y-auto">
           {items.length === 0 ? (
-            <div className="flex min-h-[260px] flex-col items-center justify-center gap-3 px-6 py-10 text-center">
+            <div className="flex min-h-64 flex-col items-center justify-center gap-3 px-6 py-10 text-center">
               <LuShoppingBag className="h-14 w-14 text-(--color-highlight)/30" />
               <p className="m-0 font-semibold text-(--color-text-main)">
                 {t("cart.empty", { defaultValue: "Your cart is empty" })}
@@ -371,7 +367,7 @@ export default function CartDrawer() {
                     key={getCartLineKey(item)}
                     data-variant-id={item.variant_id}
                     data-available={!isUnavailable}
-                    className={`flex items-center gap-3 border-b border-(--color-highlight)/7 px-5 py-3 transition hover:bg-(--color-highlight)/3 ${
+                    className={`flex items-center gap-3 border-b border-(--color-highlight)/10 px-5 py-3 transition hover:bg-(--color-highlight)/5 ${
                       isUnavailable ? "bg-amber-500/5" : ""
                     }`}
                   >
@@ -383,7 +379,7 @@ export default function CartDrawer() {
                         {isUnavailable && (
                           <span
                             data-testid="cart-item-unavailable-badge"
-                            className="inline-flex shrink-0 items-center rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.2 text-[0.65rem] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400"
+                            className="inline-flex shrink-0 items-center rounded border border-amber-500/30 bg-amber-500/15 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400"
                           >
                             {t("dish.unavailable", { defaultValue: "Unavailable" })}
                           </span>
@@ -410,7 +406,7 @@ export default function CartDrawer() {
 
         {/* Footer — only shown when there are items */}
         {items.length > 0 && (
-          <div className="flex shrink-0 flex-col gap-3 border-t border-(--color-highlight)/12 bg-(--color-component-background) px-5 py-4">
+          <div className="flex shrink-0 flex-col gap-3 border-t border-(--color-highlight)/10 bg-(--color-component-background) px-5 py-4">
             {/* Schedule Slot Panel */}
             <SchedulePanel cart={cart} />
 
@@ -418,28 +414,27 @@ export default function CartDrawer() {
             {nutritionSummary.hasData && (
               <div className="rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/70 p-2.5 sm:p-3">
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wider text-(--color-highlight)">
+                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
                     <LuFlame className="h-3.5 w-3.5" />
                     <span>{t("cart.total_nutrition", { defaultValue: "Total Nutrition" })}</span>
                   </div>
                   {nutritionSummary.totalGrams > 0 && (
-                    <span className="text-[0.68rem] font-semibold text-(--color-text-main)/75">
+                    <span className="text-xs font-semibold text-(--color-text-main)/75">
                       ~{nutritionSummary.totalGrams}g
                     </span>
                   )}
                 </div>
                 <div className="grid grid-cols-4 gap-1 text-center">
                   <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
                       Calories
                     </span>
                     <span className="block text-xs font-bold text-(--color-highlight)">
-                      {nutritionSummary.calories}{" "}
-                      <span className="text-[0.5rem] font-normal">kcal</span>
+                      {nutritionSummary.calories} <span className="text-xs font-normal">kcal</span>
                     </span>
                   </div>
                   <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
                       Protein
                     </span>
                     <span className="block text-xs font-bold text-(--color-text-main)">
@@ -447,7 +442,7 @@ export default function CartDrawer() {
                     </span>
                   </div>
                   <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
                       Carbs
                     </span>
                     <span className="block text-xs font-bold text-(--color-text-main)">
@@ -455,7 +450,7 @@ export default function CartDrawer() {
                     </span>
                   </div>
                   <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-[0.55rem] font-medium text-(--color-text-main)/60 uppercase">
+                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
                       Fat
                     </span>
                     <span className="block text-xs font-bold text-(--color-text-main)">
@@ -476,7 +471,7 @@ export default function CartDrawer() {
                   {formatEUR(subtotal)}
                 </span>
               </div>
-              <p className="m-0 flex items-start gap-1.5 text-[0.72rem] italic text-(--color-text-main)/50">
+              <p className="m-0 flex items-start gap-1.5 text-xs italic text-(--color-text-main)/50">
                 <LuInfo className="mt-px h-3 w-3 shrink-0" />
                 {t("cart.price_disclaimer", {
                   defaultValue: "Final price may vary. Exact total confirmed at checkout.",
@@ -486,7 +481,7 @@ export default function CartDrawer() {
 
             {/* Unavailable warning message near CTA if items unavailable */}
             {hasUnavailableItems && (
-              <p className="m-0 rounded-lg border border-amber-500/20 bg-amber-500/8 px-2.5 py-1.5 text-center text-xs font-semibold text-amber-700 dark:text-amber-400">
+              <p className="m-0 rounded-lg border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-center text-xs font-semibold text-amber-700 dark:text-amber-400">
                 {t("cart.itemUnavailable", {
                   defaultValue: "Some items in your cart are no longer available at this location",
                 })}
@@ -503,7 +498,7 @@ export default function CartDrawer() {
                 closeCart();
                 navigate("/checkout");
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(27,56,43,0.32)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(27,56,43,0.32)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
             >
               {t("cart.checkout", { defaultValue: "Proceed to Checkout" })}
               <LuArrowRight className="h-5 w-5 shrink-0" />

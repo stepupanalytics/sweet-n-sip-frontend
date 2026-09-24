@@ -492,7 +492,20 @@
     "saturated_fat": "Verz. vet",
     "fiber": "Vezels",
     "salt": "Zout",
-    "from_price": "vanaf"
+    "from_price": "vanaf",
+    "dietary_and_allergens": "Allergenen & dieet",
+    "tags_disclaimer": "Indicatief. Vraag het personeel bij een ernstige allergie.",
+    "tags": {
+      "vegan": "Vegan",
+      "vegetarian": "Vegetarisch",
+      "meat": "Vlees",
+      "halal": "Halal",
+      "gluten": "Gluten",
+      "gluten_free": "Glutenvrij",
+      "dairy": "Zuivel",
+      "egg": "Ei",
+      "sesame": "Sesam"
+    }
   },
   "cart": {
     "title": "Uw winkelmand",

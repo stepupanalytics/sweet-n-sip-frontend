@@ -37,6 +37,29 @@ export interface Nutrition {
   salt: number;
 }
 
+export type DietTagId =
+  | "vegan"
+  | "vegetarian"
+  | "meat"
+  | "halal"
+  | "gluten"
+  | "gluten_free"
+  | "dairy"
+  | "egg"
+  | "sesame";
+
+export const dietTags: Record<DietTagId, { id: DietTagId; kind: "diet" | "faith" | "allergen" }> = {
+  vegan: { id: "vegan", kind: "diet" },
+  vegetarian: { id: "vegetarian", kind: "diet" },
+  meat: { id: "meat", kind: "diet" },
+  halal: { id: "halal", kind: "faith" },
+  gluten: { id: "gluten", kind: "allergen" },
+  gluten_free: { id: "gluten_free", kind: "allergen" },
+  dairy: { id: "dairy", kind: "allergen" },
+  egg: { id: "egg", kind: "allergen" },
+  sesame: { id: "sesame", kind: "allergen" },
+};
+
 export interface Ingredient {
   id: string;
   name: string;
@@ -61,6 +84,7 @@ export interface Dish {
   ingredients: DishIngredient[];
   totalGrams: number;
   nutrition: Nutrition;
+  tags: DietTagId[];
 }
 
 export interface BowlBaseOption {
@@ -75,6 +99,7 @@ export interface BowlBaseOption {
   /** Toppings + this base combined. */
   totalGrams: number;
   nutrition: Nutrition;
+  tags: DietTagId[];
 }
 
 export interface Bowl {
@@ -448,7 +473,8 @@ function makeDish(
   id: string,
   name: string,
   category: Dish["category"],
-  ingredientRefs: DishIngredient[]
+  ingredientRefs: DishIngredient[],
+  tags: DietTagId[]
 ): Dish {
   return {
     id,
@@ -457,6 +483,7 @@ function makeDish(
     ingredients: ingredientRefs,
     totalGrams: totalGrams(ingredientRefs),
     nutrition: calculateNutrition(ingredientRefs),
+    tags,
   };
 }
 
@@ -466,81 +493,129 @@ function makeDish(
 // ---------------------------------------------------------------------------
 
 export const dishes: Dish[] = [
-  makeDish("flatbread-chicken", "Chicken", "Flatbreads", [
-    { ingredientId: "flatbread", grams: 70, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-onion", grams: 40, quantity: "1 pinch" },
-    { ingredientId: "tzatziki", grams: 40, quantity: "1 ladle" },
-    { ingredientId: "grilled-chicken", grams: 120, quantity: "1 scoop" },
-  ]),
-  makeDish("flatbread-falafel", "Falafel", "Flatbreads", [
-    { ingredientId: "flatbread", grams: 70, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
-    { ingredientId: "falafel", grams: 120, quantity: "4 pcs" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-  ]),
-  makeDish("flatbread-sabich", "Sabich", "Flatbreads", [
-    { ingredientId: "flatbread", grams: 70, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "amba", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "egg", grams: 60, quantity: "1" },
-    { ingredientId: "aubergine", grams: 70, quantity: "1 scoop" },
-  ]),
-  makeDish("flatbread-cauliflower", "Cauliflower", "Flatbreads", [
-    { ingredientId: "flatbread", grams: 70, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
-    { ingredientId: "cauliflower", grams: 100, quantity: "1 scoop" },
-    { ingredientId: "pomegranate-seeds", grams: 15, quantity: "Spoon" },
-    { ingredientId: "parsley", grams: 1, quantity: "Sprinkle" },
-  ]),
-  makeDish("pita-chicken", "Chicken", "Pita's", [
-    { ingredientId: "pita", grams: 100, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-onion", grams: 40, quantity: "1 pinch" },
-    { ingredientId: "tzatziki", grams: 40, quantity: "1 ladle" },
-    { ingredientId: "grilled-chicken", grams: 120, quantity: "1 scoop" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
-  ]),
-  makeDish("pita-falafel", "Falafel", "Pita's", [
-    { ingredientId: "pita", grams: 100, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
-    { ingredientId: "falafel", grams: 120, quantity: "4 pcs" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
-  ]),
-  makeDish("pita-sabich", "Sabich", "Pita's", [
-    { ingredientId: "pita", grams: 100, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
-    { ingredientId: "egg", grams: 60, quantity: "1" },
-    { ingredientId: "aubergine", grams: 70, quantity: "1 scoop" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "amba", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
-  ]),
-  makeDish("pita-cauliflower", "Cauliflower", "Pita's", [
-    { ingredientId: "pita", grams: 100, quantity: "1" },
-    { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
-    { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
-    { ingredientId: "cauliflower", grams: 100, quantity: "1 scoop" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "pomegranate-seeds", grams: 15, quantity: "1 spoon" },
-    { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
-  ]),
+  makeDish(
+    "flatbread-chicken",
+    "Chicken",
+    "Flatbreads",
+    [
+      { ingredientId: "flatbread", grams: 70, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-onion", grams: 40, quantity: "1 pinch" },
+      { ingredientId: "tzatziki", grams: 40, quantity: "1 ladle" },
+      { ingredientId: "grilled-chicken", grams: 120, quantity: "1 scoop" },
+    ],
+    ["meat", "halal", "gluten", "dairy", "sesame"]
+  ),
+  makeDish(
+    "flatbread-falafel",
+    "Falafel",
+    "Flatbreads",
+    [
+      { ingredientId: "flatbread", grams: 70, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
+      { ingredientId: "falafel", grams: 120, quantity: "4 pcs" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+    ],
+    ["vegan", "gluten", "sesame"]
+  ),
+  makeDish(
+    "flatbread-sabich",
+    "Sabich",
+    "Flatbreads",
+    [
+      { ingredientId: "flatbread", grams: 70, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "amba", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "egg", grams: 60, quantity: "1" },
+      { ingredientId: "aubergine", grams: 70, quantity: "1 scoop" },
+    ],
+    ["vegetarian", "gluten", "egg", "sesame"]
+  ),
+  makeDish(
+    "flatbread-cauliflower",
+    "Cauliflower",
+    "Flatbreads",
+    [
+      { ingredientId: "flatbread", grams: 70, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
+      { ingredientId: "cauliflower", grams: 100, quantity: "1 scoop" },
+      { ingredientId: "pomegranate-seeds", grams: 15, quantity: "Spoon" },
+      { ingredientId: "parsley", grams: 1, quantity: "Sprinkle" },
+    ],
+    ["vegan", "gluten", "sesame"]
+  ),
+  makeDish(
+    "pita-chicken",
+    "Chicken",
+    "Pita's",
+    [
+      { ingredientId: "pita", grams: 100, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-onion", grams: 40, quantity: "1 pinch" },
+      { ingredientId: "tzatziki", grams: 40, quantity: "1 ladle" },
+      { ingredientId: "grilled-chicken", grams: 120, quantity: "1 scoop" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
+    ],
+    ["meat", "halal", "gluten", "dairy", "sesame"]
+  ),
+  makeDish(
+    "pita-falafel",
+    "Falafel",
+    "Pita's",
+    [
+      { ingredientId: "pita", grams: 100, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
+      { ingredientId: "falafel", grams: 120, quantity: "4 pcs" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
+    ],
+    ["vegan", "gluten", "sesame"]
+  ),
+  makeDish(
+    "pita-sabich",
+    "Sabich",
+    "Pita's",
+    [
+      { ingredientId: "pita", grams: 100, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
+      { ingredientId: "egg", grams: 60, quantity: "1" },
+      { ingredientId: "aubergine", grams: 70, quantity: "1 scoop" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "amba", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
+    ],
+    ["vegetarian", "gluten", "egg", "sesame"]
+  ),
+  makeDish(
+    "pita-cauliflower",
+    "Cauliflower",
+    "Pita's",
+    [
+      { ingredientId: "pita", grams: 100, quantity: "1" },
+      { ingredientId: "hummus", grams: 50, quantity: "1 spoon" },
+      { ingredientId: "medi-salad", grams: 100, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 60, quantity: "1 pinch" },
+      { ingredientId: "cauliflower", grams: 100, quantity: "1 scoop" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "pomegranate-seeds", grams: 15, quantity: "1 spoon" },
+      { ingredientId: "parsley", grams: 1, quantity: "1 pinch" },
+    ],
+    ["vegan", "gluten", "sesame"]
+  ),
 ];
 
 function getDishPrice(id: string, category: string): number {
@@ -620,7 +695,12 @@ export const bowlBaseCombos: Record<
   },
 };
 
-function makeBowl(id: string, name: string, toppings: DishIngredient[]): Bowl {
+function makeBowl(
+  id: string,
+  name: string,
+  toppings: DishIngredient[],
+  baseTags: Record<string, DietTagId[]>
+): Bowl {
   const proteinPrice = getDishPrice(id, "Bowls");
   const baseOptions: BowlBaseOption[] = Object.values(bowlBaseCombos).map(combo => {
     const combined = [...toppings, ...combo.components];
@@ -633,6 +713,7 @@ function makeBowl(id: string, name: string, toppings: DishIngredient[]): Bowl {
       price: Number((proteinPrice + surcharge).toFixed(2)),
       totalGrams: totalGrams(combined),
       nutrition: calculateNutrition(combined),
+      tags: baseTags[combo.id] ?? [],
     };
   });
 
@@ -648,38 +729,86 @@ function makeBowl(id: string, name: string, toppings: DishIngredient[]): Bowl {
 }
 
 export const bowls: Bowl[] = [
-  makeBowl("bowl-chicken", "Chicken", [
-    { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
-    { ingredientId: "pickled-onion", grams: 50, quantity: "1 pinch" },
-    { ingredientId: "tzatziki", grams: 40, quantity: "1 ladle" },
-    { ingredientId: "grilled-chicken", grams: 120, quantity: "1 scoop" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
-  ]),
-  makeBowl("bowl-falafel", "Falafel", [
-    { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 80, quantity: "1 pinch" },
-    { ingredientId: "falafel", grams: 120, quantity: "4 pcs" },
-    { ingredientId: "tarator", grams: 15, quantity: "1 drizzle" },
-    { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
-  ]),
-  makeBowl("bowl-sabich", "Sabich", [
-    { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 80, quantity: "1 pinch" },
-    { ingredientId: "egg", grams: 60, quantity: "1" },
-    { ingredientId: "aubergine", grams: 80, quantity: "1 scoop" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "amba", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
-  ]),
-  makeBowl("bowl-cauliflower", "Cauliflower", [
-    { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
-    { ingredientId: "pickled-cabbage", grams: 80, quantity: "1 pinch" },
-    { ingredientId: "cauliflower", grams: 110, quantity: "1 scoop" },
-    { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
-    { ingredientId: "pomegranate-seeds", grams: 15, quantity: "1 spoon" },
-    { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
-  ]),
+  makeBowl(
+    "bowl-chicken",
+    "Chicken",
+    [
+      { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
+      { ingredientId: "pickled-onion", grams: 50, quantity: "1 pinch" },
+      { ingredientId: "tzatziki", grams: 40, quantity: "1 ladle" },
+      { ingredientId: "grilled-chicken", grams: 120, quantity: "1 scoop" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
+    ],
+    {
+      hummus: ["meat", "halal", "dairy", "sesame", "gluten_free"],
+      lettuce: ["meat", "halal", "dairy", "sesame", "gluten_free"],
+      mudardara: ["meat", "halal", "dairy", "sesame", "gluten_free"],
+      "hummus-lettuce": ["meat", "halal", "dairy", "sesame", "gluten_free"],
+      "hummus-mudardara": ["meat", "halal", "dairy", "sesame", "gluten_free"],
+      "mudardara-lettuce": ["meat", "halal", "dairy", "sesame", "gluten_free"],
+    }
+  ),
+  makeBowl(
+    "bowl-falafel",
+    "Falafel",
+    [
+      { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 80, quantity: "1 pinch" },
+      { ingredientId: "falafel", grams: 120, quantity: "4 pcs" },
+      { ingredientId: "tarator", grams: 15, quantity: "1 drizzle" },
+      { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
+    ],
+    {
+      hummus: ["vegan", "gluten", "sesame"],
+      lettuce: ["vegan", "gluten", "sesame"],
+      mudardara: ["vegan", "gluten", "sesame"],
+      "hummus-lettuce": ["vegan", "gluten", "sesame"],
+      "hummus-mudardara": ["vegan", "gluten", "sesame"],
+      "mudardara-lettuce": ["vegan", "gluten", "sesame"],
+    }
+  ),
+  makeBowl(
+    "bowl-sabich",
+    "Sabich",
+    [
+      { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 80, quantity: "1 pinch" },
+      { ingredientId: "egg", grams: 60, quantity: "1" },
+      { ingredientId: "aubergine", grams: 80, quantity: "1 scoop" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "amba", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
+    ],
+    {
+      hummus: ["vegetarian", "egg", "sesame", "gluten_free"],
+      lettuce: ["vegetarian", "egg", "sesame", "gluten_free"],
+      mudardara: ["vegetarian", "egg", "sesame", "gluten_free"],
+      "hummus-lettuce": ["vegetarian", "egg", "sesame", "gluten_free"],
+      "hummus-mudardara": ["vegetarian", "egg", "sesame", "gluten_free"],
+      "mudardara-lettuce": ["vegetarian", "egg", "sesame", "gluten_free"],
+    }
+  ),
+  makeBowl(
+    "bowl-cauliflower",
+    "Cauliflower",
+    [
+      { ingredientId: "medi-salad", grams: 110, quantity: "1 spoon" },
+      { ingredientId: "pickled-cabbage", grams: 80, quantity: "1 pinch" },
+      { ingredientId: "cauliflower", grams: 110, quantity: "1 scoop" },
+      { ingredientId: "tarator", grams: 25, quantity: "1 drizzle" },
+      { ingredientId: "pomegranate-seeds", grams: 15, quantity: "1 spoon" },
+      { ingredientId: "parsley", grams: 2, quantity: "1 pinch" },
+    ],
+    {
+      hummus: ["vegan", "sesame", "gluten_free"],
+      lettuce: ["vegan", "sesame", "gluten_free"],
+      mudardara: ["vegan", "sesame", "gluten_free"],
+      "hummus-lettuce": ["vegan", "sesame", "gluten_free"],
+      "hummus-mudardara": ["vegan", "sesame", "gluten_free"],
+      "mudardara-lettuce": ["vegan", "sesame", "gluten_free"],
+    }
+  ),
 ];
 
 // ---------------------------------------------------------------------------
@@ -714,6 +843,7 @@ export const mimaMenuItems = [
     ingredients: dish.ingredients,
     totalGrams: dish.totalGrams,
     nutrition: dish.nutrition,
+    tags: dish.tags,
     isMimaMenu: true,
   })),
   ...bowls.map(bowl => {
@@ -843,6 +973,7 @@ export function calculateCartNutrition(
 const mimaMenu = {
   restaurant: "Mima",
   ingredients,
+  dietTags,
   dishes,
   bowlBaseCombos,
   bowls,

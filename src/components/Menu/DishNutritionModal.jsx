@@ -9,7 +9,16 @@ import {
   LuScale,
   LuSalad,
   LuInfo,
+  LuLeaf,
+  LuDrumstick,
+  LuBadgeCheck,
+  LuWheat,
+  LuWheatOff,
+  LuMilk,
+  LuEgg,
+  LuFlower2,
 } from "react-icons/lu";
+import { dietTags } from "../../utils/mima-menu";
 
 function formatPrice(price) {
   if (price === undefined || price === null || price === "") return "";
@@ -19,6 +28,18 @@ function formatPrice(price) {
   }
   return String(price).startsWith("€") ? String(price) : `€ ${price}`;
 }
+
+const TAG_ICONS = {
+  vegan: LuLeaf,
+  vegetarian: LuSalad,
+  meat: LuDrumstick,
+  halal: LuBadgeCheck,
+  gluten: LuWheat,
+  gluten_free: LuWheatOff,
+  dairy: LuMilk,
+  egg: LuEgg,
+  sesame: LuFlower2,
+};
 
 export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart }) {
   const { t } = useTranslation();
@@ -63,6 +84,7 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
   // Active nutrition & grams (dynamically adjusted for bowl base choice if bowl)
   const activeNutrition = currentBaseOption?.nutrition || item.nutrition || null;
   const activeTotalGrams = currentBaseOption?.totalGrams || item.totalGrams || null;
+  const activeTags = isBowl ? currentBaseOption?.tags || [] : item.tags || [];
 
   function handleAddDish() {
     if (!onAddToCart || added) return;
@@ -279,6 +301,37 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
               <p>
                 {t("dish.nutrition_unavailable", {
                   defaultValue: "Nutrition details are not available for this dish.",
+                })}
+              </p>
+            </div>
+          )}
+
+          {activeTags.length > 0 && (
+            <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/25 p-3 sm:p-4">
+              <p className="mb-2 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
+                {t("dish.dietary_and_allergens", {
+                  defaultValue: "Allergens & dietary",
+                })}
+              </p>
+              <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                {activeTags.map(tagId => {
+                  const meta = dietTags[tagId];
+                  if (!meta) return null;
+                  const Icon = TAG_ICONS[tagId] || LuInfo;
+                  return (
+                    <span
+                      key={tagId}
+                      className="inline-flex items-center gap-1 rounded-full border border-(--color-highlight)/20 bg-(--color-background)/80 px-2 py-1 text-[0.68rem] sm:text-xs font-semibold text-(--color-text-main)"
+                    >
+                      <Icon className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
+                      {t(`dish.tags.${tagId}`, { defaultValue: tagId.replace("_", " ") })}
+                    </span>
+                  );
+                })}
+              </div>
+              <p className="mt-2 m-0 text-[0.65rem] sm:text-[0.7rem] leading-relaxed text-(--color-text-main)/55">
+                {t("dish.tags_disclaimer", {
+                  defaultValue: "Indicative only. Ask staff if you have a severe allergy.",
                 })}
               </p>
             </div>
