@@ -484,7 +484,20 @@
   },
   "dish": {
     "unavailable": "Unavailable",
-    "currentlyUnavailable": "Currently unavailable at this location"
+    "currentlyUnavailable": "Currently unavailable at this location",
+    "nutrition": "Nutrition",
+    "view_nutrition": "View nutrition for {{name}}",
+    "nutrition_facts": "Nutrition & Values",
+    "nutrition_unavailable": "Nutrition details are not available for this dish.",
+    "select_base": "Choose Bowl Base",
+    "calories": "Calories",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "sugar": "Sugar",
+    "saturated_fat": "Sat. Fat",
+    "fiber": "Fiber",
+    "salt": "Salt"
   },
   "cart": {
     "title": "Your cart",

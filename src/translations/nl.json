@@ -478,7 +478,20 @@
   },
   "dish": {
     "unavailable": "Niet beschikbaar",
-    "currentlyUnavailable": "Momenteel niet beschikbaar op deze locatie"
+    "currentlyUnavailable": "Momenteel niet beschikbaar op deze locatie",
+    "nutrition": "Voeding",
+    "view_nutrition": "Bekijk voedingswaarden voor {{name}}",
+    "nutrition_facts": "Voedingswaarden",
+    "nutrition_unavailable": "Voedingsinformatie is niet beschikbaar voor dit gerecht.",
+    "select_base": "Kies bowl-basis",
+    "calories": "Calorieën",
+    "protein": "Eiwit",
+    "carbs": "Koolhydraten",
+    "fat": "Vet",
+    "sugar": "Suiker",
+    "saturated_fat": "Verz. vet",
+    "fiber": "Vezels",
+    "salt": "Zout"
   },
   "cart": {
     "title": "Uw winkelmand",

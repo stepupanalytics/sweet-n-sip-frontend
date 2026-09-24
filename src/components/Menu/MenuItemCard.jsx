@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuShoppingCart, LuCheck, LuCircleAlert, LuUtensils } from "react-icons/lu";
-import DishIngredientsModal from "./DishIngredientsModal";
+import { LuShoppingCart, LuCheck, LuCircleAlert, LuFlame } from "react-icons/lu";
+import DishNutritionModal from "./DishNutritionModal";
 
 function formatPrice(price) {
   if (price === undefined || price === null || price === "") return "";
@@ -60,22 +60,26 @@ export default function MenuItemCard({ item, onAddToCart }) {
               </p>
             </div>
           ) : (
-            <div className="flex-1 min-h-[1.5rem]" />
+            <div className="flex-1 min-h-6" />
           )}
 
-          {/* Bottom Row: Ingredients & Unavailable Notice side-by-side */}
+          {/* Bottom Row: Nutrition & Unavailable Notice side-by-side */}
           <div className="mt-auto px-3 pb-2.5 pt-1 sm:px-4 sm:pb-3">
             <div className="flex items-center gap-2 sm:gap-2.5">
-              {/* Ingredients Button */}
+              {/* Nutrition Button */}
               <button
-                id={`view-ingredients-${item.id}`}
+                id={`view-nutrition-${item.id}`}
                 type="button"
                 onClick={() => setIsModalOpen(true)}
+                aria-label={t("dish.view_nutrition", {
+                  defaultValue: "View nutrition for {{name}}",
+                  name: item.name,
+                })}
                 className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-(--color-highlight)/25 bg-(--color-background)/80 px-2 py-1.5 text-xs font-semibold text-(--color-text-main)/90 shadow-xs transition hover:bg-(--color-highlight)/10 hover:border-(--color-highlight)/45 hover:text-(--color-highlight)"
               >
-                <LuUtensils className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
+                <LuFlame className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
                 <span className="truncate">
-                  {t("dish.ingredients", { defaultValue: "Ingredients" })}
+                  {t("dish.nutrition", { defaultValue: "Nutrition" })}
                 </span>
               </button>
 
@@ -97,7 +101,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
           </div>
         </article>
 
-        <DishIngredientsModal
+        <DishNutritionModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           item={item}
@@ -134,23 +138,25 @@ export default function MenuItemCard({ item, onAddToCart }) {
             </p>
           </div>
         ) : (
-          <div className="flex-1 min-h-[1.5rem]" />
+          <div className="flex-1 min-h-6" />
         )}
 
-        {/* Buttons Row: Ingredients & Add to Cart side-by-side */}
+        {/* Buttons Row: Nutrition & Add to Cart side-by-side */}
         <div className="mt-auto px-3 pb-2.5 pt-1 sm:px-4 sm:pb-3">
           <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Ingredients Button */}
+            {/* Nutrition Button */}
             <button
-              id={`view-ingredients-${item.id}`}
+              id={`view-nutrition-${item.id}`}
               type="button"
               onClick={() => setIsModalOpen(true)}
+              aria-label={t("dish.view_nutrition", {
+                defaultValue: "View nutrition for {{name}}",
+                name: item.name,
+              })}
               className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-(--color-highlight)/25 bg-(--color-background)/80 px-2 py-1.5 text-xs font-semibold text-(--color-text-main) shadow-xs transition hover:bg-(--color-highlight)/10 hover:border-(--color-highlight)/45 hover:text-(--color-highlight)"
             >
-              <LuUtensils className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
-              <span className="truncate">
-                {t("dish.ingredients", { defaultValue: "Ingredients" })}
-              </span>
+              <LuFlame className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
+              <span className="truncate">{t("dish.nutrition", { defaultValue: "Nutrition" })}</span>
             </button>
 
             {/* Add to Cart Button */}
@@ -183,8 +189,8 @@ export default function MenuItemCard({ item, onAddToCart }) {
         </div>
       </article>
 
-      {/* Dish Ingredients Modal */}
-      <DishIngredientsModal
+      {/* Dish Nutrition Modal */}
+      <DishNutritionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         item={item}

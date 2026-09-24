@@ -4,14 +4,12 @@ import {
   LuX,
   LuUtensils,
   LuFlame,
-  LuSparkles,
   LuShoppingCart,
   LuCheck,
   LuScale,
   LuSalad,
   LuInfo,
 } from "react-icons/lu";
-import { ingredients as ingredientsDict } from "../../utils/mima-menu";
 
 function formatPrice(price) {
   if (price === undefined || price === null || price === "") return "";
@@ -22,7 +20,7 @@ function formatPrice(price) {
   return String(price).startsWith("€") ? String(price) : `€ ${price}`;
 }
 
-export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCart }) {
+export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart }) {
   const { t } = useTranslation();
   const modalRef = useRef(null);
   const [selectedBaseId, setSelectedBaseId] = useState(null);
@@ -66,10 +64,6 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
   const activeNutrition = currentBaseOption?.nutrition || item.nutrition || null;
   const activeTotalGrams = currentBaseOption?.totalGrams || item.totalGrams || null;
 
-  const rawIngredientsList = isBowl
-    ? item.toppings || item.ingredients || []
-    : item.ingredients || [];
-
   function handleAddDish() {
     if (!onAddToCart || added) return;
     onAddToCart(item);
@@ -79,26 +73,12 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
     }, 1200);
   }
 
-  function resolveIngredient(ref) {
-    if (typeof ref === "string") {
-      return { name: ref, grams: null, quantity: null };
-    }
-    const dictEntry = ref.ingredientId ? ingredientsDict[ref.ingredientId] : null;
-    return {
-      id: ref.ingredientId || ref.id,
-      name: dictEntry?.name || ref.name || ref.ingredientId || "Ingredient",
-      grams: ref.grams,
-      quantity: ref.quantity,
-      nutritionPer100: dictEntry?.nutritionPer100,
-    };
-  }
-
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="dish-modal-title"
-      aria-describedby="dish-modal-desc"
+      aria-labelledby="dish-nutrition-modal-title"
+      aria-describedby={item.description ? "dish-nutrition-modal-desc" : undefined}
       className="fixed inset-0 z-100 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6"
     >
       {/* Backdrop */}
@@ -150,8 +130,8 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
                 )}
               </div>
               <h3
-                id="dish-modal-title"
-                className="mt-0.5 sm:mt-1 text-base sm:text-xl font-bold tracking-tight text-(--color-text-main) leading-snug break-words"
+                id="dish-nutrition-modal-title"
+                className="mt-0.5 sm:mt-1 text-base sm:text-xl font-bold tracking-tight text-(--color-text-main) leading-snug wrap-break-word"
               >
                 {item.name}
               </h3>
@@ -161,7 +141,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
           {/* Description */}
           {item.description && (
             <p
-              id="dish-modal-desc"
+              id="dish-nutrition-modal-desc"
               className="text-xs sm:text-sm leading-relaxed text-(--color-text-main)/80 border-l-2 border-(--color-highlight)/30 pl-2.5 sm:pl-3"
             >
               {item.description}
@@ -175,7 +155,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
                 <span className="text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
                   {t("dish.select_base", { defaultValue: "Choose Bowl Base" })}
                 </span>
-                <span className="text-[0.7rem] sm:text-xs font-medium text-(--color-text-main)/65 truncate max-w-[140px]">
+                <span className="text-[0.7rem] sm:text-xs font-medium text-(--color-text-main)/65 truncate max-w-35">
                   {currentBaseOption?.label}
                 </span>
               </div>
@@ -202,7 +182,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
           )}
 
           {/* Nutrition Highlights Grid */}
-          {activeNutrition && (
+          {activeNutrition ? (
             <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3 sm:p-4">
               <div className="flex items-center justify-between mb-2 sm:mb-3">
                 <div className="flex items-center gap-1 sm:gap-1.5 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
@@ -221,7 +201,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
               <div className="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
                 <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
                   <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    Calories
+                    {t("dish.calories", { defaultValue: "Calories" })}
                   </span>
                   <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-highlight)">
                     {activeNutrition.calories}{" "}
@@ -230,7 +210,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
                 </div>
                 <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
                   <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    Protein
+                    {t("dish.protein", { defaultValue: "Protein" })}
                   </span>
                   <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
                     {activeNutrition.protein}g
@@ -238,7 +218,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
                 </div>
                 <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
                   <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    Carbs
+                    {t("dish.carbs", { defaultValue: "Carbs" })}
                   </span>
                   <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
                     {activeNutrition.carbs}g
@@ -246,7 +226,7 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
                 </div>
                 <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
                   <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    Fat
+                    {t("dish.fat", { defaultValue: "Fat" })}
                   </span>
                   <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
                     {activeNutrition.fat}g
@@ -257,113 +237,41 @@ export default function DishIngredientsModal({ isOpen, onClose, item, onAddToCar
               {/* Secondary Nutrients (2 cols on mobile, 4 on desktop for clean wrapping) */}
               <div className="mt-1.5 sm:mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 text-center text-xs">
                 <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>Sugar:</span>
+                  <span>{t("dish.sugar", { defaultValue: "Sugar" })}:</span>
                   <strong className="font-semibold text-(--color-text-main)">
                     {activeNutrition.sugar}g
                   </strong>
                 </div>
                 <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>Sat. Fat:</span>
+                  <span>{t("dish.saturated_fat", { defaultValue: "Sat. Fat" })}:</span>
                   <strong className="font-semibold text-(--color-text-main)">
                     {activeNutrition.saturatedFat}g
                   </strong>
                 </div>
                 <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>Fiber:</span>
+                  <span>{t("dish.fiber", { defaultValue: "Fiber" })}:</span>
                   <strong className="font-semibold text-(--color-text-main)">
                     {activeNutrition.fiber}g
                   </strong>
                 </div>
                 <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>Salt:</span>
+                  <span>{t("dish.salt", { defaultValue: "Salt" })}:</span>
                   <strong className="font-semibold text-(--color-text-main)">
                     {activeNutrition.salt}g
                   </strong>
                 </div>
               </div>
             </div>
-          )}
-
-          {/* Ingredients Breakdown */}
-          <div>
-            <div className="flex items-center gap-1.5 mb-2 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-              <LuSparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              <span>
-                {isBowl
-                  ? t("dish.toppings_and_ingredients", { defaultValue: "Toppings & Ingredients" })
-                  : t("dish.ingredients_breakdown", {
-                      defaultValue: "Dish Ingredients & Portions",
-                    })}
-              </span>
-            </div>
-
-            {rawIngredientsList.length > 0 ? (
-              <div className="space-y-1 sm:space-y-1.5">
-                {rawIngredientsList.map((ref, idx) => {
-                  const ing = resolveIngredient(ref);
-                  return (
-                    <div
-                      key={ing.id || idx}
-                      className="flex items-center justify-between rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/30 px-2.5 py-1.5 sm:px-3 sm:py-2 text-xs sm:text-sm text-(--color-text-main)"
-                    >
-                      <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 pr-2">
-                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-highlight)" />
-                        <span className="font-medium truncate">{ing.name}</span>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 text-[0.7rem] sm:text-xs text-(--color-text-main)/70">
-                        {ing.quantity && (
-                          <span className="rounded-md bg-(--color-highlight)/8 px-1.5 py-0.5 font-medium text-(--color-highlight) whitespace-nowrap">
-                            {ing.quantity}
-                          </span>
-                        )}
-                        {ing.grams && (
-                          <span className="font-semibold whitespace-nowrap">{ing.grams}g</span>
-                        )}
-                      </div>
-                    </div>
-                  );
+          ) : (
+            <div className="rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/20 p-3 sm:p-4 text-center text-xs text-(--color-text-main)/70">
+              <LuInfo className="mx-auto mb-1 h-4 w-4 text-(--color-highlight)/70" />
+              <p>
+                {t("dish.nutrition_unavailable", {
+                  defaultValue: "Nutrition details are not available for this dish.",
                 })}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/20 p-3 sm:p-4 text-center text-xs text-(--color-text-main)/70">
-                <LuInfo className="mx-auto mb-1 h-4 w-4 text-(--color-highlight)/70" />
-                <p>Freshly prepared daily with handcrafted ingredients.</p>
-              </div>
-            )}
-
-            {/* Base Option Ingredients for Bowl */}
-            {isBowl && currentBaseOption?.components?.length > 0 && (
-              <div className="mt-2.5 sm:mt-3">
-                <span className="block text-[0.65rem] sm:text-[0.7rem] font-bold uppercase tracking-wider text-(--color-text-main)/60 mb-1">
-                  Base ({currentBaseOption.label}) Components:
-                </span>
-                <div className="space-y-1 sm:space-y-1.5">
-                  {currentBaseOption.components.map((comp, idx) => {
-                    const ing = resolveIngredient(comp);
-                    return (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between rounded-lg sm:rounded-xl border border-(--color-highlight)/15 bg-(--color-highlight)/5 px-2.5 py-1.5 text-xs text-(--color-text-main)"
-                      >
-                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 pr-2">
-                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-(--color-highlight)" />
-                          <span className="font-semibold truncate">{ing.name}</span>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 text-[0.7rem] sm:text-xs text-(--color-text-main)/75">
-                          {ing.quantity && (
-                            <span className="whitespace-nowrap">{ing.quantity}</span>
-                          )}
-                          {ing.grams && (
-                            <span className="font-bold whitespace-nowrap">{ing.grams}g</span>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
+              </p>
+            </div>
+          )}
         </div>
 
         {/* Modal Action Buttons Footer */}
