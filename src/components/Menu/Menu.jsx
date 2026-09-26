@@ -80,7 +80,7 @@ export default function Menu() {
 
   return (
     <section
-      className="relative min-h-screen overflow-hidden bg-(--color-component-background) px-3.5 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-10 lg:py-16"
+      className="relative min-h-screen overflow-clip bg-(--color-component-background) px-3.5 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-10 lg:py-16"
       id="menu"
     >
       <div className="pointer-events-none absolute inset-0">
