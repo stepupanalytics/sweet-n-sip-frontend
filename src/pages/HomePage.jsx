@@ -31,6 +31,9 @@ export default function HomePage({ navigateToSection }) {
       </Suspense>
       <Menu />
       <Strip2 />
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <Reviews />
+      </Suspense>
       <Suspense fallback={<GallerySkeleton />}>
         <Gallery />
       </Suspense>
@@ -43,9 +46,6 @@ export default function HomePage({ navigateToSection }) {
         <Contact />
       </Suspense>
       <Strip />
-      <Suspense fallback={<ReviewsSkeleton />}>
-        <Reviews />
-      </Suspense>
     </>
   );
 }
