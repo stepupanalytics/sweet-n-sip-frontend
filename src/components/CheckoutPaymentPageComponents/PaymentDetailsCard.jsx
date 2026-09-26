@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
   LuShieldCheck,
@@ -9,10 +10,21 @@ import {
   LuMapPin,
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
-import CartItemBaseSubtitle from "../Cart/CartItemName";
+import LineSelections from "../Cart/LineSelections";
+import NutritionSummary from "../Nutrition/NutritionSummary";
+import { sumNutrition } from "../../utils/nutrition";
+import { hasBuildExtras } from "../../utils/cartLine";
+
+function getOrderItems(order) {
+  if (Array.isArray(order?.items)) return order.items;
+  if (Array.isArray(order?.order?.items)) return order.order.items;
+  return [];
+}
 
 export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
   const { t } = useTranslation();
+  // Pay responses have no order-level nutrition: total the saved lines the same way
+  const nutritionSummary = useMemo(() => sumNutrition(getOrderItems(order)), [order]);
 
   if (!order) return null;
 
@@ -27,11 +39,7 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
   const isDelivery = fulfillmentType === "delivery";
   const requestedDate = order.requested_date || order.order?.requested_date || "";
   const requestedTime = order.requested_time || order.order?.requested_time || "";
-  const items = Array.isArray(order.items)
-    ? order.items
-    : Array.isArray(order.order?.items)
-      ? order.order.items
-      : [];
+  const items = getOrderItems(order);
   const customerName = order.customer_name || order.order?.customer_name || "";
   const customerPhone = order.customer_phone || order.order?.customer_phone || "";
   const customerEmail = order.customer_email || order.email || order.order?.email || "";
@@ -149,7 +157,7 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
                         <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
                         {item.title}
                       </span>
-                      <CartItemBaseSubtitle item={item} />
+                      <LineSelections item={item} />
                     </span>
                     <span className="shrink-0 font-semibold text-(--color-text-main)">
                       {formatEUR(itemTotal)}
@@ -158,6 +166,15 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
                 );
               })}
             </ul>
+
+            <NutritionSummary
+              nutrition={nutritionSummary.nutrition}
+              title={t("dish.order_nutrition", { defaultValue: "Order Nutrition" })}
+              skippedCount={nutritionSummary.nutrition_lines_skipped}
+              showExtrasNote={items.some(hasBuildExtras)}
+              compact
+              className="mt-4 rounded-xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3"
+            />
 
             {/* Total Row */}
             <div className="mt-4 flex items-center justify-between border-t border-(--color-highlight)/12 pt-3">

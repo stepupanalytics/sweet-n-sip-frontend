@@ -3,7 +3,9 @@ import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 import { useMenu } from "../../hooks/useMenu";
 import { useCart } from "../../context/CartContext";
+import { BUILD_CATEGORY_HANDLE, formatCategoryName } from "../../utils/mealBuilder";
 import MenuItemCard from "./MenuItemCard";
+import MealBuilder from "./MealBuilder";
 import MenuSkeleton from "./MenuSkeleton";
 import LocationSelector from "./LocationSelector";
 import LocationSwitchModal from "./LocationSwitchModal";
@@ -14,12 +16,16 @@ export default function Menu() {
     locations,
     selectedLocation,
     changeLocation,
+    menu,
     categories,
-    activeCategoryId,
+    mealBuilder,
+    dietTagLegend,
+    menuInfo,
     setActiveCategoryId,
     selectedCategoryTab,
     loading,
     error,
+    menuUnavailable,
     reload,
   } = useMenu();
   const { addToCart, setCartLocationId, clearCart, cart } = useCart();
@@ -50,19 +56,27 @@ export default function Menu() {
     setPendingLocation(null);
   }, []);
 
-  function handleAddToCart(item, selectedBase) {
+  function addLine(line) {
     if (selectedLocation?.id && !cart.location_id) {
       setCartLocationId(selectedLocation.id, false);
     }
-    addToCart({
+    return addToCart(line);
+  }
+
+  // Single items (mezze, soup, dessert, drink, add-on or sauce on its own): never carry a build
+  function handleAddToCart(item) {
+    return addLine({
       product_id: item.id,
       variant_id: item.variant_id,
+      handle: item.handle,
       title: item.name,
-      unit_price: Number(selectedBase?.price ?? item.price),
-      base_id: selectedBase?.id || null,
-      base_label: selectedBase?.label || null,
+      unit_price: Number(item.price),
+      nutrition: item.nutrition,
+      total_grams: item.total_grams,
     });
   }
+
+  const isBuildTab = selectedCategoryTab?.handle === BUILD_CATEGORY_HANDLE;
 
   return (
     <section
@@ -92,6 +106,22 @@ export default function Menu() {
 
         {loading ? (
           <MenuSkeleton />
+        ) : menuUnavailable ? (
+          <div className="mx-auto max-w-md rounded-2xl border border-(--color-highlight)/20 bg-(--color-background)/70 p-6 text-center text-(--color-text-main)">
+            <p className="mb-2 font-semibold text-(--color-highlight)">
+              {t("menu.being_set_up_title", { defaultValue: "Our menu is being set up" })}
+            </p>
+            <p className="mb-4 text-sm opacity-80">
+              {t("menu.being_set_up", { defaultValue: "Please try again a little later." })}
+            </p>
+            <button
+              type="button"
+              onClick={reload}
+              className="cursor-pointer rounded-xl bg-(--color-highlight) px-4 py-2 text-sm font-semibold text-(--color-background) transition hover:opacity-90"
+            >
+              {t("menu.try_again", { defaultValue: "Try Again" })}
+            </button>
+          </div>
         ) : error ? (
           <div className="mx-auto max-w-md rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-center text-(--color-text-main)">
             <p className="font-semibold text-red-700 dark:text-red-400 mb-2">Failed to load menu</p>
@@ -117,40 +147,60 @@ export default function Menu() {
             <aside className="order-1 min-w-0 max-w-full sm:overflow-hidden lg:w-fit lg:overflow-visible">
               <div className="flex flex-nowrap gap-2.5 overflow-x-auto sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 lg:overflow-visible">
                 {categories.map(cat => {
-                  const isActive = activeCategoryId === cat.id || activeCategoryId === cat.handle;
+                  const isActive = selectedCategoryTab?.handle === cat.handle;
                   return (
                     <button
-                      key={cat.id || cat.handle}
+                      key={cat.handle}
                       type="button"
-                      onClick={() => setActiveCategoryId(cat.id || cat.handle)}
+                      onClick={() => setActiveCategoryId(cat.handle)}
                       className={`w-fit shrink-0 cursor-pointer rounded-xl border border-transparent px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 sm:px-5 lg:w-full lg:shrink lg:rounded-2xl lg:px-4 lg:py-3 ${
                         isActive
                           ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) md:shadow-[0_12px_20px_rgba(87,16,32,0.2)]"
                           : "border-(--color-highlight)/14 bg-(--color-background)/55 text-(--color-text-main)/86 hover:border-(--color-highlight)/30 hover:bg-(--color-background) hover:text-(--color-highlight)"
                       }`}
                     >
-                      {cat.name}
+                      {formatCategoryName(cat.name)}
                     </button>
                   );
                 })}
               </div>
             </aside>
 
-            <div className="order-2">
+            <div className="order-2 min-w-0">
               <h3 className="mb-4 border-b border-(--color-highlight)/14 pb-2 text-2xl font-semibold text-(--color-text-main) lg:mb-6">
-                {selectedCategoryTab?.name || ""}
+                {isBuildTab && mealBuilder?.name
+                  ? mealBuilder.name
+                  : formatCategoryName(selectedCategoryTab?.name)}
               </h3>
 
-              {!selectedCategoryTab?.items?.length ? (
+              {isBuildTab && mealBuilder ? (
+                <MealBuilder
+                  menu={menu}
+                  dietTagLegend={dietTagLegend}
+                  cartItems={cart.items}
+                  onAddToCart={addLine}
+                />
+              ) : isBuildTab || !selectedCategoryTab?.items?.length ? (
                 <div className="rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/40 p-8 text-center text-(--color-text-main)/80">
                   <p className="text-sm">No items found in this section.</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-2">
                   {selectedCategoryTab.items.map(item => (
-                    <MenuItemCard key={item.id} item={item} onAddToCart={handleAddToCart} />
+                    <MenuItemCard
+                      key={item.id}
+                      item={item}
+                      dietTagLegend={dietTagLegend}
+                      onAddToCart={handleAddToCart}
+                    />
                   ))}
                 </div>
+              )}
+
+              {(menuInfo?.dietary_note || menuInfo?.dietary_contact_note) && (
+                <p className="m-0 mt-5 text-center text-xs leading-relaxed text-(--color-text-main)/60 lg:mt-6">
+                  {[menuInfo.dietary_note, menuInfo.dietary_contact_note].filter(Boolean).join(" ")}
+                </p>
               )}
             </div>
           </div>

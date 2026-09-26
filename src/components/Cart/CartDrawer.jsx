@@ -15,7 +15,6 @@ import {
   LuClock3,
   LuCircleAlert,
   LuSparkles,
-  LuFlame,
 } from "react-icons/lu";
 import {
   formatEUR,
@@ -25,9 +24,10 @@ import {
   deriveOrderKind,
   isSlotValid,
 } from "../../utils/slotHelper";
-import { calculateCartNutrition } from "../../utils/mima-menu";
-import { getCartLineKey } from "../../utils/cartLine";
-import CartItemBaseSubtitle from "./CartItemName";
+import { sumNutrition } from "../../utils/nutrition";
+import { getCartLineKey, hasBuildExtras } from "../../utils/cartLine";
+import LineSelections from "./LineSelections";
+import NutritionSummary from "../Nutrition/NutritionSummary";
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
@@ -240,7 +240,7 @@ export default function CartDrawer() {
     subtotal,
     isOpen,
     closeCart,
-    unavailableVariantIds = [],
+    unavailableLineKeys = [],
     hasUnavailableItems = false,
     removeUnavailableItems,
   } = useCart();
@@ -267,8 +267,8 @@ export default function CartDrawer() {
 
   const items = cart.items;
 
-  // Total nutritional values of items in cart (safely ignores non-mima items)
-  const nutritionSummary = useMemo(() => calculateCartNutrition(items || []), [items]);
+  // Same rule the backend uses for the saved order: extras never added, null lines skipped
+  const nutritionSummary = useMemo(() => sumNutrition(items), [items]);
 
   const handleOverlayClick = useCallback(
     e => {
@@ -361,7 +361,7 @@ export default function CartDrawer() {
           ) : (
             <ul className="m-0 list-none p-0 py-2" aria-label="Cart items">
               {items.map(item => {
-                const isUnavailable = unavailableVariantIds.includes(item.variant_id);
+                const isUnavailable = unavailableLineKeys.includes(getCartLineKey(item));
                 return (
                   <li
                     key={getCartLineKey(item)}
@@ -385,7 +385,7 @@ export default function CartDrawer() {
                           </span>
                         )}
                       </div>
-                      <CartItemBaseSubtitle item={item} />
+                      <LineSelections item={item} />
                       <p className="m-0 text-xs text-(--color-text-main)/60">
                         {formatEUR(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                       </p>
@@ -411,55 +411,14 @@ export default function CartDrawer() {
             <SchedulePanel cart={cart} />
 
             {/* Total Nutrition Summary in Cart Drawer */}
-            {nutritionSummary.hasData && (
-              <div className="rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/70 p-2.5 sm:p-3">
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-                    <LuFlame className="h-3.5 w-3.5" />
-                    <span>{t("cart.total_nutrition", { defaultValue: "Total Nutrition" })}</span>
-                  </div>
-                  {nutritionSummary.totalGrams > 0 && (
-                    <span className="text-xs font-semibold text-(--color-text-main)/75">
-                      ~{nutritionSummary.totalGrams}g
-                    </span>
-                  )}
-                </div>
-                <div className="grid grid-cols-4 gap-1 text-center">
-                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
-                      Calories
-                    </span>
-                    <span className="block text-xs font-bold text-(--color-highlight)">
-                      {nutritionSummary.calories} <span className="text-xs font-normal">kcal</span>
-                    </span>
-                  </div>
-                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
-                      Protein
-                    </span>
-                    <span className="block text-xs font-bold text-(--color-text-main)">
-                      {nutritionSummary.protein}g
-                    </span>
-                  </div>
-                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
-                      Carbs
-                    </span>
-                    <span className="block text-xs font-bold text-(--color-text-main)">
-                      {nutritionSummary.carbs}g
-                    </span>
-                  </div>
-                  <div className="rounded-lg bg-(--color-component-background)/60 p-1">
-                    <span className="block text-xs font-medium text-(--color-text-main)/60 uppercase">
-                      Fat
-                    </span>
-                    <span className="block text-xs font-bold text-(--color-text-main)">
-                      {nutritionSummary.fat}g
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
+            <NutritionSummary
+              nutrition={nutritionSummary.nutrition}
+              totalGrams={nutritionSummary.total_grams}
+              skippedCount={nutritionSummary.nutrition_lines_skipped}
+              showExtrasNote={items.some(hasBuildExtras)}
+              compact
+              className="rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/70 p-2.5 sm:p-3"
+            />
 
             {/* Subtotal + disclaimer */}
             <div className="flex flex-col gap-1.5">

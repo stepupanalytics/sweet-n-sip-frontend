@@ -9,7 +9,10 @@ import {
   LuStore,
   LuNavigation,
 } from "react-icons/lu";
-import CartItemBaseSubtitle from "../Cart/CartItemName";
+import LineSelections from "../Cart/LineSelections";
+import NutritionSummary from "../Nutrition/NutritionSummary";
+import { sumNutrition } from "../../utils/nutrition";
+import { hasBuildExtras } from "../../utils/cartLine";
 
 export default function CheckoutScheduledConfirmation({
   scheduledConfirmation,
@@ -32,6 +35,8 @@ export default function CheckoutScheduledConfirmation({
     "delivery";
   const isDelivery = fulfillmentType === "delivery";
   const items = order.items || [];
+  // The step-1 order has no order-level nutrition: total the saved lines (same result)
+  const nutritionSummary = sumNutrition(items);
 
   return (
     <main className="relative isolate min-h-[80vh] overflow-hidden bg-(--color-background) py-8 sm:py-12 md:py-16 text-(--color-text-main)">
@@ -146,7 +151,7 @@ export default function CheckoutScheduledConfirmation({
                           <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
                           {item.title}
                         </span>
-                        <CartItemBaseSubtitle item={item} />
+                        <LineSelections item={item} />
                       </span>
                       <span className="font-semibold text-(--color-text-main)">
                         {formatEur(item.total || item.unit_price * item.quantity)}
@@ -154,6 +159,14 @@ export default function CheckoutScheduledConfirmation({
                     </li>
                   ))}
                 </ul>
+                <NutritionSummary
+                  nutrition={nutritionSummary.nutrition}
+                  title={t("dish.order_nutrition", { defaultValue: "Order Nutrition" })}
+                  skippedCount={nutritionSummary.nutrition_lines_skipped}
+                  showExtrasNote={items.some(hasBuildExtras)}
+                  compact
+                  className="mt-3 rounded-xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3"
+                />
                 {order.total && (
                   <div className="mt-3 flex justify-between border-t border-(--color-highlight)/10 pt-3 text-sm font-bold text-(--color-highlight)">
                     <span>{t("checkout.subtotal", { defaultValue: "Total" })}</span>

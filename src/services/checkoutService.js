@@ -16,7 +16,9 @@ import apiClient from "./apiClient";
  * @param {"today"|"scheduled"} payload.order_kind - Order kind ("today" | "scheduled")
  * @param {string} payload.requested_date - Date in Europe/Amsterdam (YYYY-MM-DD)
  * @param {string} payload.requested_time - 15-min interval time between 11:30 and 21:30 (HH:mm)
- * @param {Array<{product_id: string, variant_id: string, quantity: number}>} payload.items
+ * @param {Array<{product_id: string, variant_id: string, quantity: number, build?: {base_id: "flatbread"|"pita"|"bowl", pita_variant_id?: string, bowl_base_id?: string, main_id: string, addon_ids?: string[], sauce_ids?: string[]}}>} payload.items
+ *   Never send prices. `build` is required on build-your-own products and forbidden on every other
+ *   product; omit `pita_variant_id` / `bowl_base_id` when they don't apply (null fails validation).
  * @returns {Promise<{
  *   order: any,
  *   order_id: string,
@@ -54,14 +56,7 @@ export async function submitCheckoutStep1(payload) {
  *   customer_email: string,
  *   total: number,
  *   currency_code: string,
- *   items: Array<{
- *     id: string,
- *     title: string,
- *     variant_id: string,
- *     quantity: number,
- *     unit_price: number,
- *     total: number
- *   }>,
+ *   items: Array<import("../types/order").GuestOrderItem>,
  *   message: string
  * }>} Payment eligibility response
  */

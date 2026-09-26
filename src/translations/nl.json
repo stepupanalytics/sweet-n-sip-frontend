@@ -483,7 +483,6 @@
     "view_nutrition": "Bekijk voedingswaarden voor {{name}}",
     "nutrition_facts": "Voedingswaarden",
     "nutrition_unavailable": "Voedingsinformatie is niet beschikbaar voor dit gerecht.",
-    "select_base": "Kies bowl-basis",
     "calories": "Calorieën",
     "protein": "Eiwit",
     "carbs": "Koolhydraten",
@@ -495,6 +494,11 @@
     "from_price": "vanaf",
     "dietary_and_allergens": "Allergenen & dieet",
     "tags_disclaimer": "Indicatief. Vraag het personeel bij een ernstige allergie.",
+    "per_100": "per 100 g",
+    "excludes_items_one": "Exclusief {{count}} artikel zonder voedingsgegevens",
+    "excludes_items_other": "Exclusief {{count}} artikelen zonder voedingsgegevens",
+    "extras_not_included": "Extra toppings en sauzen zijn niet meegeteld in de voedingswaarden.",
+    "order_nutrition": "Voedingswaarden bestelling",
     "tags": {
       "vegan": "Vegan",
       "vegetarian": "Vegetarisch",
@@ -507,11 +511,23 @@
       "sesame": "Sesam"
     }
   },
+  "builder": {
+    "pick_base_first": "Kies eerst een basis.",
+    "pick_base_and_main": "Kies een basis en een hoofdgerecht om prijs en voedingswaarden te zien.",
+    "complete_choices": "Maak je keuzes af om dit gerecht toe te voegen.",
+    "unavailable_choices": "Nu niet beschikbaar: {{names}}. Pas je keuze aan.",
+    "pita_type": "Soort pita",
+    "bowl_filling": "Bowl-basis",
+    "optional": "Optioneel",
+    "addons": "Extra toppings",
+    "sauces": "Extra sauzen",
+    "in_cart": "in je winkelmand",
+    "your_dish": "Jouw gerecht"
+  },
   "cart": {
     "title": "Uw winkelmand",
     "empty": "Uw winkelmand is leeg",
     "empty_sub": "Voeg gerechten toe van het menu om te beginnen.",
-    "bowl_base": "Basis: {{base}}",
     "per_unit": "per stuk",
     "orderTiming": "Bestelmoment",
     "scheduled": "Vooruit plannen",
@@ -528,7 +544,10 @@
     "added": "Toegevoegd!",
     "add_to_cart": "In winkelmand",
     "itemUnavailable": "Sommige artikelen in uw winkelwagen zijn niet meer beschikbaar op deze locatie",
-    "removeUnavailable": "Niet-beschikbare artikelen verwijderen"
+    "removeUnavailable": "Niet-beschikbare artikelen verwijderen",
+    "total_nutrition": "Totale voedingswaarden",
+    "extra_in_build": "{{extra}} zit al op je {{dish}}.",
+    "extra_is_line": "{{extra}} zit al als los artikel in je winkelmand. Verwijder het om het aan je {{dish}} toe te voegen."
   },
   "location": {
     "select_location": "Kies locatie",
@@ -547,6 +566,9 @@
     "unavailable": "Niet beschikbaar",
     "item_unavailable": "Dit gerecht is momenteel niet beschikbaar",
     "remove_from_cart": "Verwijderen uit winkelwagen",
+    "being_set_up_title": "Ons menu wordt klaargezet",
+    "being_set_up": "Probeer het over een tijdje opnieuw.",
+    "try_again": "Opnieuw proberen",
     "tabs": {
       "open_pdf": "PDF openen",
       "salads": "Salades",

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -11,6 +11,7 @@ import {
 import { useCart } from "../context/CartContext";
 import { getStoreMenu } from "../services/menuService";
 import { submitCheckoutStep1 } from "../services/checkoutService";
+import { normalizeBuild } from "../utils/mealBuilder";
 import {
   formatEUR,
   getAmsterdamNow,
@@ -35,7 +36,7 @@ export default function CheckoutPage({ navigateToSection }) {
     setFulfillmentType,
     setScheduleSlot,
     setOrderNotes,
-    unavailableVariantIds = [],
+    unavailableLineKeys = [],
     hasUnavailableItems = false,
     removeUnavailableItems,
     syncMenuAvailability,
@@ -109,8 +110,8 @@ export default function CheckoutPage({ navigateToSection }) {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  // Verify availability on mount for saved location
-  useEffect(() => {
+  // Refetch the menu and flag cart lines (products or build choices) that are now unavailable
+  const revalidateCart = useCallback(() => {
     let locId = cart.location_id;
     if (!locId) {
       try {
@@ -126,18 +127,24 @@ export default function CheckoutPage({ navigateToSection }) {
         /* ignore */
       }
     }
-    if (locId && cart.items.length > 0) {
-      getStoreMenu(locId, i18n.language)
-        .then(data => {
-          if (data?.categories) {
-            syncMenuAvailability(data.categories);
-          }
-        })
-        .catch(err => {
-          console.warn("Could not validate cart items on checkout mount:", err);
-        });
+    if (!locId) return;
+    getStoreMenu(locId, i18n.language)
+      .then(data => {
+        if (data?.categories) {
+          syncMenuAvailability(data);
+        }
+      })
+      .catch(err => {
+        console.warn("Could not validate cart items against the menu:", err);
+      });
+  }, [cart.location_id, i18n.language, syncMenuAvailability]);
+
+  // Verify availability on mount for saved location
+  useEffect(() => {
+    if (cart.items.length > 0) {
+      revalidateCart();
     }
-  }, [cart.location_id, cart.items.length, i18n.language, syncMenuAvailability]);
+  }, [cart.items.length, revalidateCart]);
 
   // Client-side validation errors
   const validationErrors = useMemo(() => {
@@ -324,15 +331,16 @@ export default function CheckoutPage({ navigateToSection }) {
         order_kind: derivedKind,
         requested_date: formData.requested_date,
         requested_time: formData.requested_time,
-        items: cart.items.map(item => ({
-          product_id: item.product_id,
-          variant_id: item.variant_id,
-          quantity: item.quantity,
-          title: item.title,
-          metadata: item.base_id
-            ? { base_id: item.base_id, base_label: item.base_label }
-            : undefined,
-        })),
+        // Never send prices: the backend prices every line. `build` only on composed dishes.
+        items: cart.items.map(item => {
+          const build = normalizeBuild(item.build);
+          return {
+            product_id: item.product_id,
+            variant_id: item.variant_id,
+            quantity: item.quantity,
+            ...(build ? { build } : {}),
+          };
+        }),
       };
 
       const response = await submitCheckoutStep1(payload);
@@ -351,6 +359,10 @@ export default function CheckoutPage({ navigateToSection }) {
         navigate("/");
       }
     } catch (err) {
+      // "Currently unavailable" items: refetch the menu so the affected lines get flagged
+      if (String(err?.type || "").toLowerCase() === "not_allowed") {
+        revalidateCart();
+      }
       if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0) {
         setApiError(err.errors.map(e => e.message).join(" • "));
       } else {
@@ -527,7 +539,7 @@ export default function CheckoutPage({ navigateToSection }) {
             isSubmitting={isSubmitting}
             openCart={openCart}
             handleSubmit={handleSubmit}
-            unavailableVariantIds={unavailableVariantIds}
+            unavailableLineKeys={unavailableLineKeys}
             hasUnavailableItems={hasUnavailableItems}
             removeUnavailableItems={removeUnavailableItems}
           />

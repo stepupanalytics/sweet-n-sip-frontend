@@ -19,7 +19,9 @@
  * recipe sheets), so recomputed Bowl totals for those two toppings differ by a few
  * kcal from the original workbook. Everything else reproduces the source exactly.
  *
- * Mezze: present as an empty category in the source — no items were defined there yet.
+ * Mezze, soup, dessert, drinks, and add-ons are priced from the restaurant menu.
+ * Where that menu overlaps a workbook recipe, the recipe, grams, and nutrition stay.
+ * Sold portions that are not in the workbook keep nutrition null.
  */
 
 // ---------------------------------------------------------------------------
@@ -64,6 +66,8 @@ export interface Ingredient {
   id: string;
   name: string;
   unit: "g";
+  /** Customer-facing note. Does not change nutrition. */
+  description?: string;
   /** Nutrition per 100 g of this ingredient. */
   nutritionPer100: Nutrition;
 }
@@ -148,6 +152,23 @@ export const ingredients: Record<string, Ingredient> = {
       saturatedFat: 0.3,
       fiber: 4.0,
       salt: 1.4,
+    },
+  },
+  "wholewheat-pita": {
+    id: "wholewheat-pita",
+    name: "Wholewheat pita",
+    unit: "g",
+    description:
+      "Wholewheat pita. Nutrition is USDA whole-wheat pita, not the workbook sourdough pita.",
+    nutritionPer100: {
+      calories: 262,
+      protein: 9.8,
+      carbs: 55.9,
+      sugar: 2.9,
+      fat: 1.7,
+      saturatedFat: 0.2,
+      fiber: 6.1,
+      salt: 1.05,
     },
   },
   hummus: {
@@ -364,6 +385,7 @@ export const ingredients: Record<string, Ingredient> = {
     id: "lettuce",
     name: "Lettuce",
     unit: "g",
+    description: "Served with Mediterranean dressing",
     nutritionPer100: {
       calories: 16.0,
       protein: 1.3,
@@ -379,6 +401,7 @@ export const ingredients: Record<string, Ingredient> = {
     id: "mudardara",
     name: "Mudardara",
     unit: "g",
+    description: "Mix of lentils and bulgur",
     nutritionPer100: {
       calories: 142.36,
       protein: 5.66,
@@ -619,31 +642,25 @@ export const dishes: Dish[] = [
 ];
 
 function getDishPrice(id: string, category: string): number {
-  if (category === "Bowls") {
-    if (id.includes("chicken")) return 14.5;
-    if (id.includes("sabich")) return 13.95;
-    return 13.5;
-  }
-  if (category === "Flatbreads") {
-    if (id.includes("chicken")) return 12.5;
-    if (id.includes("sabich")) return 11.95;
-    return 11.5;
-  }
-  // Pita's
-  if (id.includes("chicken")) return 10.95;
-  if (id.includes("sabich")) return 10.5;
-  return 9.95;
+  const chicken = id.includes("chicken");
+  if (category === "Bowls") return chicken ? 14.5 : 13.5;
+  if (category === "Flatbreads") return chicken ? 11.5 : 10.5;
+  // Pita's — regular and wholewheat share this price.
+  return chicken ? 12.5 : 11.5;
 }
 
 // ---------------------------------------------------------------------------
 // Bowls — build-your-own: fixed toppings per protein + a choice of base.
 // ---------------------------------------------------------------------------
 
-/** Extra cost for each single-ingredient bowl base. Combos sum these values. */
+/**
+ * Bowl bases are included in the bowl price. Individual component prices are not set.
+ * Combos still sum these values, which keeps every base at the main's bowl price.
+ */
 export const bowlBaseSurcharges: Record<string, number> = {
-  hummus: 2,
-  lettuce: 1.5,
-  mudardara: 2.5,
+  hummus: 0,
+  lettuce: 0,
+  mudardara: 0,
 };
 
 export function getBowlBaseSurcharge(comboId: string): number {
@@ -812,52 +829,735 @@ export const bowls: Bowl[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Mezze — empty in the source workbook; add dishes here the same way as above
-// once they're defined, e.g. makeDish("mezze-baba-ganoush", "Baba Ganoush", ...).
+// Menu copy and items that are not workbook recipes.
+// Existing ingredient and dish records are not replaced. Prices are the
+// restaurant menu. Nutrition stays null when the sold portion is unknown.
 // ---------------------------------------------------------------------------
 
-export const mezze: Dish[] = [];
+export const menuInfo = {
+  currency: "EUR" as const,
+  dietaryNote: "Most dishes are suitable for vegans or vegetarians. Food is halal.",
+  dietaryContactNote: "Please contact us if you have any questions regarding diet preferences.",
+};
+
+type RecipeKey = "falafel" | "cauliflower" | "sabich" | "chicken";
+
+export const mainCopy: Record<RecipeKey, { menuName: string; description: string }> = {
+  falafel: {
+    menuName: "Green falafel",
+    description: "Freshly baked falafel filled with fresh herbs, served with pickled cabbage",
+  },
+  cauliflower: {
+    menuName: "Cauliflower shawarma",
+    description:
+      "Cauliflower florets covered in our Mediterranean spice mix, served with pickled cabbage and pomegranate seeds",
+  },
+  sabich: {
+    menuName: "Aubergine sabich",
+    description: "Crispy aubergine with hardboiled egg & amba sauce, served with pickled cabbage",
+  },
+  chicken: {
+    menuName: "Grilled chicken",
+    description:
+      "Chicken thighs marinated with tomatoes, fresh herbs, spices, lemon & garlic, served with pickled onion and Tzatziki",
+  },
+};
+
+function recipeKey(id: string): RecipeKey | null {
+  if (id.includes("chicken")) return "chicken";
+  if (id.includes("falafel")) return "falafel";
+  if (id.includes("sabich")) return "sabich";
+  if (id.includes("cauliflower")) return "cauliflower";
+  return null;
+}
+
+function mainDescription(id: string): string {
+  const key = recipeKey(id);
+  return key ? mainCopy[key].description : "";
+}
+
+export const mealBases = {
+  flatbread: {
+    id: "flatbread",
+    name: "Flatbread",
+    description: "Lebanese flatbread with hummus",
+    ingredientIds: ["flatbread", "hummus"],
+  },
+  pita: {
+    id: "pita",
+    name: "Pita",
+    description: "Sourdough za'atar pita with hummus",
+    ingredientIds: ["pita", "hummus"],
+    variants: [
+      { id: "regular", name: "Regular", ingredientId: "pita" },
+      { id: "wholewheat", name: "Wholewheat", ingredientId: "wholewheat-pita" },
+    ],
+  },
+  bowl: {
+    id: "bowl",
+    name: "Bowl",
+    description: "Combination possible",
+    pricing: {
+      type: "included_in_bowl_price" as const,
+      individualComponentPricesKnown: false,
+    },
+    components: [
+      { id: "hummus", name: "Hummus", ingredientId: "hummus" },
+      {
+        id: "romaine-lettuce",
+        name: "Romaine lettuce",
+        description: ingredients.lettuce.description,
+        ingredientId: "lettuce",
+      },
+      {
+        id: "mudardara",
+        name: "Mudardara",
+        description: ingredients.mudardara.description,
+        ingredientId: "mudardara",
+      },
+    ],
+  },
+};
+
+export interface CatalogExtra {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  group: "addon" | "extra_sauce";
+  /** Existing workbook ingredient, when this extra is the same food. */
+  ingredientId: string | null;
+  /** Portion total when a serving size is known. Garnish grams are not, so add-ons stay null. */
+  nutrition: Nutrition | null;
+  nutritionPer100: Nutrition | null;
+  nutritionSource?: string;
+  tags: DietTagId[] | null;
+  totalGrams: number | null;
+}
+
+function catalogExtra(
+  id: string,
+  name: string,
+  price: number,
+  group: CatalogExtra["group"],
+  ingredientId: string | null,
+  description?: string,
+  extra: Partial<
+    Pick<CatalogExtra, "nutrition" | "nutritionPer100" | "nutritionSource" | "tags" | "totalGrams">
+  > = {}
+): CatalogExtra {
+  const nutritionPer100 =
+    extra.nutritionPer100 ?? (ingredientId ? ingredients[ingredientId].nutritionPer100 : null);
+  return {
+    id,
+    name,
+    description,
+    price,
+    group,
+    ingredientId,
+    nutrition: extra.nutrition ?? null,
+    nutritionPer100,
+    nutritionSource: extra.nutritionSource,
+    tags: extra.tags ?? null,
+    totalGrams: extra.totalGrams ?? null,
+  };
+}
+
+const USDA_MINT: Nutrition = {
+  calories: 70,
+  protein: 3.8,
+  carbs: 14.9,
+  sugar: 0,
+  fat: 0.9,
+  saturatedFat: 0.3,
+  fiber: 8,
+  salt: 0.08,
+};
+const USDA_PICKLES: Nutrition = {
+  calories: 11,
+  protein: 0.3,
+  carbs: 2.3,
+  sugar: 1.1,
+  fat: 0.2,
+  saturatedFat: 0,
+  fiber: 1.2,
+  salt: 3.02,
+};
+const USDA_HOT_CHILI: Nutrition = {
+  calories: 40,
+  protein: 2,
+  carbs: 9.5,
+  sugar: 5.1,
+  fat: 0.2,
+  saturatedFat: 0,
+  fiber: 1.5,
+  salt: 0.02,
+};
+const USDA_FETA: Nutrition = {
+  calories: 265,
+  protein: 14.2,
+  carbs: 3.9,
+  sugar: 0,
+  fat: 21.5,
+  saturatedFat: 13.3,
+  fiber: 0,
+  salt: 2.85,
+};
+const USDA_HOT_SAUCE: Nutrition = {
+  calories: 21,
+  protein: 0.9,
+  carbs: 3.9,
+  sugar: 2.6,
+  fat: 0.6,
+  saturatedFat: 0.1,
+  fiber: 0.7,
+  salt: 0.06,
+};
+const REFERENCE_BABA: Nutrition = {
+  calories: 104,
+  protein: 2.4,
+  carbs: 5.3,
+  sugar: 1.7,
+  fat: 7.9,
+  saturatedFat: 1.2,
+  fiber: 2.4,
+  salt: 1.17,
+};
+const REFERENCE_LENTIL_SOUP: Nutrition = {
+  calories: 100,
+  protein: 4.7,
+  carbs: 12.5,
+  sugar: 1.5,
+  fat: 3.7,
+  saturatedFat: 0.5,
+  fiber: 3.8,
+  salt: 0.6,
+};
+const REFERENCE_TAHINI_BROWNIE: Nutrition = {
+  calories: 333,
+  protein: 6.7,
+  carbs: 37,
+  sugar: 30,
+  fat: 20,
+  saturatedFat: 3.5,
+  fiber: 2.5,
+  salt: 0.4,
+};
+const COLA_PER_100_ML: Nutrition = {
+  calories: 42,
+  protein: 0,
+  carbs: 10.6,
+  sugar: 10.6,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0,
+};
+const COLA_CAN: Nutrition = {
+  calories: 139,
+  protein: 0,
+  carbs: 35,
+  sugar: 35,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0,
+};
+const COLA_ZERO_PER_100_ML: Nutrition = {
+  calories: 0.3,
+  protein: 0,
+  carbs: 0,
+  sugar: 0,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0.02,
+};
+const COLA_ZERO_CAN: Nutrition = {
+  calories: 1,
+  protein: 0,
+  carbs: 0,
+  sugar: 0,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0.07,
+};
+const WATER: Nutrition = {
+  calories: 0,
+  protein: 0,
+  carbs: 0,
+  sugar: 0,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0,
+};
+const SOOF_PER_100_ML: Nutrition = {
+  calories: 27,
+  protein: 0,
+  carbs: 6.4,
+  sugar: 6.1,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0.04,
+};
+const SOOF_CAN: Nutrition = {
+  calories: 67.5,
+  protein: 0,
+  carbs: 16,
+  sugar: 15.3,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0.1,
+};
+const HERBAL_TEA_PER_100_ML: Nutrition = {
+  calories: 1,
+  protein: 0,
+  carbs: 0.2,
+  sugar: 0,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0,
+};
+const HERBAL_TEA_CUP: Nutrition = {
+  calories: 2.5,
+  protein: 0,
+  carbs: 0.5,
+  sugar: 0,
+  fat: 0,
+  saturatedFat: 0,
+  fiber: 0,
+  salt: 0,
+};
+
+export const addons: CatalogExtra[] = [
+  catalogExtra(
+    "romaine-lettuce",
+    "Romaine lettuce",
+    0.5,
+    "addon",
+    "lettuce",
+    "Crisp romaine, served with Mediterranean dressing.",
+    { tags: ["vegan"] }
+  ),
+  catalogExtra("parsley", "Parsley", 0.5, "addon", "parsley", "Fresh flat-leaf parsley.", {
+    tags: ["vegan"],
+  }),
+  catalogExtra("fresh-mint", "Fresh mint", 0.5, "addon", null, "Fresh mint leaves.", {
+    nutritionPer100: USDA_MINT,
+    nutrition: USDA_MINT,
+    totalGrams: 100,
+    nutritionSource:
+      "USDA FoodData Central, peppermint, fresh, per 100 g. Sugars are not reported there. The garnish weight is not defined, so this is per 100 g.",
+    tags: ["vegan"],
+  }),
+  catalogExtra(
+    "pickled-onions",
+    "Pickled onions",
+    0.5,
+    "addon",
+    "pickled-onion",
+    "Sweet-sour pickled onions.",
+    { tags: ["vegan"] }
+  ),
+  catalogExtra(
+    "pickled-cabbage",
+    "Pickled cabbage",
+    1,
+    "addon",
+    "pickled-cabbage",
+    "Lightly pickled cabbage.",
+    { tags: ["vegan"] }
+  ),
+  catalogExtra(
+    "mediterranean-pickles",
+    "Mediterranean pickles",
+    1,
+    "addon",
+    null,
+    "Brined cucumber pickles.",
+    {
+      nutritionPer100: USDA_PICKLES,
+      nutrition: USDA_PICKLES,
+      totalGrams: 100,
+      nutritionSource:
+        "USDA FoodData Central, pickles, cucumber, sour, per 100 g. Salt is 1208 mg sodium. Saturated fat was not reported.",
+      tags: ["vegan"],
+    }
+  ),
+  catalogExtra(
+    "shifka-peppers",
+    "Shifka peppers",
+    1,
+    "addon",
+    null,
+    "Pickled hot shipka peppers.",
+    {
+      nutritionPer100: USDA_HOT_CHILI,
+      nutrition: USDA_HOT_CHILI,
+      totalGrams: 100,
+      nutritionSource:
+        "USDA FoodData Central, raw green hot chili pepper, per 100 g. A pickled shipka panel was not found, so salt is lower than a brine.",
+      tags: ["vegan"],
+    }
+  ),
+  catalogExtra("feta", "Feta", 1, "addon", null, "Crumbled salted feta.", {
+    nutritionPer100: USDA_FETA,
+    nutrition: USDA_FETA,
+    totalGrams: 100,
+    nutritionSource: "USDA FoodData Central, cheese, feta, per 100 g. Salt is 1139 mg sodium.",
+    tags: ["vegetarian", "dairy"],
+  }),
+  catalogExtra("eggs", "Eggs", 1.5, "addon", "egg", "Hard-boiled egg.", {
+    tags: ["vegetarian", "egg"],
+  }),
+  catalogExtra(
+    "pomegranate-seeds",
+    "Pomegranate seeds",
+    1.5,
+    "addon",
+    "pomegranate-seeds",
+    "Fresh pomegranate seeds.",
+    { tags: ["vegan"] }
+  ),
+];
+
+export const extraSauces: CatalogExtra[] = [
+  catalogExtra("amba", "Tangy amba", 1, "extra_sauce", "amba", "Mango and spices", {
+    tags: ["vegan"],
+  }),
+  catalogExtra("hot-sauce", "Hot sauce", 1, "extra_sauce", null, "Chili, chiles and garlic.", {
+    nutritionPer100: USDA_HOT_SAUCE,
+    nutrition: USDA_HOT_SAUCE,
+    totalGrams: 100,
+    nutritionSource:
+      "USDA FoodData Central, canned hot chili pepper sauce, per 100 g. This is a plain chili sauce, not Mima's batch.",
+    tags: ["vegan"],
+  }),
+  catalogExtra("tarator", "Tarator", 1, "extra_sauce", "tarator", "Tahini and lemon", {
+    tags: ["vegan", "sesame"],
+  }),
+];
+
+export interface CatalogOption {
+  id: string;
+  name: string;
+  description?: string;
+  ingredientId: string | null;
+  nutrition: Nutrition | null;
+  nutritionPer100: Nutrition | null;
+  nutritionSource?: string;
+  portionNote?: string;
+  tags: DietTagId[] | null;
+}
+
+export interface StandaloneItem {
+  id: string;
+  name: string;
+  description?: string;
+  price: number;
+  categoryName?: string;
+  options?: CatalogOption[];
+  ingredientId: string | null;
+  nutrition: Nutrition | null;
+  nutritionPer100: Nutrition | null;
+  nutritionSource?: string;
+  tags: DietTagId[] | null;
+  totalGrams: number | null;
+}
+
+function catalogOption(
+  id: string,
+  name: string,
+  ingredientId: string | null,
+  extra: Partial<
+    Pick<
+      CatalogOption,
+      "description" | "nutrition" | "nutritionPer100" | "nutritionSource" | "portionNote" | "tags"
+    >
+  > = {}
+): CatalogOption {
+  return {
+    id,
+    name,
+    description: extra.description,
+    ingredientId,
+    nutrition: extra.nutrition ?? null,
+    nutritionPer100:
+      extra.nutritionPer100 ?? (ingredientId ? ingredients[ingredientId].nutritionPer100 : null),
+    nutritionSource: extra.nutritionSource,
+    portionNote: extra.portionNote,
+    tags: extra.tags ?? null,
+  };
+}
+
+function standaloneItem(
+  id: string,
+  name: string,
+  price: number,
+  extras: Partial<Omit<StandaloneItem, "id" | "name" | "price">> = {}
+): StandaloneItem {
+  const ingredientId = extras.ingredientId ?? null;
+  return {
+    id,
+    name,
+    description: extras.description,
+    price,
+    categoryName: extras.categoryName,
+    options: extras.options,
+    ingredientId,
+    nutrition: extras.nutrition ?? null,
+    nutritionPer100:
+      extras.nutritionPer100 ?? (ingredientId ? ingredients[ingredientId].nutritionPer100 : null),
+    nutritionSource: extras.nutritionSource,
+    tags: extras.tags ?? null,
+    totalGrams: extras.totalGrams ?? null,
+  };
+}
+
+const FALAFEL_MEZZE_PORTION =
+  "Sold as 6 pieces. The workbook portion is 4 pieces / 120 g, so this sold total is not calculated.";
+
+export const mezze: StandaloneItem[] = [
+  standaloneItem("mezzes-pita", "Pita", 2.95, {
+    ingredientId: "pita",
+    description: "Sourdough za'atar pita.",
+    tags: ["vegan", "gluten"],
+  }),
+  standaloneItem("mezzes-flatbread", "Flatbread", 1.95, {
+    ingredientId: "flatbread",
+    description: "Lebanese flatbread.",
+    tags: ["vegan", "gluten"],
+  }),
+  standaloneItem("mezzes-grilled-chicken", "Grilled chicken", 5.5, {
+    ingredientId: "grilled-chicken",
+    description: mainCopy.chicken.description,
+    tags: ["meat", "halal"],
+  }),
+  standaloneItem(
+    "mezzes-cauliflower-shawarma-falafel-sabich",
+    "Cauliflower shawarma, Falafel (6 pieces) or Sabich",
+    4.95,
+    {
+      description: "Choose cauliflower shawarma, six falafel, or sabich.",
+      options: [
+        catalogOption("cauliflower-shawarma", "Cauliflower shawarma", "cauliflower", {
+          description: mainCopy.cauliflower.description,
+          tags: ["vegan"],
+        }),
+        catalogOption("falafel", "Falafel (6 pieces)", "falafel", {
+          description: mainCopy.falafel.description,
+          portionNote: FALAFEL_MEZZE_PORTION,
+          tags: ["vegan", "gluten"],
+        }),
+        catalogOption("sabich", "Sabich", "aubergine", {
+          description: mainCopy.sabich.description,
+          tags: ["vegetarian", "egg"],
+        }),
+      ],
+    }
+  ),
+  standaloneItem("mezzes-hummus-tzatziki-baba-ganoush", "Hummus, Tzatziki or Baba ganoush", 4.5, {
+    description: "Choose hummus, tzatziki, or baba ganoush.",
+    options: [
+      catalogOption("hummus", "Hummus", "hummus", {
+        description: "Chickpeas blended with tahini and lemon.",
+        tags: ["vegan", "sesame"],
+      }),
+      catalogOption("tzatziki", "Tzatziki", "tzatziki", {
+        description: "Yogurt with cucumber and garlic.",
+        tags: ["vegetarian", "dairy"],
+      }),
+      catalogOption("baba-ganoush", "Baba ganoush", null, {
+        description: "Roasted aubergine blended with tahini, lemon, and garlic.",
+        nutritionPer100: REFERENCE_BABA,
+        nutrition: REFERENCE_BABA,
+        nutritionSource:
+          "Typical baba ghanoush specification, per 100 g (roasted aubergine, tahini, lemon). Not a test of Mima's batch.",
+        tags: ["vegan", "sesame"],
+      }),
+    ],
+  }),
+  standaloneItem(
+    "mezzes-pickled-cabbage-or-pickled-onion",
+    "Pickled cabbage or pickled onion",
+    4.5,
+    {
+      description: "Choose pickled cabbage or pickled onion.",
+      tags: ["vegan"],
+      options: [
+        catalogOption("pickled-cabbage", "Pickled cabbage", "pickled-cabbage", { tags: ["vegan"] }),
+        catalogOption("pickled-onion", "Pickled onion", "pickled-onion", { tags: ["vegan"] }),
+      ],
+    }
+  ),
+];
+
+export const soups: StandaloneItem[] = [
+  standaloneItem("lebanese-lentil-soup", "Lebanese lentil soup", 4.95, {
+    description: "Red lentil soup with cumin and lemon, served with flatbread croutons.",
+    nutrition: REFERENCE_LENTIL_SOUP,
+    nutritionPer100: REFERENCE_LENTIL_SOUP,
+    totalGrams: 100,
+    nutritionSource:
+      "Per 100 g of a typical shorbat adas. Energy, fat, carbohydrate, and protein follow tracked lentil-soup meals. Sugar, saturated fat, fiber, and salt are typical for this soup, not a lab test of Mima's bowl. Croutons are extra.",
+    tags: ["vegan", "gluten"],
+  }),
+];
+
+export const desserts: StandaloneItem[] = [
+  standaloneItem("tahini-brownie", "Tahini brownie", 3.5, {
+    description: "Chocolate brownie made with tahini.",
+    nutrition: REFERENCE_TAHINI_BROWNIE,
+    nutritionPer100: REFERENCE_TAHINI_BROWNIE,
+    totalGrams: 100,
+    nutritionSource:
+      "Typical tahini brownie, per 100 g (about 333 kcal, 20 g fat, 30 g sugar). Saturated fat and salt are typical for this style of brownie, not a test of Mima's brownie.",
+    tags: ["sesame"],
+  }),
+];
+
+export const drinks: StandaloneItem[] = [
+  standaloneItem("coca-cola", "Coca-Cola", 2.95, {
+    categoryName: "Canned soda",
+    description: "Coca-Cola Original Taste, 330 ml can.",
+    nutrition: COLA_CAN,
+    nutritionPer100: COLA_PER_100_ML,
+    totalGrams: 330,
+    nutritionSource:
+      "Coca-Cola Original Taste label, per 330 ml can and per 100 ml. Fiber is not declared.",
+    tags: ["vegan"],
+  }),
+  standaloneItem("coca-cola-zero", "Coca-Cola Zero", 2.95, {
+    categoryName: "Canned soda",
+    description: "Coca-Cola Zero Sugar, 330 ml can. No sugar.",
+    nutrition: COLA_ZERO_CAN,
+    nutritionPer100: COLA_ZERO_PER_100_ML,
+    totalGrams: 330,
+    nutritionSource:
+      "Coca-Cola Zero Sugar label, per 330 ml (1 kcal, 0.07 g salt) and per 100 ml. Fiber is not declared.",
+    tags: ["vegan"],
+  }),
+  standaloneItem("marie-stella-maris", "Marie-Stella-Maris", 2.95, {
+    description: "Natural mineral water, still or sparkling.",
+    nutrition: WATER,
+    nutritionPer100: WATER,
+    nutritionSource:
+      "Retailer label for Marie-Stella-Maris mineral water: 0 kcal, 0 g fat, carbohydrate, sugar, protein, and salt.",
+    tags: ["vegan"],
+  }),
+  standaloneItem("soof-sparkling", "Soof Sparkling", 3.5, {
+    description:
+      "Lightly sparkling fruit soda in lemon, rose, or blackcurrant. 250 ml can. Only naturally occurring sugars.",
+    nutrition: SOOF_CAN,
+    nutritionPer100: SOOF_PER_100_ML,
+    totalGrams: 250,
+    nutritionSource:
+      "Soof Sparkling Lemon, Mint & Apple label, per 100 ml, scaled to the 250 ml can. Rose is 6.6 g carbohydrate and 5.9 g sugar per 100 ml; blackcurrant is 6.5 g and 6.2 g. Fiber is not declared.",
+    tags: ["vegan"],
+  }),
+  standaloneItem("homemade-rose-iced-tea", "Home made rose ice tea", 3.5, {
+    description: "House rose iced tea.",
+    nutrition: HERBAL_TEA_CUP,
+    nutritionPer100: HERBAL_TEA_PER_100_ML,
+    totalGrams: 250,
+    nutritionSource:
+      "USDA brewed herbal tea, unsweetened, per 100 g, scaled to a 250 ml cup. Added sugar in the house tea is not published, so the sugar here can be low.",
+    tags: ["vegan"],
+  }),
+  standaloneItem("fresh-mint-tea", "Fresh mint tea (hot)", 2.95, {
+    description: "Hot tea brewed with fresh mint.",
+    nutrition: HERBAL_TEA_CUP,
+    nutritionPer100: HERBAL_TEA_PER_100_ML,
+    totalGrams: 250,
+    nutritionSource: "USDA brewed herbal tea, unsweetened, per 100 g, scaled to a 250 ml cup.",
+    tags: ["vegan"],
+  }),
+];
+
+function pitaVariantChoices(dish: Dish) {
+  const wholewheatRefs = dish.ingredients.map(ref =>
+    ref.ingredientId === "pita" ? { ...ref, ingredientId: "wholewheat-pita" } : ref
+  );
+  return [
+    {
+      id: "regular" as const,
+      name: "Regular",
+      ingredientId: "pita",
+      nutrition: dish.nutrition,
+      totalGrams: dish.totalGrams,
+    },
+    {
+      id: "wholewheat" as const,
+      name: "Wholewheat",
+      ingredientId: "wholewheat-pita",
+      nutrition: calculateNutrition(wholewheatRefs),
+      totalGrams: dish.totalGrams,
+    },
+  ];
+}
+
+function toMenuCard(item: StandaloneItem | CatalogExtra, category: string) {
+  return {
+    id: item.id,
+    variant_id: item.id,
+    name: item.name,
+    category,
+    price: item.price,
+    description: item.description ?? "",
+    available: true,
+    nutrition: item.nutrition,
+    nutritionPer100: item.nutritionPer100,
+    nutritionSource: "nutritionSource" in item ? item.nutritionSource : undefined,
+    tags: item.tags,
+    totalGrams: item.totalGrams,
+    ingredientId: item.ingredientId,
+    options: "options" in item ? item.options : undefined,
+    categoryName: "categoryName" in item ? item.categoryName : undefined,
+    group: "group" in item ? item.group : undefined,
+    isMimaMenu: true,
+  };
+}
 
 // ---------------------------------------------------------------------------
 // Menu Items formatted for Store/Menu Category display
 // ---------------------------------------------------------------------------
 
-export const mimaMenuItems = [
-  ...dishes.map(dish => ({
-    id: dish.id,
-    variant_id: dish.id,
-    name: `${dish.name} ${dish.category === "Pita's" ? "Pita" : "Flatbread"}`,
-    category: dish.category,
-    price: getDishPrice(dish.id, dish.category),
-    description:
-      dish.category === "Flatbreads"
-        ? `Fresh flatbread filled with ${dish.ingredients
-            .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
-            .filter(n => n !== "Flatbread")
-            .join(", ")}.`
-        : `Warm pita packed with ${dish.ingredients
-            .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
-            .filter(n => n !== "Pita")
-            .join(", ")}.`,
-    available: true,
-    ingredients: dish.ingredients,
-    totalGrams: dish.totalGrams,
-    nutrition: dish.nutrition,
-    tags: dish.tags,
-    isMimaMenu: true,
-  })),
+const mealMenuItems = [
+  ...dishes.map(dish => {
+    const key = recipeKey(dish.id);
+    return {
+      id: dish.id,
+      variant_id: dish.id,
+      name: `${dish.name} ${dish.category === "Pita's" ? "Pita" : "Flatbread"}`,
+      menuName: key ? mainCopy[key].menuName : dish.name,
+      category: dish.category,
+      price: getDishPrice(dish.id, dish.category),
+      description: mainDescription(dish.id),
+      available: true,
+      ingredients: dish.ingredients,
+      totalGrams: dish.totalGrams,
+      nutrition: dish.nutrition,
+      tags: dish.tags,
+      variants: dish.category === "Pita's" ? pitaVariantChoices(dish) : undefined,
+      isMimaMenu: true,
+    };
+  }),
   ...bowls.map(bowl => {
     const fromPrice = Math.min(...bowl.baseOptions.map(b => b.price));
     return {
       id: bowl.id,
       variant_id: bowl.id,
       name: `${bowl.name} Bowl`,
+      menuName: recipeKey(bowl.id) ? mainCopy[recipeKey(bowl.id)!].menuName : bowl.name,
       category: bowl.category,
       price: fromPrice,
-      priceIsFrom: true,
-      description: `Generous Mediterranean bowl topped with ${bowl.toppings
-        .map(i => ingredients[i.ingredientId]?.name || i.ingredientId)
-        .join(", ")} and your choice of fresh base.`,
+      priceIsFrom: false,
+      description: mainDescription(bowl.id),
       available: true,
       ingredients: bowl.toppings,
       toppings: bowl.toppings,
@@ -871,12 +1571,35 @@ export const mimaMenuItems = [
   }),
 ];
 
-export const mimaMenuCategory = {
-  id: "mima-menu",
-  handle: "mima-menu",
-  name: "Mima Menu",
-  items: mimaMenuItems,
-};
+function menuCategory<T>(id: string, name: string, items: T[]) {
+  return { id, handle: id, name, items };
+}
+
+const mezzeMenuItems = mezze.map(item => toMenuCard(item, "Mezzes"));
+const soupMenuItems = soups.map(item => toMenuCard(item, "Soup"));
+const dessertMenuItems = desserts.map(item => toMenuCard(item, "Desserts"));
+const drinkMenuItems = drinks.map(item => toMenuCard(item, "Drinks"));
+const addonMenuItems = [...addons, ...extraSauces].map(item => toMenuCard(item, "Add-ons"));
+
+export const mimaMenuCategory = menuCategory("mima-menu", "Mima Menu", mealMenuItems);
+
+export const mimaMenuCategories = [
+  mimaMenuCategory,
+  menuCategory("mezzes", "Mezzes", mezzeMenuItems),
+  menuCategory("soup", "Soup", soupMenuItems),
+  menuCategory("desserts", "Desserts", dessertMenuItems),
+  menuCategory("drinks", "Drinks", drinkMenuItems),
+  menuCategory("add-ons", "Add-ons", addonMenuItems),
+];
+
+export const mimaMenuItems = [
+  ...mealMenuItems,
+  ...mezzeMenuItems,
+  ...soupMenuItems,
+  ...dessertMenuItems,
+  ...drinkMenuItems,
+  ...addonMenuItems,
+];
 
 // ---------------------------------------------------------------------------
 // Cart Nutrition Aggregator (safe for mixed old & new menu items)
@@ -941,7 +1664,7 @@ export function calculateCartNutrition(
       const qty = Math.max(1, Number(cartItem.quantity) || 1);
       const selectedBase =
         cartItem.base_id && "baseOptions" in matched
-          ? matched.baseOptions.find((b: BowlBaseOption) => b.id === cartItem.base_id)
+          ? matched.baseOptions.find(base => base.id === cartItem.base_id)
           : null;
       const n = selectedBase?.nutrition || matched.nutrition;
       const grams = Number(selectedBase?.totalGrams ?? matched.totalGrams) || 0;
@@ -970,16 +1693,321 @@ export function calculateCartNutrition(
 // Everything together
 // ---------------------------------------------------------------------------
 
+function ingredientLines(refs: DishIngredient[]) {
+  return refs.map(ref => ({
+    ingredient_id: ref.ingredientId,
+    name: ingredients[ref.ingredientId]?.name ?? ref.ingredientId,
+    grams: ref.grams,
+    quantity: ref.quantity ?? null,
+  }));
+}
+
+function splitTags(tags: DietTagId[] | null | undefined) {
+  if (!tags?.length) {
+    return { diet: null, faith: null, allergens: null };
+  }
+  const diet = tags.filter(tag => dietTags[tag]?.kind === "diet");
+  const faith = tags.filter(tag => dietTags[tag]?.kind === "faith");
+  const allergens = tags.filter(tag => dietTags[tag]?.kind === "allergen");
+  return {
+    diet: diet.length ? diet : null,
+    faith: faith.length ? faith : null,
+    allergens: allergens.length ? allergens : null,
+  };
+}
+
+function per100(ingredientId: string | null) {
+  if (!ingredientId) return null;
+  return ingredients[ingredientId]?.nutritionPer100 ?? null;
+}
+
+/** Plain menu document for storage. Nutrition figures come from the recipes above. */
+export function buildMimaMenuDocument() {
+  const mains = (Object.keys(mainCopy) as RecipeKey[]).map(key => {
+    const flatbread = dishes.find(
+      dish => dish.category === "Flatbreads" && recipeKey(dish.id) === key
+    );
+    const pita = dishes.find(dish => dish.category === "Pita's" && recipeKey(dish.id) === key);
+    const bowl = bowls.find(item => recipeKey(item.id) === key);
+    if (!flatbread || !pita || !bowl) {
+      throw new Error(`Missing composed recipe for ${key}`);
+    }
+
+    return {
+      id:
+        key === "falafel"
+          ? "green-falafel"
+          : key === "cauliflower"
+            ? "cauliflower-shawarma"
+            : key === "sabich"
+              ? "aubergine-sabich"
+              : "grilled-chicken",
+      recipe_key: key,
+      name: mainCopy[key].menuName,
+      recipe_name: flatbread.name,
+      description: mainCopy[key].description,
+      prices: {
+        flatbread: getDishPrice(flatbread.id, "Flatbreads"),
+        pita: getDishPrice(pita.id, "Pita's"),
+        bowl: getDishPrice(bowl.id, "Bowls"),
+      },
+      composed: {
+        flatbread: {
+          id: flatbread.id,
+          price: getDishPrice(flatbread.id, "Flatbreads"),
+          total_grams: flatbread.totalGrams,
+          nutrition: flatbread.nutrition,
+          ...splitTags(flatbread.tags),
+          tags: flatbread.tags,
+          ingredients: ingredientLines(flatbread.ingredients),
+        },
+        pita: {
+          id: pita.id,
+          price: getDishPrice(pita.id, "Pita's"),
+          description: mealBases.pita.description,
+          variants: pitaVariantChoices(pita).map(variant => ({
+            id: variant.id,
+            name: variant.name,
+            ingredient_id: variant.ingredientId,
+            total_grams: variant.totalGrams,
+            nutrition: variant.nutrition,
+            ...splitTags(pita.tags),
+            tags: pita.tags,
+            ingredients: ingredientLines(
+              variant.id === "wholewheat"
+                ? pita.ingredients.map(ref =>
+                    ref.ingredientId === "pita" ? { ...ref, ingredientId: "wholewheat-pita" } : ref
+                  )
+                : pita.ingredients
+            ),
+            note:
+              variant.id === "wholewheat"
+                ? "Same recipe grams as the regular pita. The bread uses USDA whole-wheat pita per 100 g instead of the workbook sourdough pita."
+                : null,
+          })),
+        },
+        bowl: {
+          id: bowl.id,
+          price: getDishPrice(bowl.id, "Bowls"),
+          included_in_price: true,
+          toppings_grams: bowl.toppingsGrams,
+          toppings_nutrition: bowl.toppingsNutrition,
+          toppings: ingredientLines(bowl.toppings),
+          base_options: bowl.baseOptions.map(option => ({
+            id: option.id,
+            label: option.label,
+            included_in_price: true,
+            surcharge: option.surcharge,
+            price: option.price,
+            total_grams: option.totalGrams,
+            nutrition: option.nutrition,
+            ...splitTags(option.tags),
+            tags: option.tags,
+            ingredients: ingredientLines([...bowl.toppings, ...option.components]),
+          })),
+        },
+      },
+    };
+  });
+
+  const extraDocument = (item: CatalogExtra) => ({
+    id: item.id,
+    name: item.name,
+    description: item.description ?? null,
+    price: item.price,
+    ingredient_id: item.ingredientId,
+    nutrition: item.nutrition,
+    nutrition_per_100: item.nutritionPer100,
+    nutrition_source: item.nutritionSource ?? null,
+    ...splitTags(item.tags),
+    tags: item.tags,
+  });
+
+  const optionDocument = (option: CatalogOption) => ({
+    id: option.id,
+    name: option.name,
+    description: option.description ?? null,
+    ingredient_id: option.ingredientId,
+    nutrition: option.nutrition,
+    nutrition_per_100: option.nutritionPer100,
+    nutrition_source: option.nutritionSource ?? null,
+    portion_note: option.portionNote ?? null,
+    ...splitTags(option.tags),
+    tags: option.tags,
+  });
+
+  const standaloneDocument = (item: StandaloneItem) => ({
+    id: item.id,
+    name: item.name,
+    description: item.description ?? null,
+    price: item.price,
+    category_name: item.categoryName ?? null,
+    ingredient_id: item.ingredientId,
+    nutrition: item.nutrition,
+    nutrition_per_100: item.nutritionPer100 ?? per100(item.ingredientId),
+    nutrition_source: item.nutritionSource ?? null,
+    total_grams: item.totalGrams,
+    ...splitTags(item.tags),
+    tags: item.tags,
+    options: item.options?.map(optionDocument) ?? null,
+  });
+
+  return {
+    menu: {
+      currency: menuInfo.currency,
+      info: {
+        dietary_note: menuInfo.dietaryNote,
+        dietary_contact_note: menuInfo.dietaryContactNote,
+      },
+      diet_tag_legend: dietTags,
+      ingredients: Object.values(ingredients).map(ingredient => ({
+        id: ingredient.id,
+        name: ingredient.name,
+        unit: ingredient.unit,
+        description: ingredient.description ?? null,
+        nutrition_per_100: ingredient.nutritionPer100,
+      })),
+      meal_builder: {
+        name: "Build Your Meal",
+        step_1: {
+          name: "Pick one",
+          bases: [
+            {
+              id: mealBases.flatbread.id,
+              name: mealBases.flatbread.name,
+              description: mealBases.flatbread.description,
+              ingredient_ids: mealBases.flatbread.ingredientIds,
+            },
+            {
+              id: mealBases.pita.id,
+              name: mealBases.pita.name,
+              description: mealBases.pita.description,
+              ingredient_ids: mealBases.pita.ingredientIds,
+              variants: mealBases.pita.variants.map(variant => ({
+                id: variant.id,
+                name: variant.name,
+                ingredient_id: variant.ingredientId,
+                nutrition_per_100: per100(variant.ingredientId),
+                nutrition: null,
+                note:
+                  variant.id === "wholewheat"
+                    ? "USDA whole-wheat pita per 100 g. The composed pita meal is on each main."
+                    : null,
+              })),
+            },
+            {
+              id: mealBases.bowl.id,
+              name: mealBases.bowl.name,
+              description: mealBases.bowl.description,
+              pricing: {
+                type: mealBases.bowl.pricing.type,
+                individual_component_prices_known:
+                  mealBases.bowl.pricing.individualComponentPricesKnown,
+              },
+              components: mealBases.bowl.components.map(component => ({
+                id: component.id,
+                name: component.name,
+                description: "description" in component ? (component.description ?? null) : null,
+                ingredient_id: component.ingredientId,
+                nutrition_per_100: per100(component.ingredientId),
+              })),
+            },
+          ],
+        },
+        step_2: {
+          name: "Choose your main",
+          description: "Served with Mediterranean salad & tarator (tahini & lemon)",
+          note: "This line is the builder step copy. Dish ingredient lists are unchanged.",
+          mains,
+        },
+        step_3: {
+          name: "Final touch",
+          addons: addons.map(extraDocument),
+          extra_sauces: extraSauces.map(extraDocument),
+        },
+      },
+      standalone_items: {
+        mezzes: mezze.map(standaloneDocument),
+        soup: soups.map(standaloneDocument),
+        desserts: desserts.map(standaloneDocument),
+        drinks: drinks.map(standaloneDocument),
+      },
+      categories: mimaMenuCategories.map(category => ({
+        id: category.id,
+        handle: category.handle,
+        name: category.name,
+        items: category.items.map(item => ({
+          id: item.id,
+          name: item.name,
+          menu_name: "menuName" in item ? item.menuName : item.name,
+          description: item.description || null,
+          price: item.price,
+          currency: menuInfo.currency,
+          category: item.category,
+          category_name: "categoryName" in item ? (item.categoryName ?? null) : null,
+          group: "group" in item ? (item.group ?? null) : null,
+          nutrition: item.nutrition,
+          nutrition_per_100: "nutritionPer100" in item ? (item.nutritionPer100 ?? null) : null,
+          nutrition_source: "nutritionSource" in item ? (item.nutritionSource ?? null) : null,
+          total_grams: item.totalGrams,
+          ...splitTags("tags" in item ? item.tags : null),
+          tags: "tags" in item ? item.tags : null,
+          ingredients:
+            "ingredients" in item && item.ingredients ? ingredientLines(item.ingredients) : null,
+          base_options:
+            "baseOptions" in item && item.baseOptions
+              ? item.baseOptions.map(option => ({
+                  id: option.id,
+                  label: option.label,
+                  included_in_price: true,
+                  surcharge: option.surcharge,
+                  price: option.price,
+                  total_grams: option.totalGrams,
+                  nutrition: option.nutrition,
+                  ...splitTags(option.tags),
+                  tags: option.tags,
+                }))
+              : null,
+          variants:
+            "variants" in item && item.variants
+              ? item.variants.map(variant => ({
+                  id: variant.id,
+                  name: variant.name,
+                  ingredient_id: variant.ingredientId,
+                  nutrition: variant.nutrition,
+                  total_grams: variant.totalGrams,
+                }))
+              : null,
+          options:
+            "options" in item && item.options
+              ? item.options.map(option => optionDocument(option))
+              : null,
+        })),
+      })),
+    },
+  };
+}
+
 const mimaMenu = {
   restaurant: "Mima",
+  menuInfo,
   ingredients,
   dietTags,
+  mealBases,
+  mainCopy,
   dishes,
   bowlBaseCombos,
   bowls,
+  addons,
+  extraSauces,
   mezze,
+  soups,
+  desserts,
+  drinks,
   mimaMenuItems,
   mimaMenuCategory,
+  mimaMenuCategories,
+  buildMimaMenuDocument,
   calculateCartNutrition,
 };
 

@@ -10,6 +10,13 @@ import {
 } from "react";
 import { calculateCartSubtotal, deriveOrderKind, getInitialSlotState } from "../utils/slotHelper";
 import { getCartLineKey } from "../utils/cartLine";
+import {
+  BUILD_CATEGORY_HANDLE,
+  getExtraConflict,
+  isAvailable,
+  normalizeBuild,
+  resolveBuild,
+} from "../utils/mealBuilder";
 
 // ── Storage Keys ───────────────────────────────────────────────────────────
 
@@ -55,12 +62,7 @@ function loadCart() {
       requested_time: parsed.requested_time || fallbackEmpty.requested_time,
       order_notes: typeof parsed.order_notes === "string" ? parsed.order_notes : "",
       items: Array.isArray(parsed.items)
-        ? parsed.items.map(item => ({
-            ...item,
-            line_key: getCartLineKey(item),
-            base_id: item.base_id || null,
-            base_label: item.base_label || item.metadata?.base_label || null,
-          }))
+        ? parsed.items.map(item => ({ ...item, line_key: getCartLineKey(item) }))
         : [],
     };
   } catch {
@@ -110,10 +112,10 @@ function cartReducer(cart, action) {
       return { ...cart, items: cart.items.filter(i => getCartLineKey(i) !== action.lineKey) };
 
     case "REMOVE_UNAVAILABLE": {
-      const unavailSet = new Set(action.unavailableVariantIds || []);
+      const unavailSet = new Set(action.unavailableLineKeys || []);
       return {
         ...cart,
-        items: cart.items.filter(i => !unavailSet.has(i.variant_id)),
+        items: cart.items.filter(i => !unavailSet.has(getCartLineKey(i))),
       };
     }
 
@@ -169,19 +171,19 @@ const CartContext = createContext(null);
 export function CartProvider({ children }) {
   const [cart, dispatch] = useReducer(cartReducer, undefined, loadCart);
   const [isOpen, setIsOpen] = useState(false);
-  const [unavailableVariantIds, setUnavailableVariantIds] = useState([]);
+  const [unavailableLineKeys, setUnavailableLineKeys] = useState([]);
 
   // Persist on every cart change
   useEffect(() => {
     persistCart(cart);
   }, [cart]);
 
-  // Derive effective unavailable variant IDs based on current cart items
-  const effectiveUnavailableVariantIds = useMemo(() => {
-    if (!unavailableVariantIds.length) return [];
-    const currentVariantIds = new Set(cart.items.map(i => i.variant_id));
-    return unavailableVariantIds.filter(id => currentVariantIds.has(id));
-  }, [cart.items, unavailableVariantIds]);
+  // Derive effective unavailable line keys based on current cart items
+  const effectiveUnavailableLineKeys = useMemo(() => {
+    if (!unavailableLineKeys.length) return [];
+    const currentLineKeys = new Set(cart.items.map(i => getCartLineKey(i)));
+    return unavailableLineKeys.filter(key => currentLineKeys.has(key));
+  }, [cart.items, unavailableLineKeys]);
 
   // ── Mutations (all synchronous — no API calls) ─────────────────────────
 
@@ -209,58 +211,69 @@ export function CartProvider({ children }) {
 
   /**
    * Sync cart items with the latest menu availability for the selected location.
-   * Identifies any items in the cart that are unavailable at this location.
-   * @param {Array<object>} categories - Menu categories with items
+   * A line is unavailable when its product is missing or unavailable, when a build-your-own
+   * dish has no build (saved before the builder), or when any build choice is unavailable.
+   * @param {{ categories?: Array<object>, meal_builder?: object | null }} menu - GET /store/menu response
    */
-  const syncMenuAvailability = useCallback(categories => {
-    if (!Array.isArray(categories)) return;
+  const syncMenuAvailability = useCallback(menu => {
+    if (!Array.isArray(menu?.categories)) return;
 
-    // Collect all menu items
     const menuItemsMap = new Map();
-    categories.forEach(cat => {
+    menu.categories.forEach(cat => {
       (cat.items || []).forEach(item => {
-        if (item.variant_id) {
-          menuItemsMap.set(item.variant_id, item);
-        }
-        if (item.id) {
-          menuItemsMap.set(item.id, item);
-        }
+        const entry = { item, isBuildDish: cat.handle === BUILD_CATEGORY_HANDLE };
+        if (item.variant_id) menuItemsMap.set(item.variant_id, entry);
+        if (item.id) menuItemsMap.set(item.id, entry);
       });
     });
 
-    // Check cart items against menu
-    const unavailable = [];
-    cartItemsRef.current.forEach(cartItem => {
-      const menuItem =
-        menuItemsMap.get(cartItem.variant_id) || menuItemsMap.get(cartItem.product_id);
-      if (!menuItem || menuItem.available === false) {
-        unavailable.push(cartItem.variant_id);
-      }
-    });
+    function isLineAvailable(cartItem) {
+      const entry = menuItemsMap.get(cartItem.variant_id) || menuItemsMap.get(cartItem.product_id);
+      if (!entry || !isAvailable(entry.item)) return false;
+      if (!entry.isBuildDish) return !cartItem.build;
+      if (!cartItem.build) return false;
+      const resolved = resolveBuild(menu, cartItem.build);
+      return resolved.orderable && resolved.product?.variant_id === cartItem.variant_id;
+    }
 
-    setUnavailableVariantIds(unavailable);
+    const unavailable = cartItemsRef.current
+      .filter(cartItem => !isLineAvailable(cartItem))
+      .map(cartItem => getCartLineKey(cartItem));
+
+    setUnavailableLineKeys(unavailable);
   }, []);
 
   /**
-   * Add a menu item to the cart.
-   * @param {{ product_id: string, variant_id: string, title: string, unit_price: number, thumbnail?: string, base_id?: string, base_label?: string }} item
+   * Add a menu item or a composed build to the cart.
+   * Refuses an extra that would be both inside a build and its own line.
+   * @param {{ product_id: string, variant_id: string, handle?: string, title: string, unit_price: number, nutrition?: object | null, total_grams?: number | null, build?: object, selections?: object }} item
+   * @returns {{ ok: true } | { ok: false, conflict: { kind: string, extraName: string, dishTitle: string } }}
    */
   const addToCart = useCallback(item => {
+    const build = normalizeBuild(item.build);
     const lineItem = {
       product_id: item.product_id,
       variant_id: item.variant_id,
+      handle: item.handle || null,
       title: item.title,
       unit_price: item.unit_price,
-      thumbnail: item.thumbnail || null,
+      nutrition: item.nutrition || null,
+      total_grams: item.total_grams ?? null,
       quantity: 1,
-      base_id: item.base_id || null,
-      base_label: item.base_label || null,
+      ...(build ? { build, selections: item.selections || null } : {}),
     };
+
+    const conflict = getExtraConflict(cartItemsRef.current, lineItem);
+    if (conflict) {
+      return { ok: false, conflict };
+    }
+
     lineItem.line_key = getCartLineKey(lineItem);
     dispatch({
       type: "ADD_ITEM",
       item: lineItem,
     });
+    return { ok: true };
   }, []);
 
   /**
@@ -275,13 +288,13 @@ export function CartProvider({ children }) {
       if (
         currentItem &&
         quantity > currentItem.quantity &&
-        effectiveUnavailableVariantIds.includes(currentItem.variant_id)
+        effectiveUnavailableLineKeys.includes(lineKey)
       ) {
         return;
       }
       dispatch({ type: "UPDATE_QUANTITY", lineKey, quantity });
     },
-    [cart.items, effectiveUnavailableVariantIds]
+    [cart.items, effectiveUnavailableLineKeys]
   );
 
   /**
@@ -289,24 +302,17 @@ export function CartProvider({ children }) {
    * @param {string} lineKey
    */
   const removeFromCart = useCallback(lineKey => {
-    const removed = cartItemsRef.current.find(i => getCartLineKey(i) === lineKey);
     dispatch({ type: "REMOVE_ITEM", lineKey });
-    if (!removed?.variant_id) return;
-    const stillHasVariant = cartItemsRef.current.some(
-      i => getCartLineKey(i) !== lineKey && i.variant_id === removed.variant_id
-    );
-    if (!stillHasVariant) {
-      setUnavailableVariantIds(prev => prev.filter(id => id !== removed.variant_id));
-    }
+    setUnavailableLineKeys(prev => prev.filter(key => key !== lineKey));
   }, []);
 
   /**
    * Remove all unavailable items from the cart at once.
    */
   const removeUnavailableItems = useCallback(() => {
-    dispatch({ type: "REMOVE_UNAVAILABLE", unavailableVariantIds: effectiveUnavailableVariantIds });
-    setUnavailableVariantIds([]);
-  }, [effectiveUnavailableVariantIds]);
+    dispatch({ type: "REMOVE_UNAVAILABLE", unavailableLineKeys: effectiveUnavailableLineKeys });
+    setUnavailableLineKeys([]);
+  }, [effectiveUnavailableLineKeys]);
 
   /**
    * Save a date+time slot for the order.
@@ -331,7 +337,7 @@ export function CartProvider({ children }) {
    */
   const clearCart = useCallback(() => {
     dispatch({ type: "CLEAR" });
-    setUnavailableVariantIds([]);
+    setUnavailableLineKeys([]);
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(LEGACY_STORAGE_KEY);
@@ -346,7 +352,7 @@ export function CartProvider({ children }) {
 
   const subtotal = calculateCartSubtotal(cart.items);
 
-  const hasUnavailableItems = effectiveUnavailableVariantIds.length > 0;
+  const hasUnavailableItems = effectiveUnavailableLineKeys.length > 0;
 
   // ── Drawer controls ──────────────────────────────────────────────────────
 
@@ -366,7 +372,7 @@ export function CartProvider({ children }) {
         updateQuantity,
         removeFromCart,
         removeUnavailableItems,
-        unavailableVariantIds: effectiveUnavailableVariantIds,
+        unavailableLineKeys: effectiveUnavailableLineKeys,
         hasUnavailableItems,
         syncMenuAvailability,
         setCartLocationId,

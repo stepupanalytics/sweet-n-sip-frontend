@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getStoreLocations, getStoreMenu } from "../services/menuService";
 import { useCart } from "../context/CartContext";
-import { mimaMenuCategory } from "../utils/mima-menu";
 
 const LOCATION_STORAGE_KEY = "mima_selected_location";
 const FALLBACK_STORAGE_KEY = "belqees_selected_location";
@@ -40,8 +39,8 @@ export function useMenu() {
   const [locationsLoading, setLocationsLoading] = useState(true);
   const [locationsError, setLocationsError] = useState(null);
 
-  const [categories, setCategories] = useState([mimaMenuCategory]);
-  const [activeCategoryId, setActiveCategoryId] = useState("mima-menu");
+  const [menu, setMenu] = useState(null);
+  const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -115,23 +114,20 @@ export function useMenu() {
         const data = await getStoreMenu(selectedLocation.id, i18n.language);
         if (!isMounted.current) return;
 
-        const rawCats = data?.categories || [];
-        const cats = [
-          mimaMenuCategory,
-          ...rawCats.map(cat => ({
-            ...cat,
-            items: (cat.items || []).map(item => ({
-              ...item,
-              available: item.available !== false,
-            })),
+        const cats = (data?.categories || []).map(cat => ({
+          ...cat,
+          items: (cat.items || []).map(item => ({
+            ...item,
+            available: item.available !== false,
           })),
-        ];
+        }));
+        const nextMenu = { ...data, categories: cats };
 
-        setCategories(cats);
-        syncMenuAvailabilityRef.current?.(cats);
+        setMenu(nextMenu);
+        syncMenuAvailabilityRef.current?.(nextMenu);
         setActiveCategoryId(prev => {
-          const found = cats.find(c => c.id === prev || c.handle === prev);
-          return found ? found.id || found.handle : cats[0]?.id || cats[0]?.handle || "mima-menu";
+          const found = cats.find(c => c.handle === prev);
+          return found ? found.handle : cats[0]?.handle || null;
         });
 
         if (isBackground) {
@@ -224,10 +220,14 @@ export function useMenu() {
     [locations, selectedLocation?.id, setCartLocationId]
   );
 
+  const categories = menu?.categories || [];
   const selectedCategoryTab =
-    categories.find(c => c.id === activeCategoryId || c.handle === activeCategoryId) ||
-    categories[0] ||
-    null;
+    categories.find(c => c.handle === activeCategoryId) || categories[0] || null;
+
+  // 503: the backend menu has not been imported yet
+  const menuUnavailable = Boolean(
+    !locationsError && (error?.status === 503 || error?.type === "menu_unavailable")
+  );
 
   return {
     locations,
@@ -236,12 +236,17 @@ export function useMenu() {
     locationsError,
     changeLocation,
     refreshLocations: fetchLocationsList,
+    menu,
     categories,
+    mealBuilder: menu?.meal_builder || null,
+    dietTagLegend: menu?.diet_tag_legend || null,
+    menuInfo: menu?.info || null,
     activeCategoryId,
     setActiveCategoryId,
     selectedCategoryTab,
     loading: loading || locationsLoading,
     error: error || locationsError,
+    menuUnavailable,
     reload: () => {
       if (locationsError) {
         fetchLocationsList();

@@ -1,24 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  LuX,
-  LuUtensils,
-  LuFlame,
-  LuShoppingCart,
-  LuCheck,
-  LuScale,
-  LuSalad,
-  LuInfo,
-  LuLeaf,
-  LuDrumstick,
-  LuBadgeCheck,
-  LuWheat,
-  LuWheatOff,
-  LuMilk,
-  LuEgg,
-  LuFlower2,
-} from "react-icons/lu";
-import { dietTags } from "../../utils/mima-menu";
+import { LuX, LuUtensils, LuShoppingCart, LuCheck, LuInfo, LuCircleAlert } from "react-icons/lu";
+import NutritionSummary from "../Nutrition/NutritionSummary";
+import DietTagChips from "./DietTagChips";
 
 function formatPrice(price) {
   if (price === undefined || price === null || price === "") return "";
@@ -29,23 +13,21 @@ function formatPrice(price) {
   return String(price).startsWith("€") ? String(price) : `€ ${price}`;
 }
 
-const TAG_ICONS = {
-  vegan: LuLeaf,
-  vegetarian: LuSalad,
-  meat: LuDrumstick,
-  halal: LuBadgeCheck,
-  gluten: LuWheat,
-  gluten_free: LuWheatOff,
-  dairy: LuMilk,
-  egg: LuEgg,
-  sesame: LuFlower2,
-};
-
-export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart }) {
+/**
+ * Nutrition, diet and allergen details for a single menu item.
+ * Shows per-portion nutrition; when only `nutrition_per_100` exists it is shown labelled per 100 g
+ * (never converted to a portion).
+ */
+export default function DishNutritionModal({
+  isOpen,
+  onClose,
+  item,
+  dietTagLegend = null,
+  onAdd,
+  added = false,
+  addMessage = "",
+}) {
   const { t } = useTranslation();
-  const modalRef = useRef(null);
-  const [selectedBaseId, setSelectedBaseId] = useState(null);
-  const [added, setAdded] = useState(false);
 
   // Close on Escape key
   useEffect(() => {
@@ -71,29 +53,13 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
 
   if (!isOpen || !item) return null;
 
-  const isBowl = Boolean(item?.baseOptions && item.baseOptions.length > 0);
-  const activeBaseId =
-    selectedBaseId && item?.baseOptions?.some(b => b.id === selectedBaseId)
-      ? selectedBaseId
-      : item?.baseOptions?.[0]?.id || "hummus";
-
-  const currentBaseOption = isBowl
-    ? item?.baseOptions?.find(b => b.id === activeBaseId) || item?.baseOptions?.[0] || null
-    : null;
-
-  // Active nutrition & grams (dynamically adjusted for bowl base choice if bowl)
-  const activeNutrition = currentBaseOption?.nutrition || item.nutrition || null;
-  const activeTotalGrams = currentBaseOption?.totalGrams || item.totalGrams || null;
-  const activeTags = isBowl ? currentBaseOption?.tags || [] : item.tags || [];
-
-  function handleAddDish() {
-    if (!onAddToCart || added) return;
-    onAddToCart(item, isBowl ? currentBaseOption : null);
-    setAdded(true);
-    setTimeout(() => {
-      setAdded(false);
-    }, 1200);
-  }
+  const isPer100 = !item.nutrition && Boolean(item.nutrition_per_100);
+  const nutrition = item.nutrition || item.nutrition_per_100 || null;
+  const nutritionBadge = isPer100
+    ? t("dish.per_100", { defaultValue: "per 100 g" })
+    : item.total_grams
+      ? `~${item.total_grams}g`
+      : undefined;
 
   return (
     <div
@@ -110,10 +76,7 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
       />
 
       {/* Modal Card - Mobile Bottom-Sheet friendly & Desktop centered modal */}
-      <div
-        ref={modalRef}
-        className="relative z-10 flex max-h-[92vh] sm:max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border-t sm:border border-(--color-highlight)/25 bg-(--color-background) shadow-[0_24px_50px_rgba(87,16,32,0.28)] backdrop-blur-md animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200"
-      >
+      <div className="relative z-10 flex max-h-[92vh] sm:max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border-t sm:border border-(--color-highlight)/25 bg-(--color-background) shadow-[0_24px_50px_rgba(87,16,32,0.28)] backdrop-blur-md animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200">
         {/* Mobile drag handle indicator */}
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-(--color-text-main)/20 sm:hidden" />
 
@@ -132,11 +95,7 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
           {/* Header Section */}
           <div className="flex items-start gap-2.5 sm:gap-3.5 pr-8 sm:pr-10">
             <div className="flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-(--color-highlight)/15 text-(--color-highlight)">
-              {isBowl ? (
-                <LuSalad className="h-5 w-5 sm:h-6 sm:w-6" />
-              ) : (
-                <LuUtensils className="h-5 w-5 sm:h-6 sm:w-6" />
-              )}
+              <LuUtensils className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -145,9 +104,9 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
                     {item.category}
                   </span>
                 )}
-                {(currentBaseOption?.price || item.price) && (
+                {item.price != null && (
                   <span className="text-xs sm:text-sm font-bold text-(--color-highlight)">
-                    {formatPrice(currentBaseOption?.price || item.price)}
+                    {formatPrice(item.price)}
                   </span>
                 )}
               </div>
@@ -170,131 +129,14 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
             </p>
           )}
 
-          {/* Bowl Base Selector (Only for Bowls) */}
-          {isBowl && item.baseOptions && (
-            <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/40 p-3 sm:p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-                  {t("dish.select_base", { defaultValue: "Choose Bowl Base" })}
-                </span>
-                <span className="text-[0.7rem] sm:text-xs font-medium text-(--color-text-main)/65 truncate max-w-35">
-                  {currentBaseOption?.label}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 sm:gap-2">
-                {item.baseOptions.map(base => {
-                  const isSelected = activeBaseId === base.id;
-                  return (
-                    <button
-                      key={base.id}
-                      type="button"
-                      onClick={() => setSelectedBaseId(base.id)}
-                      className={`cursor-pointer rounded-lg sm:rounded-xl px-2 py-1.5 sm:px-2.5 sm:py-2 text-[0.7rem] sm:text-xs font-semibold transition-all duration-200 text-center leading-tight active:scale-98 ${
-                        isSelected
-                          ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(87,16,32,0.22)]"
-                          : "border border-(--color-highlight)/15 bg-(--color-background)/70 text-(--color-text-main)/80 hover:border-(--color-highlight)/35 hover:bg-(--color-background)"
-                      }`}
-                    >
-                      {base.label}
-                      {base.price != null && (
-                        <span
-                          className={`mt-0.5 block text-[0.62rem] font-medium ${
-                            isSelected
-                              ? "text-(--color-background)/85"
-                              : "text-(--color-text-main)/55"
-                          }`}
-                        >
-                          {formatPrice(base.price)}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* Nutrition Highlights Grid */}
-          {activeNutrition ? (
-            <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3 sm:p-4">
-              <div className="flex items-center justify-between mb-2 sm:mb-3">
-                <div className="flex items-center gap-1 sm:gap-1.5 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-                  <LuFlame className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-                  <span>{t("dish.nutrition_facts", { defaultValue: "Nutrition & Values" })}</span>
-                </div>
-                {activeTotalGrams && (
-                  <div className="flex items-center gap-1 text-[0.7rem] sm:text-xs font-semibold text-(--color-text-main)/75">
-                    <LuScale className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-(--color-highlight)" />
-                    <span>~{activeTotalGrams}g</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Primary Macros Row */}
-              <div className="grid grid-cols-4 gap-1.5 sm:gap-2 text-center">
-                <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
-                  <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    {t("dish.calories", { defaultValue: "Calories" })}
-                  </span>
-                  <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-highlight)">
-                    {activeNutrition.calories}{" "}
-                    <span className="text-[0.55rem] sm:text-[0.65rem] font-normal">kcal</span>
-                  </span>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
-                  <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    {t("dish.protein", { defaultValue: "Protein" })}
-                  </span>
-                  <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
-                    {activeNutrition.protein}g
-                  </span>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
-                  <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    {t("dish.carbs", { defaultValue: "Carbs" })}
-                  </span>
-                  <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
-                    {activeNutrition.carbs}g
-                  </span>
-                </div>
-                <div className="rounded-lg sm:rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/60 p-1.5 sm:p-2">
-                  <span className="block text-[0.6rem] sm:text-[0.65rem] font-medium text-(--color-text-main)/60 uppercase">
-                    {t("dish.fat", { defaultValue: "Fat" })}
-                  </span>
-                  <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
-                    {activeNutrition.fat}g
-                  </span>
-                </div>
-              </div>
-
-              {/* Secondary Nutrients (2 cols on mobile, 4 on desktop for clean wrapping) */}
-              <div className="mt-1.5 sm:mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 text-center text-xs">
-                <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>{t("dish.sugar", { defaultValue: "Sugar" })}:</span>
-                  <strong className="font-semibold text-(--color-text-main)">
-                    {activeNutrition.sugar}g
-                  </strong>
-                </div>
-                <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>{t("dish.saturated_fat", { defaultValue: "Sat. Fat" })}:</span>
-                  <strong className="font-semibold text-(--color-text-main)">
-                    {activeNutrition.saturatedFat}g
-                  </strong>
-                </div>
-                <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>{t("dish.fiber", { defaultValue: "Fiber" })}:</span>
-                  <strong className="font-semibold text-(--color-text-main)">
-                    {activeNutrition.fiber}g
-                  </strong>
-                </div>
-                <div className="rounded-md sm:rounded-lg bg-(--color-background)/40 px-1.5 py-1 text-[0.68rem] sm:text-[0.7rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                  <span>{t("dish.salt", { defaultValue: "Salt" })}:</span>
-                  <strong className="font-semibold text-(--color-text-main)">
-                    {activeNutrition.salt}g
-                  </strong>
-                </div>
-              </div>
-            </div>
+          {nutrition ? (
+            <NutritionSummary
+              nutrition={nutrition}
+              title={t("dish.nutrition_facts", { defaultValue: "Nutrition & Values" })}
+              badge={nutritionBadge}
+              className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3 sm:p-4"
+            />
           ) : (
             <div className="rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/20 p-3 sm:p-4 text-center text-xs text-(--color-text-main)/70">
               <LuInfo className="mx-auto mb-1 h-4 w-4 text-(--color-highlight)/70" />
@@ -306,35 +148,16 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
             </div>
           )}
 
-          {activeTags.length > 0 && (
-            <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/25 p-3 sm:p-4">
-              <p className="mb-2 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-                {t("dish.dietary_and_allergens", {
-                  defaultValue: "Allergens & dietary",
-                })}
-              </p>
-              <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                {activeTags.map(tagId => {
-                  const meta = dietTags[tagId];
-                  if (!meta) return null;
-                  const Icon = TAG_ICONS[tagId] || LuInfo;
-                  return (
-                    <span
-                      key={tagId}
-                      className="inline-flex items-center gap-1 rounded-full border border-(--color-highlight)/20 bg-(--color-background)/80 px-2 py-1 text-[0.68rem] sm:text-xs font-semibold text-(--color-text-main)"
-                    >
-                      <Icon className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
-                      {t(`dish.tags.${tagId}`, { defaultValue: tagId.replace("_", " ") })}
-                    </span>
-                  );
-                })}
-              </div>
-              <p className="mt-2 m-0 text-[0.65rem] sm:text-[0.7rem] leading-relaxed text-(--color-text-main)/55">
-                {t("dish.tags_disclaimer", {
-                  defaultValue: "Indicative only. Ask staff if you have a severe allergy.",
-                })}
-              </p>
-            </div>
+          <DietTagChips source={item} legend={dietTagLegend} />
+
+          {addMessage && (
+            <p
+              role="alert"
+              className="m-0 flex items-start gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+            >
+              <LuCircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{addMessage}</span>
+            </p>
           )}
         </div>
 
@@ -348,11 +171,11 @@ export default function DishNutritionModal({ isOpen, onClose, item, onAddToCart 
             {t("common.close", { defaultValue: "Close" })}
           </button>
 
-          {onAddToCart && (
+          {onAdd && (
             <button
               type="button"
               disabled={added}
-              onClick={handleAddDish}
+              onClick={onAdd}
               className={`flex-1 cursor-pointer rounded-xl sm:rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold shadow-[0_6px_16px_rgba(87,16,32,0.22)] transition flex items-center justify-center gap-1.5 active:scale-98 ${
                 added
                   ? "bg-green-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.25)]"

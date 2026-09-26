@@ -489,7 +489,6 @@
     "view_nutrition": "View nutrition for {{name}}",
     "nutrition_facts": "Nutrition & Values",
     "nutrition_unavailable": "Nutrition details are not available for this dish.",
-    "select_base": "Choose Bowl Base",
     "calories": "Calories",
     "protein": "Protein",
     "carbs": "Carbs",
@@ -501,6 +500,11 @@
     "from_price": "from",
     "dietary_and_allergens": "Allergens & dietary",
     "tags_disclaimer": "Indicative only. Ask staff if you have a severe allergy.",
+    "per_100": "per 100 g",
+    "excludes_items_one": "Excludes {{count}} item without nutrition data",
+    "excludes_items_other": "Excludes {{count}} items without nutrition data",
+    "extras_not_included": "Add-ons and extra sauces are not included in nutrition.",
+    "order_nutrition": "Order Nutrition",
     "tags": {
       "vegan": "Vegan",
       "vegetarian": "Vegetarian",
@@ -513,11 +517,23 @@
       "sesame": "Sesame"
     }
   },
+  "builder": {
+    "pick_base_first": "Pick a base first.",
+    "pick_base_and_main": "Pick a base and a main to see the price and nutrition.",
+    "complete_choices": "Complete your choices to add this dish.",
+    "unavailable_choices": "Not available right now: {{names}}. Please change your choice.",
+    "pita_type": "Pita type",
+    "bowl_filling": "Bowl filling",
+    "optional": "Optional",
+    "addons": "Add-ons",
+    "sauces": "Extra sauces",
+    "in_cart": "in your cart",
+    "your_dish": "Your dish"
+  },
   "cart": {
     "title": "Your cart",
     "empty": "Your cart is empty",
     "empty_sub": "Add items from the menu to get started.",
-    "bowl_base": "Base: {{base}}",
     "per_unit": "each",
     "orderTiming": "Order Timing",
     "scheduled": "Schedule for later",
@@ -534,7 +550,10 @@
     "added": "Added!",
     "add_to_cart": "Add to cart",
     "itemUnavailable": "Some items in your cart are no longer available at this location",
-    "removeUnavailable": "Remove unavailable items"
+    "removeUnavailable": "Remove unavailable items",
+    "total_nutrition": "Total Nutrition",
+    "extra_in_build": "{{extra}} is already on your {{dish}}.",
+    "extra_is_line": "{{extra}} is already in your cart as its own item. Remove it to add it to your {{dish}}."
   },
   "location": {
     "select_location": "Select Location",
@@ -553,6 +572,9 @@
     "unavailable": "Unavailable",
     "item_unavailable": "This dish is currently unavailable",
     "remove_from_cart": "Remove from cart",
+    "being_set_up_title": "Our menu is being set up",
+    "being_set_up": "Please try again a little later.",
+    "try_again": "Try Again",
     "tabs": {
       "open_pdf": "Open PDF",
       "salads": "Salads",

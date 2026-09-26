@@ -15,7 +15,9 @@ import {
   LuCreditCard,
 } from "react-icons/lu";
 import { formatEUR } from "../../utils/slotHelper";
-import CartItemBaseSubtitle from "../Cart/CartItemName";
+import LineSelections from "../Cart/LineSelections";
+import NutritionSummary from "../Nutrition/NutritionSummary";
+import { hasBuildExtras } from "../../utils/cartLine";
 
 export default function OrderDetailsSummary({ order }) {
   const { t } = useTranslation();
@@ -286,7 +288,7 @@ export default function OrderDetailsSummary({ order }) {
                       <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
                       <span className="font-medium text-(--color-text-main)">{item.title}</span>
                     </span>
-                    <CartItemBaseSubtitle item={item} />
+                    <LineSelections item={item} />
                   </span>
                   <span className="shrink-0 font-mono font-semibold text-(--color-text-main)">
                     {formatEUR(itemTotal)}
@@ -295,6 +297,15 @@ export default function OrderDetailsSummary({ order }) {
               );
             })}
           </ul>
+
+          {/* Order nutrition saved at order time (null for orders placed before this menu) */}
+          <NutritionSummary
+            nutrition={order.nutrition || null}
+            title={t("dish.order_nutrition", { defaultValue: "Order Nutrition" })}
+            skippedCount={order.nutrition_lines_skipped || 0}
+            showExtrasNote={items.some(hasBuildExtras)}
+            className="mt-4 rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3.5"
+          />
 
           {/* Total Amount Row */}
           <div className="mt-4 flex items-center justify-between border-t border-(--color-highlight)/12 pt-4">

@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LuShoppingCart, LuCheck, LuCircleAlert, LuFlame } from "react-icons/lu";
 import DishNutritionModal from "./DishNutritionModal";
+import { formatExtraConflict } from "../../utils/mealBuilder";
 
 function formatPrice(price) {
   if (price === undefined || price === null || price === "") return "";
@@ -13,34 +14,41 @@ function formatPrice(price) {
 }
 
 /**
- * @param {{ item: object, onAddToCart?: (item: object) => void }} props
+ * A single menu item (mezze, soup, dessert, drink, add-on or sauce).
+ * @param {{
+ *   item: object,
+ *   dietTagLegend?: object | null,
+ *   onAddToCart?: (item: object) => { ok: boolean, conflict?: object },
+ * }} props
  */
-export default function MenuItemCard({ item, onAddToCart }) {
+export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart }) {
   const { t } = useTranslation();
   const isAvailable = item.available !== false;
   const [added, setAdded] = useState(false);
+  const [addMessage, setAddMessage] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const timers = useRef([]);
 
-  const isBowl = Boolean(item?.baseOptions && item.baseOptions.length > 0);
+  useEffect(() => {
+    const pending = timers.current;
+    return () => pending.forEach(clearTimeout);
+  }, []);
 
   function handleAdd() {
     if (!onAddToCart || added) return;
-    if (isBowl) {
-      setIsModalOpen(true);
+    const result = onAddToCart(item);
+    if (result?.ok === false) {
+      setAddMessage(formatExtraConflict(t, result.conflict));
+      timers.current.push(setTimeout(() => setAddMessage(""), 5000));
       return;
     }
-    onAddToCart(item);
+    setAddMessage("");
     setAdded(true);
-    setTimeout(() => setAdded(false), 1200);
+    timers.current.push(setTimeout(() => setAdded(false), 1200));
   }
 
   function displayPrice() {
-    const formatted = formatPrice(item.price);
-    if (!formatted) return "";
-    if (item.priceIsFrom || isBowl) {
-      return `${t("dish.from_price", { defaultValue: "from" })} ${formatted}`;
-    }
-    return formatted;
+    return formatPrice(item.price);
   }
 
   if (!isAvailable) {
@@ -119,6 +127,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           item={item}
+          dietTagLegend={dietTagLegend}
         />
       </>
     );
@@ -200,6 +209,16 @@ export default function MenuItemCard({ item, onAddToCart }) {
               </button>
             )}
           </div>
+
+          {addMessage && !isModalOpen && (
+            <p
+              role="alert"
+              className="m-0 mt-2 flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300"
+            >
+              <LuCircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{addMessage}</span>
+            </p>
+          )}
         </div>
       </article>
 
@@ -208,7 +227,10 @@ export default function MenuItemCard({ item, onAddToCart }) {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         item={item}
-        onAddToCart={onAddToCart}
+        dietTagLegend={dietTagLegend}
+        onAdd={onAddToCart ? handleAdd : undefined}
+        added={added}
+        addMessage={addMessage}
       />
     </>
   );

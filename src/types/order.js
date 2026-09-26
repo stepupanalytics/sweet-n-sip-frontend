@@ -25,13 +25,30 @@
  */
 
 /**
+ * @typedef {Object} StoredBuild
+ * @property {"flatbread" | "pita" | "bowl"} base_id
+ * @property {string|null} pita_variant_id
+ * @property {string|null} bowl_base_id
+ * @property {string} main_id
+ * @property {string[]} addon_ids
+ * @property {string[]} sauce_ids
+ * @property {{base: string, pita_variant: string|null, bowl_base: string|null, main: string, addons: string[], sauces: string[]}} selections - Display names
+ */
+
+/**
+ * Lines stored before the Mima menu return null for build, nutrition, total_grams and
+ * nutrition_includes_extras.
  * @typedef {Object} GuestOrderItem
  * @property {string} id
  * @property {string|null} [title]
  * @property {string|null} [variant_id]
  * @property {number} quantity
- * @property {number|null} [unit_price]
+ * @property {number|null} [unit_price] - EUR, includes extras
  * @property {number|null} [total]
+ * @property {StoredBuild|null} [build] - null for a single item
+ * @property {import("../utils/nutrition").Nutrition|null} [nutrition] - Saved at order time, extras not included
+ * @property {number|null} [total_grams]
+ * @property {boolean|null} [nutrition_includes_extras]
  */
 
 /**
@@ -53,6 +70,9 @@
  * @property {string|null} [order_notes]
  * @property {{address_1?: string|null, postal_code?: string|null, city?: string|null}|null} [shipping_address]
  * @property {GuestOrderItem[]} items
+ * @property {import("../utils/nutrition").Nutrition|null} [nutrition] - Sum of items[].nutrition * quantity
+ * @property {number} [nutrition_lines_included]
+ * @property {number} [nutrition_lines_skipped] - Lines with nutrition === null
  * @property {number|null} [total]
  * @property {string} currency_code
  * @property {string} created_at

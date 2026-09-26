@@ -8,13 +8,12 @@ import {
   LuClock3,
   LuBike,
   LuStore,
-  LuFlame,
-  LuScale,
 } from "react-icons/lu";
 import { Restaurant_Name } from "../../utils/constants";
-import { calculateCartNutrition } from "../../utils/mima-menu";
-import { getCartLineKey } from "../../utils/cartLine";
-import CartItemBaseSubtitle from "../Cart/CartItemName";
+import { sumNutrition } from "../../utils/nutrition";
+import { getCartLineKey, hasBuildExtras } from "../../utils/cartLine";
+import LineSelections from "../Cart/LineSelections";
+import NutritionSummary from "../Nutrition/NutritionSummary";
 
 export default function CheckoutOrderSummary({
   cart,
@@ -25,7 +24,7 @@ export default function CheckoutOrderSummary({
   isSubmitting,
   openCart,
   handleSubmit,
-  unavailableVariantIds = [],
+  unavailableLineKeys = [],
   hasUnavailableItems = false,
   removeUnavailableItems,
 }) {
@@ -36,8 +35,8 @@ export default function CheckoutOrderSummary({
   const isDelivery = fulfillmentType === "delivery";
 
   const cartItems = cart?.items;
-  // Total nutritional values of all items in cart (safely sums mima items, ignores items without nutrition)
-  const nutritionSummary = useMemo(() => calculateCartNutrition(cartItems || []), [cartItems]);
+  // Same rule the backend uses for the saved order, so the numbers match after step 1
+  const nutritionSummary = useMemo(() => sumNutrition(cartItems), [cartItems]);
 
   return (
     <aside className="h-fit space-y-3.5 sm:space-y-4 lg:sticky lg:top-24 xl:top-28">
@@ -107,7 +106,7 @@ export default function CheckoutOrderSummary({
         {/* Cart Items List */}
         <ul className="m-0 max-h-56 sm:max-h-64 list-none divide-y divide-(--color-highlight)/8 overflow-y-auto p-0 py-1 [scrollbar-width:thin]">
           {cart.items.map(item => {
-            const isUnavailable = unavailableVariantIds.includes(item.variant_id);
+            const isUnavailable = unavailableLineKeys.includes(getCartLineKey(item));
             return (
               <li
                 key={getCartLineKey(item)}
@@ -130,7 +129,7 @@ export default function CheckoutOrderSummary({
                       </span>
                     )}
                   </div>
-                  <CartItemBaseSubtitle item={item} />
+                  <LineSelections item={item} />
                   <p className="m-0 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
                     {formatEur(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                   </p>
@@ -143,88 +142,15 @@ export default function CheckoutOrderSummary({
           })}
         </ul>
 
-        {/* Total Cart Nutritional Values (Safe for mixed cart) */}
-        {nutritionSummary.hasData && (
-          <div className="mt-3 rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/35 p-3 sm:p-3.5">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-                <LuFlame className="h-3.5 w-3.5" />
-                <span>{t("checkout.cartNutrition", { defaultValue: "Total Nutrition" })}</span>
-              </div>
-              {nutritionSummary.totalGrams > 0 && (
-                <div className="flex items-center gap-1 text-[0.7rem] font-semibold text-(--color-text-main)/75">
-                  <LuScale className="h-3 w-3 text-(--color-highlight)" />
-                  <span>~{nutritionSummary.totalGrams}g total</span>
-                </div>
-              )}
-            </div>
-
-            {/* Primary Macros Row */}
-            <div className="grid grid-cols-4 gap-1.5 text-center">
-              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
-                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
-                  Calories
-                </span>
-                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-highlight)">
-                  {nutritionSummary.calories}{" "}
-                  <span className="text-[0.55rem] font-normal">kcal</span>
-                </span>
-              </div>
-              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
-                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
-                  Protein
-                </span>
-                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
-                  {nutritionSummary.protein}g
-                </span>
-              </div>
-              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
-                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
-                  Carbs
-                </span>
-                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
-                  {nutritionSummary.carbs}g
-                </span>
-              </div>
-              <div className="rounded-lg border border-(--color-highlight)/10 bg-(--color-background)/70 p-1.5">
-                <span className="block text-[0.6rem] font-medium text-(--color-text-main)/60 uppercase">
-                  Fat
-                </span>
-                <span className="mt-0.5 block text-xs sm:text-sm font-bold text-(--color-text-main)">
-                  {nutritionSummary.fat}g
-                </span>
-              </div>
-            </div>
-
-            {/* Secondary Nutrients Row */}
-            <div className="mt-1.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center text-xs">
-              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                <span>Sugar:</span>
-                <strong className="font-semibold text-(--color-text-main)">
-                  {nutritionSummary.sugar}g
-                </strong>
-              </div>
-              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                <span>Sat. Fat:</span>
-                <strong className="font-semibold text-(--color-text-main)">
-                  {nutritionSummary.saturatedFat}g
-                </strong>
-              </div>
-              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                <span>Fiber:</span>
-                <strong className="font-semibold text-(--color-text-main)">
-                  {nutritionSummary.fiber}g
-                </strong>
-              </div>
-              <div className="rounded-md bg-(--color-background)/45 px-1.5 py-1 text-[0.68rem] text-(--color-text-main)/75 flex items-center justify-between sm:justify-center sm:gap-1">
-                <span>Salt:</span>
-                <strong className="font-semibold text-(--color-text-main)">
-                  {nutritionSummary.salt}g
-                </strong>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Total cart nutrition: extras never counted, lines without data skipped */}
+        <NutritionSummary
+          nutrition={nutritionSummary.nutrition}
+          totalGrams={nutritionSummary.total_grams}
+          skippedCount={nutritionSummary.nutrition_lines_skipped}
+          showExtrasNote={cart.items.some(hasBuildExtras)}
+          title={t("cart.total_nutrition", { defaultValue: "Total Nutrition" })}
+          className="mt-3 rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/35 p-3 sm:p-3.5"
+        />
 
         {/* Price Breakdown */}
         <div className="mt-3.5 space-y-1.5 border-t border-(--color-highlight)/12 pt-3 text-xs sm:text-sm">
