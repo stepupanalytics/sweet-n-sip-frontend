@@ -34,17 +34,24 @@ export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart }
     return () => pending.forEach(clearTimeout);
   }, []);
 
+  /** @returns {boolean} true when the item went into the cart */
   function handleAdd() {
-    if (!onAddToCart || added) return;
+    if (!onAddToCart || added) return false;
     const result = onAddToCart(item);
     if (result?.ok === false) {
       setAddMessage(formatExtraConflict(t, result.conflict));
       timers.current.push(setTimeout(() => setAddMessage(""), 5000));
-      return;
+      return false;
     }
     setAddMessage("");
     setAdded(true);
     timers.current.push(setTimeout(() => setAdded(false), 1200));
+    return true;
+  }
+
+  // Close the modal once added; keep it open on a conflict so its message stays in view
+  function handleAddFromModal() {
+    if (handleAdd()) setIsModalOpen(false);
   }
 
   function displayPrice() {
@@ -228,7 +235,7 @@ export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart }
         onClose={() => setIsModalOpen(false)}
         item={item}
         dietTagLegend={dietTagLegend}
-        onAdd={onAddToCart ? handleAdd : undefined}
+        onAdd={onAddToCart ? handleAddFromModal : undefined}
         added={added}
         addMessage={addMessage}
       />
