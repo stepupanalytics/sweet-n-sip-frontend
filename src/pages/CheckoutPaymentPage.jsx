@@ -188,7 +188,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
   }
 
   return (
-    <main className="relative isolate min-h-[85vh] overflow-hidden bg-(--color-background) py-8 sm:py-12 md:py-14 text-(--color-text-main)">
+    <main className="relative isolate min-h-[85vh] overflow-clip bg-(--color-background) py-8 sm:py-12 md:py-14 text-(--color-text-main)">
       {/* Background Ambience */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(27,56,43,0.1),transparent_40%)]" />
@@ -197,11 +197,11 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
 
       <div className="relative mx-auto w-full max-w-6xl px-3 sm:px-6 lg:px-8">
         {/* Header Navigation */}
-        <header className="mb-5 sm:mb-6 flex items-center justify-between border-b border-(--color-highlight)/12 pb-3.5 sm:pb-4">
+        <header className="mb-5 sm:mb-6 flex items-center justify-between gap-3 border-b border-(--color-highlight)/12 pb-3.5 sm:pb-4">
           <button
             type="button"
             onClick={handleReturnHome}
-            className="flex cursor-pointer items-center gap-2 sm:gap-2.5 transition hover:opacity-90"
+            className="flex shrink-0 cursor-pointer items-center gap-2 sm:gap-2.5 transition hover:opacity-90"
             aria-label="Return to home"
           >
             <img
@@ -216,9 +216,9 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
           <button
             type="button"
             onClick={handleReturnHome}
-            className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
+            className="inline-flex min-w-0 cursor-pointer items-center gap-1 text-right text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
           >
-            <LuArrowLeft className="h-3.5 w-3.5" />
+            <LuArrowLeft className="h-3.5 w-3.5 shrink-0" />
             <span>{t("paymentStep.button", { defaultValue: "Return to Home" })}</span>
           </button>
         </header>
@@ -230,7 +230,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
             className="mb-5 sm:mb-6 flex items-start gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs sm:text-sm text-red-800 shadow-xs"
           >
             <LuCircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1 wrap-break-word">
               <strong className="font-semibold">Notice: </strong>
               <span>{apiError}</span>
             </div>
@@ -262,8 +262,9 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
         ) : (
           /* Responsive Layout: Horizontal on Tablet & Desktop (md+), Vertical on Mobile */
           <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.15fr] lg:grid-cols-[1fr_1.25fr] md:gap-6 lg:gap-8 items-start">
-            {/* Left Column: Status, Message, Actions & Security Note */}
-            <div className="flex flex-col gap-4 md:sticky md:top-24">
+            {/* Left Column: Status, Message, Actions & Security Note
+                (sticks only when the viewport is tall enough to show all of it; no navbar on checkout) */}
+            <div className="flex min-w-0 flex-col gap-4 md:top-6 md:[@media(min-height:44rem)]:sticky">
               <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
                 <PaymentHeader
                   stateType={stateType}
@@ -431,7 +432,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
             </div>
 
             {/* Right Column: Order Details Summary */}
-            <div className="w-full">
+            <div className="w-full min-w-0">
               <PaymentDetailsCard order={order} showDemoNotice={false} />
             </div>
           </div>

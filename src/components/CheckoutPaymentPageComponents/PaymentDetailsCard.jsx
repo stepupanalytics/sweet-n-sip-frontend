@@ -56,14 +56,14 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
 
   return (
     <div className="w-full text-left">
-      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
-        {/* Header Grid: Order Ref, Fulfillment, Time */}
-        <div className="grid grid-cols-1 gap-3.5 border-b border-(--color-highlight)/10 pb-4 sm:grid-cols-[0.9fr_1.1fr_1.5fr] sm:gap-4 sm:pb-5">
+      <div className="@container rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
+        {/* Header Grid: Order Ref, Fulfillment, Time (columns follow the card width, not the viewport) */}
+        <div className="grid grid-cols-1 gap-3.5 border-b border-(--color-highlight)/10 pb-4 @xs:grid-cols-2 @lg:grid-cols-[0.9fr_1.1fr_1.5fr] sm:gap-4 sm:pb-5">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
               {t("paymentStep.orderReference", { defaultValue: "Order Reference" })}
             </span>
-            <p className="m-0 mt-1 font-mono text-base font-bold text-(--color-highlight)">
+            <p className="m-0 mt-1 font-mono text-base font-bold text-(--color-highlight) wrap-anywhere">
               #{displayId}
             </p>
           </div>
@@ -86,7 +86,7 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
             </p>
           </div>
 
-          <div>
+          <div className="@xs:col-span-2 @lg:col-span-1">
             <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
               {t("paymentStep.requestedTime", { defaultValue: "Requested Time" })}
             </span>
@@ -111,18 +111,24 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
             </span>
             <div className="mt-1 space-y-1 text-xs sm:text-sm">
               {(customerName || customerPhone) && (
-                <p className="m-0 flex items-center gap-1.5 font-medium text-(--color-text-main)">
-                  <LuUser className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
-                  <span>{[customerName, customerPhone].filter(Boolean).join(" • ")}</span>
+                <p className="m-0 flex items-start gap-1.5 font-medium text-(--color-text-main)">
+                  <LuUser className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
+                  <span className="min-w-0 wrap-break-word">
+                    {[customerName, customerPhone].filter(Boolean).join(" • ")}
+                  </span>
                 </p>
               )}
               {customerEmail && (
-                <p className="m-0 pl-5 text-xs text-(--color-text-main)/75">{customerEmail}</p>
+                <p className="m-0 pl-5 text-xs text-(--color-text-main)/75 wrap-anywhere">
+                  {customerEmail}
+                </p>
               )}
               {isDelivery && (addressLine || postalCode) && (
-                <p className="m-0 flex items-center gap-1.5 text-xs text-(--color-text-main)/75">
-                  <LuMapPin className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
-                  <span>{[addressLine, postalCode].filter(Boolean).join(", ")}</span>
+                <p className="m-0 flex items-start gap-1.5 text-xs text-(--color-text-main)/75">
+                  <LuMapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
+                  <span className="min-w-0 wrap-break-word">
+                    {[addressLine, postalCode].filter(Boolean).join(", ")}
+                  </span>
                 </p>
               )}
             </div>
@@ -150,9 +156,9 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
                 return (
                   <li
                     key={item.id || item.variant_id || idx}
-                    className="flex items-center justify-between text-xs sm:text-sm"
+                    className="flex items-start justify-between gap-3 text-xs sm:text-sm"
                   >
-                    <span className="min-w-0 truncate pr-3">
+                    <span className="min-w-0 flex-1 wrap-break-word">
                       <span className="block">
                         <strong className="text-(--color-highlight)">{item.quantity}x</strong>{" "}
                         {item.title}

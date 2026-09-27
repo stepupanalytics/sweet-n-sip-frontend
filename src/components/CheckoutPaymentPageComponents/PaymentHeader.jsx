@@ -78,12 +78,12 @@ export default function PaymentHeader({
       </div>
 
       <p
-        className={`inline-flex items-center gap-1.5 rounded-full border px-3 sm:px-4 py-0.5 sm:py-1 text-xs font-bold uppercase tracking-wider ${badgeColor}`}
+        className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 sm:px-4 py-0.5 sm:py-1 text-xs leading-snug font-bold uppercase tracking-wider ${badgeColor}`}
       >
         {badgeText}
       </p>
 
-      <h1 className="mt-3 sm:mt-4 text-xl font-bold tracking-tight text-(--color-text-main) sm:text-2xl md:text-3xl lg:text-3xl">
+      <h1 className="mt-3 sm:mt-4 text-xl font-bold tracking-tight text-balance text-(--color-text-main) sm:text-2xl lg:text-3xl">
         {title}
       </h1>
 

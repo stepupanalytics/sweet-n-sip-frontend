@@ -11,5 +11,9 @@ export default function LineSelections({
   const parts = getSelectionsParts(item);
   if (!parts.length) return null;
 
-  return <span className={className}>{parts.join(" · ")}</span>;
+  // Non-breaking spaces keep "+" with its name and "·" with the choice before it,
+  // so long lists wrap only between choices
+  const text = parts.map(part => part.replace(/^\+ /, "+ ")).join(" · ");
+
+  return <span className={className}>{text}</span>;
 }
