@@ -177,6 +177,16 @@ export default function MealBuilder({ menu, dietTagLegend = null, cartItems, onA
     setAdded(false);
   }
 
+  /** Back to a fresh builder, ready for the next dish. */
+  function resetSelections() {
+    setBaseId(null);
+    setMainId(null);
+    setPitaVariantId(null);
+    setBowlBaseId(null);
+    setAddonIds([]);
+    setSauceIds([]);
+  }
+
   function selectBase(nextBaseId) {
     setBaseId(nextBaseId);
     setPitaVariantId(null);
@@ -208,6 +218,7 @@ export default function MealBuilder({ menu, dietTagLegend = null, cartItems, onA
       setConflictMessage(formatExtraConflict(t, result.conflict));
       return;
     }
+    resetSelections();
     setConflictMessage("");
     setAdded(true);
     clearTimeout(addedTimer.current);
