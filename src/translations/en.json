@@ -302,7 +302,8 @@
       "email": "Email",
       "phone": "Phone"
     },
-    "mapTitle": "Mima Restaurant location map"
+    "mapTitle": "Mima Restaurant location map",
+    "directions": "Directions"
   },
   "reservationSection": {
     "eyebrow": "Table Booking",

@@ -302,7 +302,8 @@
       "email": "E-mail",
       "phone": "Telefoon"
     },
-    "mapTitle": "Locatiekaart van Mima Restaurant"
+    "mapTitle": "Locatiekaart van Mima Restaurant",
+    "directions": "Route"
   },
   "reservationSection": {
     "eyebrow": "Tafelreservering",

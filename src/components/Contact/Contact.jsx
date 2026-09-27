@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { LuArrowUpRight, LuClock, LuMail, LuMapPin, LuPhone, LuSparkles } from "react-icons/lu";
-import { useTranslation } from "react-i18next";
+import LocationsMap from "./LocationsMap";
 import {
   Mima_Locations,
   Restaurant_Email,
@@ -8,54 +8,48 @@ import {
   Restaurant_Name,
 } from "../../utils/constants";
 
-const locationCardDetails = [
-  {
-    id: "west",
+// Card-only presentation details; address, phone, maps link and coords come from the official Mima_Locations
+const locationCardExtras = {
+  west: {
     name: "Mima | West",
-    address: "Jan Pieter Heijestraat 180",
-    postalCode: "1054 MN Amsterdam",
-    phone: "+31 20 237 3630",
     phoneClean: "+3120 2373630",
     email: "info@mimafood.nl",
-    mapsUrl: "https://maps.google.com/?q=Mima+West+Amsterdam",
     image: "/mima-images/642d264a6731c4ca7f3ae838_Mima-080_websafe.jpg",
     vibeTag: "West • Oud-West",
     hours: "Monday - Sunday\n11.30 - 21.30",
     highlight: "Daily Fresh Mezze & Sunlit Tables",
   },
-  {
-    id: "depijp",
+  depijp: {
     name: "Mima | De Pijp",
-    address: "Ceintuurbaan 326",
-    postalCode: "1075 GM Amsterdam",
-    phone: "+31 20 223 6980",
     phoneClean: "+3120 2236980",
     email: "info@mimafood.nl",
-    mapsUrl: "https://maps.google.com/?q=Mima+De+Pijp+Amsterdam",
     image: "/mima-images/0e8f477e8f858732b95bd74b5e07a538.jpeg",
     vibeTag: "De Pijp Quarter",
     hours: "Monday - Sunday\n11.30 - 21.30",
     highlight: "Warm Ambient Dining Room",
   },
-  {
-    id: "zuidas",
+  zuidas: {
     name: "Mima | Zuidas",
-    address: "Arnold Schönberglaan 7",
-    postalCode: "1082 MJ Amsterdam",
-    phone: "+31 20 261 4879",
     phoneClean: "+3120 2614879",
     email: "info@mimafood.nl",
-    mapsUrl: "https://maps.google.com/?q=Mima+Zuidas+Amsterdam",
     image: "/mima-images/642d228011e38eaf826968a2_Mima-308_websafe_crop-p-1080.jpg",
     vibeTag: "Financial Mile",
     hours: "Monday - Sunday\n11.30 - 21.30",
     highlight: "Quick Fresh Feasts & Express Lunch",
   },
-];
+};
+
+const locationCardDetails = Mima_Locations.map(loc => ({ ...loc, ...locationCardExtras[loc.id] }));
 
 export default function Contact() {
-  const { t } = useTranslation();
   const [activeLocationIndex, setActiveLocationIndex] = useState(0);
+  // Bumped on every card/pin click so the map re-focuses even when the same location is picked again
+  const [mapFocusRequest, setMapFocusRequest] = useState(0);
+
+  const selectLocation = index => {
+    setActiveLocationIndex(index);
+    setMapFocusRequest(count => count + 1);
+  };
 
   return (
     <section
@@ -83,7 +77,7 @@ export default function Contact() {
             return (
               <div
                 key={loc.id}
-                onClick={() => setActiveLocationIndex(index)}
+                onClick={() => selectLocation(index)}
                 className={`group cursor-pointer overflow-hidden rounded-3xl border bg-white shadow-sm transition-all duration-500 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between ${
                   isSelected ? "border-[#1b382b]/40 ring-2 ring-[#c96d53]" : "border-[#1b382b]/10"
                 }`}
@@ -140,13 +134,11 @@ export default function Contact() {
 
         {/* Amsterdam Interactive Map Container */}
         <div className="mt-8 sm:mt-12 overflow-hidden rounded-3xl border border-[#1b382b]/10 bg-white shadow-md p-2">
-          <iframe
-            title={t("contactSection.mapTitle", { defaultValue: "Mima Restaurant location map" })}
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d38978.43555231718!2d4.850406856037041!3d52.35515234988451!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c609e2cb039d99%3A0x6b82531e217596ad!2sMima!5e0!3m2!1sen!2snl!4v1710000000000!5m2!1sen!2snl"
-            className="h-64 sm:h-80 w-full rounded-2xl border-0"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            allowFullScreen
+          <LocationsMap
+            locations={locationCardDetails}
+            activeIndex={activeLocationIndex}
+            focusRequest={mapFocusRequest}
+            onSelect={selectLocation}
           />
         </div>
       </div>
