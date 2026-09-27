@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Restaurant_Name } from "../../utils/constants";
 import { useMenu } from "../../hooks/useMenu";
 import { useCart } from "../../context/CartContext";
-import { BUILD_CATEGORY_HANDLE, formatCategoryName } from "../../utils/mealBuilder";
+import { formatCategoryName, isBuildCategory } from "../../utils/mealBuilder";
 import MenuItemCard from "./MenuItemCard";
 import MealBuilder from "./MealBuilder";
 import MenuSkeleton from "./MenuSkeleton";
@@ -76,7 +76,7 @@ export default function Menu() {
     });
   }
 
-  const isBuildTab = selectedCategoryTab?.handle === BUILD_CATEGORY_HANDLE;
+  const isBuildTab = isBuildCategory(selectedCategoryTab);
 
   return (
     <section

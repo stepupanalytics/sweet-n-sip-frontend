@@ -39,7 +39,7 @@ export async function fetchLocations() {
 /**
  * @typedef {Object} StoreMenuCategory
  * @property {string} id
- * @property {"build-your-own"|"mezzes"|"soup"|"desserts"|"drinks"|"add-ons"} handle - Use for logic
+ * @property {"build-your-meal"|"mezzes"|"soup"|"desserts"|"drinks"|"add-ons"} handle - Use for logic
  * @property {string} name - Display only
  * @property {StoreMenuItem[]} items
  */

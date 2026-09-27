@@ -3,7 +3,12 @@
  * prices, nutrition and availability always come from the backend.
  */
 
-export const BUILD_CATEGORY_HANDLE = "build-your-own";
+/** Backend handles for the build category ("build-your-own" on older menu imports). */
+const BUILD_CATEGORY_HANDLES = ["build-your-meal", "build-your-own"];
+
+export function isBuildCategory(category) {
+  return BUILD_CATEGORY_HANDLES.includes(category?.handle);
+}
 
 /** A missing `available` flag means available. */
 export function isAvailable(choice) {
@@ -17,7 +22,7 @@ export function formatCategoryName(name) {
 }
 
 export function getBuildCategory(categories) {
-  return (categories || []).find(c => c.handle === BUILD_CATEGORY_HANDLE) || null;
+  return (categories || []).find(isBuildCategory) || null;
 }
 
 /** The finished dish product for `main.composed[base].id`: its id/variant_id go to checkout. */

@@ -17,7 +17,7 @@ import apiClient from "./apiClient";
  * @param {string} payload.requested_date - Date in Europe/Amsterdam (YYYY-MM-DD)
  * @param {string} payload.requested_time - 15-min interval time between 11:30 and 21:30 (HH:mm)
  * @param {Array<{product_id: string, variant_id: string, quantity: number, build?: {base_id: "flatbread"|"pita"|"bowl", pita_variant_id?: string, bowl_base_id?: string, main_id: string, addon_ids?: string[], sauce_ids?: string[]}}>} payload.items
- *   Never send prices. `build` is required on build-your-own products and forbidden on every other
+ *   Never send prices. `build` is required on build-your-meal products and forbidden on every other
  *   product; omit `pita_variant_id` / `bowl_base_id` when they don't apply (null fails validation).
  * @returns {Promise<{
  *   order: any,

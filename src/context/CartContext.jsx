@@ -11,9 +11,9 @@ import {
 import { calculateCartSubtotal, deriveOrderKind, getInitialSlotState } from "../utils/slotHelper";
 import { getCartLineKey } from "../utils/cartLine";
 import {
-  BUILD_CATEGORY_HANDLE,
   getExtraConflict,
   isAvailable,
+  isBuildCategory,
   normalizeBuild,
   resolveBuild,
 } from "../utils/mealBuilder";
@@ -211,7 +211,7 @@ export function CartProvider({ children }) {
 
   /**
    * Sync cart items with the latest menu availability for the selected location.
-   * A line is unavailable when its product is missing or unavailable, when a build-your-own
+   * A line is unavailable when its product is missing or unavailable, when a build-your-meal
    * dish has no build (saved before the builder), or when any build choice is unavailable.
    * @param {{ categories?: Array<object>, meal_builder?: object | null }} menu - GET /store/menu response
    */
@@ -221,7 +221,7 @@ export function CartProvider({ children }) {
     const menuItemsMap = new Map();
     menu.categories.forEach(cat => {
       (cat.items || []).forEach(item => {
-        const entry = { item, isBuildDish: cat.handle === BUILD_CATEGORY_HANDLE };
+        const entry = { item, isBuildDish: isBuildCategory(cat) };
         if (item.variant_id) menuItemsMap.set(item.variant_id, entry);
         if (item.id) menuItemsMap.set(item.id, entry);
       });
