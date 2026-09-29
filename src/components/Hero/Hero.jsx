@@ -137,7 +137,7 @@ export default function Hero({ navigateToSection }) {
             </span>
 
             {/* Quirky Instagram Sub-Badge */}
-            <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#f2d5bb]/70 border border-[#c96d53]/25 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[11px] font-bold tracking-[0.1em] sm:tracking-[0.12em] uppercase text-[#19201c]">
+            <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-[#f2d5bb]/70 border border-[#c96d53]/25 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[11px] font-bold tracking-widest sm:tracking-[0.12em] uppercase text-[#19201c]">
               <span className="text-[#c96d53]">🚲</span>{" "}
               {t("hero.badges.hungryHumans", { defaultValue: "Made for Hungry Humans" })}
             </span>
@@ -152,7 +152,7 @@ export default function Hero({ navigateToSection }) {
           {/* Social Proof Pill (Right Header) */}
           <div className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-[#1b382b]/15 bg-white/80 px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-medium text-[#19201c]/80 backdrop-blur-xs">
             <div className="flex items-center text-[#cd792d]">
-              <LuStar size={11} className="fill-[#cd792d] sm:w-[13px] sm:h-[13px]" />
+              <LuStar size={11} className="fill-[#cd792d] sm:w-3.25 sm:h-3.25" />
               <span className="ml-1 font-bold text-[#1b382b]">
                 {t("hero.socialProof.rating", { defaultValue: "4.9" })}
               </span>
@@ -189,31 +189,19 @@ export default function Hero({ navigateToSection }) {
               </span>
             </div>
 
-            {/* Monumental Editorial Headline - 1 line titleLine1, 2 lines titleLine2, 1 line titleLine3 */}
-            <div className="overflow-hidden min-h-[135px] xs:min-h-[155px] sm:min-h-[210px] md:min-h-[240px] lg:min-h-[270px] flex flex-col justify-center">
+            {/* Monumental Editorial Headline - titlePre wraps freely, titlePost stays single line */}
+            <div className="overflow-hidden min-h-33.75 xs:min-h-[155px] sm:min-h-52.5 md:min-h-60 lg:min-h-67.5 flex flex-col justify-center">
               <h1
                 key={`hero-title-${activeSlideIndex}`}
                 className="font-editorial text-[1.85rem] xs:text-[2.25rem] sm:text-[2.8rem] md:text-[3.3rem] lg:text-[3.7rem] xl:text-[4.1rem] font-light tracking-tight leading-[0.98] sm:leading-[0.95] text-[#1b382b] transition-all duration-700 ease-out"
               >
-                {/* Title Line 1: Single line */}
-                <span className="block font-medium sm:whitespace-nowrap">
-                  {currentSlide.titleLine1}
-                </span>
+                {/* Title Pre: Wraps naturally */}
+                <span className="block font-medium">{currentSlide.titlePre}</span>
 
-                {/* Title Line 2: Exactly TWO lines */}
-                <span className="block italic text-[#c96d53] font-light mt-0.5 sm:mt-1 sm:whitespace-nowrap">
-                  {currentSlide.titleLine2A || currentSlide.titleLine2}
-                </span>
-                {currentSlide.titleLine2B && (
-                  <span className="block italic text-[#c96d53] font-light mt-0.5 sm:mt-1 sm:whitespace-nowrap">
-                    {currentSlide.titleLine2B}
-                  </span>
-                )}
-
-                {/* Title Line 3: Single line */}
-                {currentSlide.titleLine3 && (
+                {/* Title Post: Single line */}
+                {currentSlide.titlePost && (
                   <span className="block font-normal text-xs xs:text-sm sm:text-lg md:text-xl lg:text-[1.6rem] text-[#19201c]/90 mt-1 sm:mt-1.5 tracking-normal font-sans-clean sm:whitespace-nowrap">
-                    {currentSlide.titleLine3}
+                    {currentSlide.titlePost}
                   </span>
                 )}
               </h1>
@@ -222,7 +210,7 @@ export default function Hero({ navigateToSection }) {
             {/* Narrative Paragraph - Stable height container */}
             <p
               key={`hero-desc-${activeSlideIndex}`}
-              className="mt-2.5 sm:mt-4 max-w-xl text-xs sm:text-base md:text-lg leading-relaxed text-[#19201c]/80 font-normal transition-opacity duration-700 min-h-[44px] sm:min-h-[64px] flex items-center"
+              className="mt-2.5 sm:mt-4 max-w-xl text-xs sm:text-base md:text-lg leading-relaxed text-[#19201c]/80 font-normal transition-opacity duration-700 min-h-11 sm:min-h-16 flex items-center"
             >
               {currentSlide.description}
             </p>
@@ -231,7 +219,7 @@ export default function Hero({ navigateToSection }) {
             <div className="mt-4 sm:mt-7">
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
                 <p className="text-[9px] sm:text-[11px] font-bold uppercase tracking-[0.16em] sm:tracking-[0.2em] text-[#1b382b]/60 flex items-center gap-1.5">
-                  <LuMapPin size={11} className="text-[#c96d53] sm:w-[12px] sm:h-[12px]" />
+                  <LuMapPin size={11} className="text-[#c96d53] sm:w-3 sm:h-3" />
                   {t("hero.locationSelector.title", { defaultValue: "Pick Your Amsterdam Spot:" })}
                 </p>
                 <span className="text-[9px] sm:text-[10px] uppercase font-mono font-bold text-[#1b382b]/50">
@@ -251,9 +239,9 @@ export default function Hero({ navigateToSection }) {
                       key={`loc-pill-${loc.id}`}
                       type="button"
                       onClick={() => handleLocationSelect(idx)}
-                      className={`group cursor-pointer relative flex items-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 text-[11px] sm:text-xs font-semibold tracking-[0.06em] sm:tracking-[0.1em] uppercase transition-all duration-300 ${
+                      className={`group cursor-pointer relative flex items-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl px-2.5 py-1.5 sm:px-4 sm:py-2.5 text-[11px] sm:text-xs font-semibold tracking-[0.06em] sm:tracking-widest uppercase transition-all duration-300 ${
                         isActive
-                          ? "bg-[#1b382b] text-[#f7f3ec] shadow-sm sm:shadow-md -translate-y-0.5 rotate-[-1deg] border border-[#1b382b]"
+                          ? "bg-[#1b382b] text-[#f7f3ec] shadow-sm sm:shadow-md -translate-y-0.5 -rotate-1 border border-[#1b382b]"
                           : "border border-[#1b382b]/15 bg-white/85 text-[#1b382b] hover:bg-white hover:border-[#1b382b]/40 hover:-translate-y-0.5"
                       }`}
                     >
@@ -291,11 +279,11 @@ export default function Hero({ navigateToSection }) {
                 onClick={handleSectionNavigate("menu")}
                 className="group relative inline-flex items-center justify-center gap-2 sm:gap-2.5 rounded-full bg-[#1b382b] px-5 py-3 sm:px-8 sm:py-4 text-xs sm:text-sm font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#f7f3ec] shadow-[0_8px_20px_rgba(27,56,43,0.2)] sm:shadow-[0_10px_25px_rgba(27,56,43,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#234736] hover:shadow-[0_14px_30px_rgba(27,56,43,0.3)] active:translate-y-0"
               >
-                <LuUtensils size={13} className="text-[#f2d5bb] sm:w-[15px] sm:h-[15px]" />
+                <LuUtensils size={13} className="text-[#f2d5bb] sm:w-3.75 sm:h-3.75" />
                 <span>{t("hero.primaryCta", { defaultValue: "Get Your Mima" })}</span>
                 <LuArrowRight
                   size={13}
-                  className="transition-transform duration-300 group-hover:translate-x-1.5 text-[#f2d5bb] sm:w-[15px] sm:h-[15px]"
+                  className="transition-transform duration-300 group-hover:translate-x-1.5 text-[#f2d5bb] sm:w-3.75 sm:h-3.75"
                 />
               </a>
 
@@ -305,7 +293,7 @@ export default function Hero({ navigateToSection }) {
                 onClick={handleSectionNavigate("about")}
                 className="group inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full border border-[#1b382b]/25 bg-white/70 px-4.5 py-3 sm:px-7 sm:py-4 text-xs sm:text-sm font-bold uppercase tracking-[0.12em] sm:tracking-[0.16em] text-[#1b382b] backdrop-blur-xs transition-all duration-300 hover:border-[#1b382b]/60 hover:bg-white hover:-translate-y-0.5"
               >
-                <LuSparkles size={12} className="text-[#c96d53] sm:w-[14px] sm:h-[14px]" />
+                <LuSparkles size={12} className="text-[#c96d53] sm:w-3.5 sm:h-3.5" />
                 <span>{t("hero.secondaryCta", { defaultValue: "Our Story" })}</span>
               </a>
             </div>
@@ -313,10 +301,7 @@ export default function Hero({ navigateToSection }) {
             {/* Social Proof Hallmarks / Micro-Annotations */}
             <div className="mt-4 sm:mt-7 pt-3 sm:pt-5 border-t border-[#1b382b]/10 flex flex-wrap items-center gap-2 sm:gap-4 text-[10px] sm:text-xs text-[#19201c]/75">
               <div className="inline-flex items-center gap-1.5 font-bold text-[#1b382b]">
-                <LuHeart
-                  size={11}
-                  className="text-[#c96d53] fill-[#c96d53] sm:w-[13px] sm:h-[13px]"
-                />
+                <LuHeart size={11} className="text-[#c96d53] fill-[#c96d53] sm:w-3.25 sm:h-3.25" />
                 <span>{t("hero.hallmarks.tahini", { defaultValue: "Stone-ground tahini" })}</span>
               </div>
               <span className="text-[#1b382b]/20">•</span>
@@ -333,9 +318,9 @@ export default function Hero({ navigateToSection }) {
           {/* RIGHT COLUMN: The Instagram Editorial Collage (People + Food + Movement) */}
           <div className="lg:col-span-6 xl:col-span-6 flex items-center justify-center relative pt-2 pb-2 sm:py-6">
             {/* Collage Canvas Container with Controlled Asymmetry */}
-            <div className="relative w-full max-w-[340px] xs:max-w-[400px] sm:max-w-[540px] aspect-[4/4.4] sm:aspect-[4/4.5] flex items-center justify-center">
+            <div className="relative w-full max-w-85 xs:max-w-[400px] sm:max-w-135 aspect-[4/4.4] sm:aspect-4/4.5 flex items-center justify-center">
               {/* 1. Main Organic Photo / Video Card (Human Energy & Vibrant Food) */}
-              <div className="relative w-[90%] sm:w-[86%] h-[92%] rounded-3xl sm:rounded-[3rem] overflow-hidden bg-[#1b382b] shadow-[0_16px_40px_rgba(27,56,43,0.18)] sm:shadow-[0_20px_50px_rgba(27,56,43,0.18)] border-3 sm:border-[6px] border-white transition-transform duration-700 hover:scale-[1.01] rotate-[-1deg]">
+              <div className="relative w-[90%] sm:w-[86%] h-[92%] rounded-3xl sm:rounded-[3rem] overflow-hidden bg-[#1b382b] shadow-[0_16px_40px_rgba(27,56,43,0.18)] sm:shadow-[0_20px_50px_rgba(27,56,43,0.18)] border-3 sm:border-[6px] border-white transition-transform duration-700 hover:scale-[1.01] -rotate-1">
                 {/* Visual Media Slides with smooth crossfade & gentle scale */}
                 {slides.map((slide, index) => {
                   const isActive = activeSlideIndex === index;
@@ -373,7 +358,7 @@ export default function Hero({ navigateToSection }) {
                       )}
 
                       {/* Subtle warm photo gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1b382b]/85 via-black/10 to-transparent" />
+                      <div className="absolute inset-0 bg-linear-to-t from-[#1b382b]/85 via-black/10 to-transparent" />
                     </div>
                   );
                 })}
@@ -404,9 +389,9 @@ export default function Hero({ navigateToSection }) {
                       className="cursor-pointer flex h-6 w-6 sm:h-7 sm:w-7 items-center justify-center rounded-full bg-black/40 text-white/90 backdrop-blur-md border border-white/20 hover:bg-black/60 transition-colors"
                     >
                       {isVideoPlaying ? (
-                        <LuPause size={10} className="sm:w-[12px] sm:h-[12px]" />
+                        <LuPause size={10} className="sm:w-3 sm:h-3" />
                       ) : (
-                        <LuPlay size={10} className="ml-0.5 sm:w-[12px] sm:h-[12px]" />
+                        <LuPlay size={10} className="ml-0.5 sm:w-3 sm:h-3" />
                       )}
                     </button>
                   )}
@@ -425,10 +410,7 @@ export default function Hero({ navigateToSection }) {
                         </span>
                       </div>
                       <div className="flex items-center gap-1 text-[11px] sm:text-xs font-bold text-[#1b382b] mt-0.5">
-                        <LuMapPin
-                          size={11}
-                          className="text-[#c96d53] shrink-0 sm:w-[12px] sm:h-[12px]"
-                        />
+                        <LuMapPin size={11} className="text-[#c96d53] shrink-0 sm:w-3 sm:h-3" />
                         <span className="truncate">{currentSlide.street}</span>
                       </div>
                     </div>
@@ -443,7 +425,7 @@ export default function Hero({ navigateToSection }) {
                         })}
                         className="cursor-pointer h-6 w-6 sm:h-8 sm:w-8 rounded-full bg-[#1b382b]/10 flex items-center justify-center text-[#1b382b] transition-all hover:bg-[#1b382b] hover:text-[#f7f3ec] active:scale-95"
                       >
-                        <LuChevronLeft size={13} className="sm:w-[16px] sm:h-[16px]" />
+                        <LuChevronLeft size={13} className="sm:w-4 sm:h-4" />
                       </button>
                       <button
                         type="button"
@@ -451,7 +433,7 @@ export default function Hero({ navigateToSection }) {
                         aria-label={t("hero.controls.nextSlide", { defaultValue: "Next slide" })}
                         className="cursor-pointer h-6 w-6 sm:h-8 sm:w-8 rounded-full bg-[#1b382b]/10 flex items-center justify-center text-[#1b382b] transition-all hover:bg-[#1b382b] hover:text-[#f7f3ec] active:scale-95"
                       >
-                        <LuChevronRight size={13} className="sm:w-[16px] sm:h-[16px]" />
+                        <LuChevronRight size={13} className="sm:w-4 sm:h-4" />
                       </button>
                     </div>
                   </div>
@@ -483,12 +465,12 @@ export default function Hero({ navigateToSection }) {
               </div>
 
               {/* 2. Secondary Overlapping Polaroid / Sticker Card (Instagram Editorial Detail) */}
-              <div className="absolute -bottom-2 -right-1 xs:-bottom-3 xs:-right-2 sm:-bottom-4 sm:-right-4 w-28 xs:w-34 sm:w-48 bg-white p-1.5 xs:p-2 sm:p-3 rounded-xl sm:rounded-2xl shadow-[0_12px_28px_rgba(27,56,43,0.18)] sm:shadow-[0_16px_35px_rgba(27,56,43,0.2)] border sm:border-2 border-[#1b382b]/10 rotate-[3deg] sm:rotate-[4.5deg] transition-all duration-500 hover:rotate-1 hover:scale-105 z-20">
+              <div className="absolute -bottom-2 -right-1 xs:-bottom-3 xs:-right-2 sm:-bottom-4 sm:-right-4 w-28 xs:w-34 sm:w-48 bg-white p-1.5 xs:p-2 sm:p-3 rounded-xl sm:rounded-2xl shadow-[0_12px_28px_rgba(27,56,43,0.18)] sm:shadow-[0_16px_35px_rgba(27,56,43,0.2)] border sm:border-2 border-[#1b382b]/10 rotate-3 sm:rotate-[4.5deg] transition-all duration-500 hover:rotate-1 hover:scale-105 z-20">
                 {/* Visual Tape Effect */}
-                <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-8 sm:w-12 h-2.5 sm:h-4 bg-[#f2d5bb]/85 border border-black/5 rotate-[-2deg] rounded-xs shadow-2xs pointer-events-none" />
+                <div className="absolute -top-2 sm:-top-2.5 left-1/2 -translate-x-1/2 w-8 sm:w-12 h-2.5 sm:h-4 bg-[#f2d5bb]/85 border border-black/5 -rotate-2 rounded-xs shadow-2xs pointer-events-none" />
 
                 {/* Polaroid Image */}
-                <div className="w-full aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden bg-[#1b382b]/10 relative">
+                <div className="w-full aspect-4/3 rounded-lg sm:rounded-xl overflow-hidden bg-[#1b382b]/10 relative">
                   {slides.map((slide, index) => (
                     <img
                       key={`polaroid-img-${index}`}
@@ -526,8 +508,8 @@ export default function Hero({ navigateToSection }) {
               </div>
 
               {/* 3. Floating Sticker Badge (Top Left Corner of Collage) */}
-              <div className="absolute -top-2 -left-1 sm:-top-4 sm:-left-3 bg-[#f2d5bb] text-[#19201c] px-2.5 py-1 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg border border-[#c96d53]/30 rotate-[-6deg] sm:rotate-[-7deg] transition-transform duration-300 hover:rotate-0 hover:scale-105 z-20">
-                <div className="flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-[11px] font-extrabold uppercase tracking-[0.1em] sm:tracking-[0.14em]">
+              <div className="absolute -top-2 -left-1 sm:-top-4 sm:-left-3 bg-[#f2d5bb] text-[#19201c] px-2.5 py-1 sm:px-3.5 sm:py-2 rounded-xl sm:rounded-2xl shadow-md sm:shadow-lg border border-[#c96d53]/30 -rotate-6 sm:rotate-[-7deg] transition-transform duration-300 hover:rotate-0 hover:scale-105 z-20">
+                <div className="flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-[11px] font-extrabold uppercase tracking-widest sm:tracking-[0.14em]">
                   <span className="text-[#c96d53]">✦</span>
                   <span>{currentSlide.stickerNote}</span>
                 </div>

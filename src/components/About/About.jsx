@@ -110,7 +110,7 @@ export default function About() {
     >
       {/* Background Oversized Faint Watermark & Tile Doodles */}
       <div
-        className="pointer-events-none absolute top-1/4 -right-20 select-none font-editorial text-[7rem] sm:text-[14rem] lg:text-[20rem] font-bold uppercase leading-none text-[#1b382b]/[0.03] rotate-6 z-0"
+        className="pointer-events-none absolute top-1/4 -right-20 select-none font-editorial text-[7rem] sm:text-[14rem] lg:text-[20rem] font-bold uppercase leading-none text-[#1b382b]/3 rotate-6 z-0"
         aria-hidden="true"
       >
         amsterdam
@@ -125,7 +125,7 @@ export default function About() {
           <div className="lg:col-span-7 flex flex-col justify-center">
             {/* Playful Eyebrow Pill */}
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-[#1b382b]/20 bg-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#1b382b] shadow-2xs rotate-[-1deg]">
+              <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full border border-[#1b382b]/20 bg-white px-2.5 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.18em] text-[#1b382b] shadow-2xs -rotate-1">
                 <LuSparkles size={11} className="text-[#c96d53] shrink-0" />
                 {t("about.eyebrow", { defaultValue: "Our Story" })} • {Restaurant_Name}
               </span>
@@ -136,9 +136,10 @@ export default function About() {
 
             {/* Monumental Headline */}
             <h2 className="mt-3 sm:mt-4 font-editorial text-2xl xs:text-3xl sm:text-5xl lg:text-[3.6rem] font-light leading-[1.08] sm:leading-[1.04] tracking-tight text-[#1b382b]">
-              <span>{t("about.headingLine1", { defaultValue: "From Late Night Shifts to" })}</span>
-              <span className="block italic text-[#c96d53] font-light mt-0.5">
-                {t("about.headingLine2", { defaultValue: "Our Dream Amsterdam Kitchen." })}
+              <span>
+                {t("about.heading", {
+                  defaultValue: "From Late Night Shifts to Our Dream Amsterdam Kitchen.",
+                })}
               </span>
             </h2>
 
@@ -159,7 +160,7 @@ export default function About() {
 
             {/* Hand-Drawn Tile Doodles / Kitchen Hallmarks */}
             <div className="mt-4 sm:mt-6 pt-3.5 sm:pt-5 border-t border-[#1b382b]/10 flex flex-wrap items-center gap-1.5 sm:gap-3">
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-white/80 border border-[#1b382b]/15 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#1b382b] rotate-[-1deg] shadow-2xs">
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-white/80 border border-[#1b382b]/15 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#1b382b] -rotate-1 shadow-2xs">
                 <span className="text-[#c96d53]">🧂</span>{" "}
                 {t("about.hallmarks.salt", { defaultValue: "Pinch of salt" })}
               </div>
@@ -167,11 +168,11 @@ export default function About() {
                 <span className="text-[#c96d53]">🫒</span>{" "}
                 {t("about.hallmarks.oil", { defaultValue: "Cold-pressed oil" })}
               </div>
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-white/80 border border-[#1b382b]/15 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#1b382b] rotate-[-2deg] shadow-2xs">
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-white/80 border border-[#1b382b]/15 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-bold text-[#1b382b] -rotate-2 shadow-2xs">
                 <span className="text-[#c96d53]">🌱</span>{" "}
                 {t("about.hallmarks.herbs", { defaultValue: "Fresh mint & sumac" })}
               </div>
-              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-[#f2d5bb]/80 border border-[#c96d53]/30 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-extrabold text-[#19201c] rotate-[1deg] shadow-2xs">
+              <div className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg sm:rounded-xl bg-[#f2d5bb]/80 border border-[#c96d53]/30 px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-extrabold text-[#19201c] rotate-1 shadow-2xs">
                 <span className="text-[#c96d53]">💚</span>{" "}
                 {t("about.hallmarks.love", { defaultValue: "Made with love" })}
               </div>
@@ -180,7 +181,7 @@ export default function About() {
 
           {/* Right: Founders Collage Photo Frame */}
           <div className="lg:col-span-5 flex items-center justify-center relative pt-2 sm:pt-0">
-            <div className="relative w-full max-w-[300px] xs:max-w-[360px] sm:max-w-[420px] aspect-[4/4.5] sm:aspect-[4/4.8] flex items-center justify-center">
+            <div className="relative w-full max-w-75 xs:max-w-[360px] sm:max-w-105 aspect-4/4.5 sm:aspect-[4/4.8] flex items-center justify-center">
               {/* Main Photo: Founders / Maestros at Mima */}
               <div className="relative w-[90%] h-[92%] rounded-3xl sm:rounded-[2.5rem] overflow-hidden bg-[#1b382b] shadow-[0_16px_36px_rgba(27,56,43,0.18)] sm:shadow-[0_20px_45px_rgba(27,56,43,0.18)] border-3 sm:border-4 border-white rotate-[-1.5deg] transition-transform duration-500 hover:rotate-0">
                 <img
@@ -192,7 +193,7 @@ export default function About() {
                   }}
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1b382b]/85 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-[#1b382b]/85 via-transparent to-transparent" />
 
                 <div className="absolute top-3 left-3 sm:top-4 sm:left-4 z-10">
                   <span className="rounded-full bg-black/40 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-[#f7f3ec] backdrop-blur-md border border-white/20">
@@ -214,7 +215,7 @@ export default function About() {
 
               {/* Overlapping Mini Polaroid: Amsterdam Storefront */}
               <div className="absolute -bottom-2 -left-1 xs:-bottom-3 xs:-left-2 sm:-bottom-4 sm:-left-3 w-28 xs:w-34 sm:w-44 bg-white p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl shadow-lg sm:shadow-xl border sm:border-2 border-[#1b382b]/10 rotate-[5deg] transition-transform hover:rotate-2 z-20">
-                <div className="w-full aspect-[4/3] rounded-lg sm:rounded-xl overflow-hidden bg-[#1b382b]/10">
+                <div className="w-full aspect-4/3 rounded-lg sm:rounded-xl overflow-hidden bg-[#1b382b]/10">
                   <img
                     src="/mima-images/instagram/ig_post_DX4p7CyDJaJ.jpg"
                     alt={t("about.founders.storefrontAlt", {
@@ -229,7 +230,7 @@ export default function About() {
               </div>
 
               {/* Floating Stamp */}
-              <div className="absolute -top-2 -right-1 sm:-top-3 sm:-right-2 bg-[#f2d5bb] text-[#19201c] px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl shadow-sm sm:shadow-md border border-[#c96d53]/30 rotate-[6deg] z-20">
+              <div className="absolute -top-2 -right-1 sm:-top-3 sm:-right-2 bg-[#f2d5bb] text-[#19201c] px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl sm:rounded-2xl shadow-sm sm:shadow-md border border-[#c96d53]/30 rotate-6 z-20">
                 <span className="text-[8px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#1b382b]">
                   {t("about.founders.stamp", { defaultValue: "✦ 100% AMSTERDAM" })}
                 </span>
@@ -275,7 +276,7 @@ export default function About() {
                 <div
                   key={item.id}
                   onClick={() => setActiveMediaIndex(idx)}
-                  className={`group relative cursor-pointer overflow-hidden rounded-xl sm:rounded-3xl aspect-[3/4] sm:aspect-[3/4.4] bg-[#1b382b] shadow-xs sm:shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${
+                  className={`group relative cursor-pointer overflow-hidden rounded-xl sm:rounded-3xl aspect-3/4 sm:aspect-[3/4.4] bg-[#1b382b] shadow-xs sm:shadow-md transition-all duration-500 hover:-translate-y-1 hover:shadow-xl ${
                     isSelected
                       ? "ring-2 sm:ring-4 ring-[#c96d53] shadow-md sm:shadow-xl scale-[1.01] sm:scale-[1.02] rotate-[-0.5deg]"
                       : "opacity-90 hover:opacity-100"
@@ -304,11 +305,11 @@ export default function About() {
                   )}
 
                   {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1b382b]/95 via-[#1b382b]/25 to-black/20" />
+                  <div className="absolute inset-0 bg-linear-to-t from-[#1b382b]/95 via-[#1b382b]/25 to-black/20" />
 
                   {/* Top Bar with Badge and Sound Toggle */}
                   <div className="absolute top-2 inset-x-2 sm:top-3 sm:inset-x-3 flex items-center justify-between z-10">
-                    <span className="rounded-full bg-black/45 px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-[#f7f3ec] backdrop-blur-md border border-white/25 truncate max-w-[100px] sm:max-w-none">
+                    <span className="rounded-full bg-black/45 px-2 py-0.5 sm:px-2.5 sm:py-0.5 text-[8px] sm:text-[10px] font-bold uppercase tracking-wider text-[#f7f3ec] backdrop-blur-md border border-white/25 truncate max-w-25 sm:max-w-none">
                       {item.badge}
                     </span>
 
@@ -382,7 +383,7 @@ export default function About() {
                 0{activeMediaIndex + 1}
               </span>
               <div>
-                <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-[#1b382b]">
+                <p className="text-xs sm:text-sm font-bold uppercase tracking-widest sm:tracking-[0.14em] text-[#1b382b]">
                   {currentMedia.title} —{" "}
                   <span className="text-[#c96d53]">{currentMedia.subtitle}</span>
                 </p>
@@ -445,7 +446,7 @@ export default function About() {
                           : "bg-[#1b382b]/8 text-[#1b382b] group-hover:bg-[#1b382b] group-hover:text-white"
                       }`}
                     >
-                      <Icon size={16} className="sm:w-[20px] sm:h-[20px]" />
+                      <Icon size={16} className="sm:w-5 sm:h-5" />
                     </span>
 
                     <div className="flex-1 min-w-0">
@@ -487,7 +488,7 @@ export default function About() {
 
           {/* Right: Visual Feature Card with Image */}
           <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-2xl sm:rounded-4xl aspect-[16/10] sm:aspect-[4/5] bg-[#1b382b] shadow-[0_14px_36px_rgba(27,56,43,0.15)] sm:shadow-[0_20px_50px_rgba(27,56,43,0.15)] border-3 sm:border-4 border-white/80 group">
+            <div className="relative overflow-hidden rounded-2xl sm:rounded-4xl aspect-16/10 sm:aspect-4/5 bg-[#1b382b] shadow-[0_14px_36px_rgba(27,56,43,0.15)] sm:shadow-[0_20px_50px_rgba(27,56,43,0.15)] border-3 sm:border-4 border-white/80 group">
               <img
                 src={currentPillar.image}
                 alt={currentPillar.title}
@@ -496,7 +497,7 @@ export default function About() {
                 }}
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1b382b]/85 via-[#1b382b]/20 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-[#1b382b]/85 via-[#1b382b]/20 to-transparent" />
 
               {/* Floating Highlight Card */}
               <div className="absolute top-3 left-3 sm:top-5 sm:left-5 z-10">
