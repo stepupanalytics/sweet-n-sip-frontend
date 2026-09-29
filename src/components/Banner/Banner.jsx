@@ -17,8 +17,8 @@ export default function Banner({ navigateToSection }) {
 
   return (
     <div className="relative overflow-hidden border-b border-(--color-background)/10 bg-(--color-highlight) text-(--color-background)">
-      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
-        <div className="flex flex-wrap items-center justify-center gap-2 text-xs sm:justify-start sm:gap-3 sm:text-sm">
+      <div className="relative mx-auto flex w-full max-w-7xl flex-col gap-3 px-4 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-10">
+        <div className="hidden flex-wrap items-center justify-start gap-3 text-sm lg:flex">
           <a
             href={`tel:${Restaurant_Phone}`}
             className="inline-flex items-center gap-2 rounded-full border border-(--color-background)/20  px-3.5 py-1.5 font-medium tracking-wide text-(--color-background)/95 transition-colors duration-200 hover:bg-(--color-background)/12"
