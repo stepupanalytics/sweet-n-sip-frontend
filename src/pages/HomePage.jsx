@@ -38,10 +38,10 @@ export default function HomePage({ navigateToSection }) {
         <Gallery />
       </Suspense>
       <Strip />
-      <Suspense fallback={<ReservationSkeleton />}>
+      {/* <Suspense fallback={<ReservationSkeleton />}>
         <Reservation />
       </Suspense>
-      <Strip />
+      <Strip /> */}
       <Suspense fallback={<ContactSkeleton />}>
         <Contact />
       </Suspense>

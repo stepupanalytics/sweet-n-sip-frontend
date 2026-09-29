@@ -176,13 +176,13 @@ export default function Reservation() {
         <div className="mt-10 sm:mt-14 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 items-start">
           {/* Left Column: Visual Dining Space Explorer (Exciting interactive photos) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
-            <div className="relative overflow-hidden rounded-3xl aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/3] bg-[#1b382b] shadow-md border-4 border-white group">
+            <div className="relative overflow-hidden rounded-3xl aspect-4/3 sm:aspect-16/10 lg:aspect-4/3 bg-[#1b382b] shadow-md border-4 border-white group">
               <img
                 src={activeSpace.image}
                 alt={activeSpace.name}
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1b382b]/90 via-[#1b382b]/25 to-black/20" />
+              <div className="absolute inset-0 bg-linear-to-t from-[#1b382b]/90 via-[#1b382b]/25 to-black/20" />
 
               {/* Floating Top Badge */}
               <span className="absolute top-3.5 left-3.5 rounded-full bg-black/40 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#f7f3ec] backdrop-blur-md border border-white/20">
