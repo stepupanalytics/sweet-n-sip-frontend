@@ -84,7 +84,7 @@ export default function Gallery() {
                       reversed ? "lg:order-2" : ""
                     }`}
                   >
-                    <div className="relative aspect-9/16 overflow-hidden rounded-[1.25rem]">
+                    <div className="relative aspect-4/3 overflow-hidden rounded-[1.25rem] lg:aspect-9/16">
                       <img
                         src={`/mima-images/${heroImage}`}
                         alt={t("gallery.imageAlt", { name: formatMediaLabel(heroImage) })}
