@@ -46,7 +46,7 @@ export default function MenuSkeleton() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/70 p-0 shadow-[0_8px_24px_rgba(87,16,32,0.08)]"
+              className="flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/70 p-0 shadow-[0_8px_24px_rgba(176,18,79,0.08)]"
             >
               {/* Header */}
               <div className="flex items-center justify-between gap-2 border-b border-(--color-highlight)/10 px-3 py-2.5 sm:px-4">

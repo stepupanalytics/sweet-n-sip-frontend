@@ -4,6 +4,7 @@ import { LuCheck, LuCircleAlert, LuShoppingCart } from "react-icons/lu";
 import NutritionSummary from "../Nutrition/NutritionSummary";
 import DietTagChips from "./DietTagChips";
 import { getSelectionsParts } from "../../utils/cartLine";
+import { formatPrice as money } from "../../utils/currency";
 import {
   findBuildProduct,
   formatExtraConflict,
@@ -16,7 +17,7 @@ import {
 
 function formatPrice(price) {
   const num = Number(price);
-  return price == null || isNaN(num) ? "" : `€ ${num.toFixed(2)}`;
+  return price == null || isNaN(num) ? "" : money(num);
 }
 
 /** First available choice, unless the current one still exists and is available. */
@@ -56,7 +57,7 @@ function ChoiceCard({ selected, disabled, onClick, title, description, price, no
       onClick={onClick}
       className={`flex h-full min-h-11 w-full cursor-pointer flex-col items-start gap-0.5 rounded-xl border px-3 py-2.5 text-left transition-all duration-200 disabled:cursor-not-allowed @lg:px-3.5 @lg:py-3 ${
         selected
-          ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) shadow-[0_6px_16px_rgba(87,16,32,0.2)]"
+          ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) shadow-[0_6px_16px_rgba(176,18,79,0.2)]"
           : "border-(--color-highlight)/15 bg-(--color-background)/80 text-(--color-text-main) hover:border-(--color-highlight)/35 disabled:opacity-50 disabled:hover:border-(--color-highlight)/15"
       }`}
     >
@@ -431,7 +432,7 @@ export default function MealBuilder({ menu, dietTagLegend = null, cartItems, onA
         </div>
 
         {/* Summary */}
-        <aside className="h-fit space-y-3.5 rounded-2xl border border-(--color-highlight)/20 bg-(--color-background)/90 p-4 shadow-[0_12px_28px_rgba(87,16,32,0.1)] @md:p-5 @3xl:sticky @3xl:top-28 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
+        <aside className="h-fit space-y-3.5 rounded-2xl border border-(--color-highlight)/20 bg-(--color-background)/90 p-4 shadow-[0_12px_28px_rgba(176,18,79,0.1)] @md:p-5 @3xl:sticky @3xl:top-28 @3xl:max-h-[calc(100dvh-8rem)] @3xl:overflow-y-auto">
           <div className="flex items-start justify-between gap-3 border-b border-(--color-highlight)/12 pb-3">
             <div className="min-w-0">
               <p className="m-0 text-[0.7rem] font-bold uppercase tracking-wider text-(--color-highlight)">
@@ -486,7 +487,7 @@ export default function MealBuilder({ menu, dietTagLegend = null, cartItems, onA
             className={`flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition disabled:cursor-not-allowed ${
               added
                 ? "bg-green-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.25)]"
-                : "bg-(--color-highlight) text-(--color-background) shadow-[0_6px_16px_rgba(87,16,32,0.22)] hover:opacity-90 disabled:opacity-50 disabled:shadow-none"
+                : "bg-(--color-highlight) text-(--color-background) shadow-[0_6px_16px_rgba(176,18,79,0.22)] hover:opacity-90 disabled:opacity-50 disabled:shadow-none"
             }`}
           >
             {added ? (

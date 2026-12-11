@@ -14,7 +14,7 @@ import {
   LuNavigation,
   LuCreditCard,
 } from "react-icons/lu";
-import { formatEUR } from "../../utils/slotHelper";
+import { formatMoney } from "../../utils/slotHelper";
 import LineSelections from "../Cart/LineSelections";
 import NutritionSummary from "../Nutrition/NutritionSummary";
 import { hasBuildExtras } from "../../utils/cartLine";
@@ -39,7 +39,7 @@ export default function OrderDetailsSummary({ order }) {
   const shippingAddress = order.shipping_address;
   const addressLine = shippingAddress?.address_1 || order.address || "";
   const postalCode = shippingAddress?.postal_code || order.postal_code || "";
-  const city = shippingAddress?.city || "Amsterdam";
+  const city = shippingAddress?.city || "London";
   const location = order.location || {};
   const orderNotes = order.order_notes || "";
   const totalAmount = order.total !== undefined && order.total !== null ? order.total : 0;
@@ -72,7 +72,7 @@ export default function OrderDetailsSummary({ order }) {
   };
 
   return (
-    <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
+    <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
       {/* Top Meta Badges */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-(--color-highlight)/10 pb-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -211,13 +211,13 @@ export default function OrderDetailsSummary({ order }) {
               <div>
                 <p className="m-0 flex items-start gap-2 font-bold text-(--color-highlight)">
                   <LuStore className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>{location.name || "Belqees Restaurant"}</span>
+                  <span>{location.name || "The Sweet'N'Sip"}</span>
                 </p>
                 {location.address && (
                   <p className="m-0 pl-6 text-xs text-(--color-text-main)/75">
                     {location.address}
                     {location.postal_code ? `, ${location.postal_code}` : ""}{" "}
-                    {location.city || "Amsterdam"}
+                    {location.city || "London"}
                   </p>
                 )}
                 <div className="mt-2 flex flex-wrap items-center gap-3 pl-6 text-xs">
@@ -232,7 +232,7 @@ export default function OrderDetailsSummary({ order }) {
                   )}
                   {location.address && (
                     <a
-                      href={`https://maps.google.com/?q=${encodeURIComponent(`${location.name || "Belqees"} ${location.address} Amsterdam`)}`}
+                      href={`https://maps.google.com/?q=${encodeURIComponent(`${location.name || "The Sweet'N'Sip"} ${location.address}`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 font-semibold text-(--color-highlight) hover:underline"
@@ -291,7 +291,7 @@ export default function OrderDetailsSummary({ order }) {
                     <LineSelections item={item} />
                   </span>
                   <span className="shrink-0 font-mono font-semibold text-(--color-text-main)">
-                    {formatEUR(itemTotal)}
+                    {formatMoney(itemTotal)}
                   </span>
                 </li>
               );
@@ -313,7 +313,7 @@ export default function OrderDetailsSummary({ order }) {
               {t("paymentStep.total", { defaultValue: "Total Amount" })}
             </span>
             <span className="font-mono text-xl font-bold text-(--color-highlight)">
-              {formatEUR(totalAmount)}
+              {formatMoney(totalAmount)}
             </span>
           </div>
         </div>

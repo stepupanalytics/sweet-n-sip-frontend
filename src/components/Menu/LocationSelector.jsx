@@ -26,7 +26,7 @@ export default function LocationSelector({ locations = [], selectedLocation, onS
                 onClick={() => handleLocationClick(loc)}
                 className={`group relative flex cursor-pointer items-center justify-center gap-1.5 sm:gap-2 rounded-xl sm:rounded-2xl border px-3.5 py-2 text-xs font-semibold transition-all duration-200 sm:px-5 sm:py-2.5 md:px-6 md:py-3 sm:text-sm ${
                   isSelected
-                    ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) shadow-[0_8px_20px_rgba(87,16,32,0.2)]"
+                    ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) shadow-[0_8px_20px_rgba(176,18,79,0.2)]"
                     : "border-(--color-highlight)/15 bg-(--color-background)/60 text-(--color-text-main)/85 hover:border-(--color-highlight)/35 hover:bg-(--color-background) hover:text-(--color-highlight)"
                 }`}
               >
@@ -57,7 +57,7 @@ export default function LocationSelector({ locations = [], selectedLocation, onS
                 <span className="break-words">
                   {selectedLocation.address}
                   {selectedLocation.postal_code ? `, ${selectedLocation.postal_code}` : ""}{" "}
-                  {selectedLocation.city || "Amsterdam"}
+                  {selectedLocation.city || "London"}
                 </span>
               </span>
             )}

@@ -46,7 +46,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md sm:p-8">
+      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md sm:p-8">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-(--color-highlight)/10 text-(--color-highlight) shadow-xs">
             <LuSearch className="h-7 w-7" />
@@ -69,7 +69,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
             onClick={() => handleTabChange("order_id")}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-semibold transition duration-200 ${
               activeTab === "order_id"
-                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(27,56,43,0.18)]"
+                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(20,26,68,0.18)]"
                 : "text-(--color-text-main)/75 hover:text-(--color-highlight)"
             }`}
           >
@@ -81,7 +81,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
             onClick={() => handleTabChange("email")}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-semibold transition duration-200 ${
               activeTab === "email"
-                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(27,56,43,0.18)]"
+                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(20,26,68,0.18)]"
                 : "text-(--color-text-main)/75 hover:text-(--color-highlight)"
             }`}
           >
@@ -93,7 +93,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
             onClick={() => handleTabChange("phone")}
             className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 font-semibold transition duration-200 ${
               activeTab === "phone"
-                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(27,56,43,0.18)]"
+                ? "bg-(--color-highlight) text-(--color-background) shadow-[0_4px_12px_rgba(20,26,68,0.18)]"
                 : "text-(--color-text-main)/75 hover:text-(--color-highlight)"
             }`}
           >
@@ -164,7 +164,7 @@ export default function OrderLookupForm({ onLookup, isLoading, error }) {
             id="track-order-submit-btn"
             type="submit"
             disabled={isLoading}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isLoading ? (
               <>

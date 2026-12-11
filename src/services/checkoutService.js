@@ -14,8 +14,8 @@ import apiClient from "./apiClient";
  * @param {string} [payload.postal_code] - Required if fulfillment_type is "delivery"
  * @param {string} [payload.order_notes] - Optional delivery / kitchen notes
  * @param {"today"|"scheduled"} payload.order_kind - Order kind ("today" | "scheduled")
- * @param {string} payload.requested_date - Date in Europe/Amsterdam (YYYY-MM-DD)
- * @param {string} payload.requested_time - 15-min interval time between 11:30 and 21:30 (HH:mm)
+ * @param {string} payload.requested_date - Calendar date in Europe/London (YYYY-MM-DD); a slot after midnight is on the next date
+ * @param {string} payload.requested_time - Collection time (HH:mm) within STORE_HOURS, see config/storeHours.js
  * @param {Array<{product_id: string, variant_id: string, quantity: number, build?: {base_id: "flatbread"|"pita"|"bowl", pita_variant_id?: string, bowl_base_id?: string, main_id: string, addon_ids?: string[], sauce_ids?: string[]}}>} payload.items
  *   Never send prices. `build` is required on build-your-meal products and forbidden on every other
  *   product; omit `pita_variant_id` / `bowl_base_id` when they don't apply (null fails validation).

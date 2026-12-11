@@ -13,7 +13,7 @@ import {
   LuTruck,
   LuPackage,
 } from "react-icons/lu";
-import { formatEUR } from "../../utils/slotHelper";
+import { formatMoney } from "../../utils/slotHelper";
 
 function getStatusBadgeConfig(status, canPay) {
   const s = (status || "").toLowerCase().replace(/_/g, "-");
@@ -139,7 +139,7 @@ export default function ActiveOrdersList({
                   onSelectOrder(order);
                 }
               }}
-              className="group relative cursor-pointer rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-5 shadow-[0_12px_28px_rgba(27,56,43,0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/30 hover:shadow-[0_16px_36px_rgba(27,56,43,0.12)] sm:p-6"
+              className="group relative cursor-pointer rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-5 shadow-[0_12px_28px_rgba(20,26,68,0.06)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/30 hover:shadow-[0_16px_36px_rgba(20,26,68,0.12)] sm:p-6"
             >
               {/* Top Row: Ref, Fulfillment & Status Badge */}
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-(--color-highlight)/10 pb-3">
@@ -229,7 +229,7 @@ export default function ActiveOrdersList({
                     {t("paymentStep.total", { defaultValue: "Total" })}:
                   </span>
                   <span className="font-mono text-base font-bold text-(--color-text-main)">
-                    {formatEUR(order.total)}
+                    {formatMoney(order.total)}
                   </span>
                   {canPay && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-600/30 px-2.5 py-0.5 text-[0.7rem] font-bold text-amber-950">

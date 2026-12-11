@@ -19,7 +19,7 @@ import {
   LuCalendarDays,
   LuCircleAlert,
 } from "react-icons/lu";
-import { formatEUR } from "../../utils/slotHelper";
+import { formatMoney } from "../../utils/slotHelper";
 
 export default function OrderStatusTimeline({ order }) {
   const { t } = useTranslation();
@@ -89,7 +89,7 @@ export default function OrderStatusTimeline({ order }) {
   // ── 2. Cancelled State Card ───────────────────────────────────────────────
   if (operationalStatus === "cancelled") {
     return (
-      <div className="rounded-3xl border border-stone-500/25 bg-stone-500/10 p-6 text-center text-stone-900 shadow-[0_16px_32px_rgba(27,56,43,0.06)] backdrop-blur-md sm:p-8">
+      <div className="rounded-3xl border border-stone-500/25 bg-stone-500/10 p-6 text-center text-stone-900 shadow-[0_16px_32px_rgba(20,26,68,0.06)] backdrop-blur-md sm:p-8">
         <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-500/20 text-stone-600 shadow-inner">
           <LuBan className="h-9 w-9" />
         </div>
@@ -105,7 +105,7 @@ export default function OrderStatusTimeline({ order }) {
         <div className="mt-5">
           <Link
             to="/#menu"
-            className="inline-flex items-center gap-1.5 rounded-2xl bg-(--color-highlight) px-6 py-3 text-xs sm:text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(27,56,43,0.22)] transition hover:-translate-y-0.5"
+            className="inline-flex items-center gap-1.5 rounded-2xl bg-(--color-highlight) px-6 py-3 text-xs sm:text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(20,26,68,0.22)] transition hover:-translate-y-0.5"
           >
             <LuUtensils className="h-4 w-4" />
             <span>{t("trackOrder.browseMenu", { defaultValue: "Browse Menu" })}</span>
@@ -262,7 +262,7 @@ export default function OrderStatusTimeline({ order }) {
               <LuCreditCard className="h-5 w-5" />
               <span>
                 {totalAmount > 0
-                  ? `${t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })} (${formatEUR(totalAmount)})`
+                  ? `${t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })} (${formatMoney(totalAmount)})`
                   : t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })}
               </span>
               <LuArrowRight className="h-4 w-4" />
@@ -297,12 +297,12 @@ export default function OrderStatusTimeline({ order }) {
 
             <Link
               to={`/checkout/pay?order_id=${encodeURIComponent(orderId)}`}
-              className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_20px_rgba(27,56,43,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(27,56,43,0.35)] active:scale-[0.99] sm:w-auto"
+              className="inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-[0_8px_20px_rgba(20,26,68,0.25)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(20,26,68,0.35)] active:scale-[0.99] sm:w-auto"
             >
               <LuCreditCard className="h-4 w-4" />
               <span>
                 {totalAmount > 0
-                  ? `${t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })} (${formatEUR(totalAmount)})`
+                  ? `${t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })} (${formatMoney(totalAmount)})`
                   : t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })}
               </span>
             </Link>
@@ -338,7 +338,7 @@ export default function OrderStatusTimeline({ order }) {
                   <span className="flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-600/25 px-2.5 py-1">
                     <LuMapPin className="h-3.5 w-3.5 text-emerald-700" />
                     <span>
-                      <strong>{location.name}</strong>: {location.address || "Amsterdam"}
+                      <strong>{location.name}</strong>: {location.address || "London"}
                     </span>
                   </span>
                   {location.phone && (
@@ -418,17 +418,17 @@ export default function OrderStatusTimeline({ order }) {
           <p className="mt-1 text-xs sm:text-sm font-medium text-emerald-900">
             {operationalStatus === "delivered"
               ? t("trackOrder.deliveredDesc", {
-                  defaultValue: "Your order has been delivered. Thank you for dining with Mima!",
+                  defaultValue: "Your order has been delivered. Thank you for choosing Sweet'N'Sip!",
                 })
               : t("trackOrder.pickedUpDesc", {
-                  defaultValue: "Your order has been collected. Thank you for visiting Mima!",
+                  defaultValue: "Your order has been collected. Thank you for visiting Sweet'N'Sip!",
                 })}
           </p>
         </div>
       )}
 
       {/* ── Main Progress Stepper Card ────────────────────────────────────── */}
-      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-7 md:p-8 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
+      <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-7 md:p-8 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
         {/* Live Status Header */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-(--color-highlight)/10 pb-4 sm:pb-5">
           <div>
@@ -450,7 +450,7 @@ export default function OrderStatusTimeline({ order }) {
           {canPay && (
             <Link
               to={`/checkout/pay?order_id=${encodeURIComponent(orderId)}`}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3 text-xs sm:text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(27,56,43,0.3)]"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3 text-xs sm:text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(20,26,68,0.3)]"
             >
               <LuCreditCard className="h-4 w-4" />
               <span>{t("trackOrder.actionPayNow", { defaultValue: "Complete Payment" })}</span>
@@ -493,7 +493,7 @@ export default function OrderStatusTimeline({ order }) {
                     <div
                       className={`flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-2xl transition-all duration-300 ${
                         isCurrent
-                          ? "bg-(--color-highlight) text-(--color-background) shadow-[0_8px_24px_rgba(27,56,43,0.32)] ring-4 ring-(--color-highlight)/20 scale-110"
+                          ? "bg-(--color-highlight) text-(--color-background) shadow-[0_8px_24px_rgba(20,26,68,0.32)] ring-4 ring-(--color-highlight)/20 scale-110"
                           : isCompleted
                             ? "bg-(--color-highlight) text-(--color-background) shadow-xs"
                             : "border-2 border-(--color-highlight)/20 bg-(--color-background) text-(--color-text-main)/40"

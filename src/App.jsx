@@ -1,10 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useRef } from "react";
+import { lazy, Suspense, useCallback, useEffect } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
-import Lenis from "lenis";
 
-import Banner from "./components/Banner/Banner";
 import Navbar from "./components/Navabar/Navbar";
 import HomePage from "./pages/HomePage";
+import MenuPage from "./pages/MenuPage";
 import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
 import FooterSkeleton from "./components/Footer/FooterSkeleton";
 import PageLoader from "./components/Loader/PageLoader";
@@ -19,58 +18,27 @@ const Footer = lazy(() => import("./components/Footer/Footer"));
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
-  const lenisRef = useRef(null);
-
-  useEffect(() => {
-    // Initialize buttery-smooth Lenis scroll
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      gestureOrientation: "vertical",
-      smoothWheel: true,
-      wheelMultiplier: 1.0,
-      touchMultiplier: 1.5,
-    });
-    lenisRef.current = lenis;
-
-    function raf(time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    const rafId = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
-      lenisRef.current = null;
-    };
-  }, []);
-
   const goToSection = useCallback((id, behavior = "smooth") => {
     const element = document.getElementById(id);
     if (!element) return false;
 
-    const navbarHeight = window.innerWidth <= 768 ? 90 : 0.12 * window.innerHeight;
+    const navbarHeight = 64;
 
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(element, {
-        offset: -navbarHeight,
-        duration: 1.2,
-      });
-    } else {
-      window.scrollTo({
-        top: element.offsetTop - navbarHeight,
-        behavior,
-      });
-    }
+    window.scrollTo({
+      top: element.getBoundingClientRect().top + window.scrollY - navbarHeight,
+      behavior,
+    });
 
     return true;
   }, []);
 
   const navigateToSection = useCallback(
     id => {
+      // The menu has its own page; every "go to menu" link lands there
+      if (id === "menu") {
+        navigate("/menu");
+        return;
+      }
       navigate(`/#${id}`);
 
       if (location.pathname === "/") {
@@ -102,10 +70,12 @@ function App() {
 
   return (
     <CartProvider>
-      {!isCheckout && <Banner navigateToSection={navigateToSection} />}
       {!isCheckout && <Navbar navigateToSection={navigateToSection} />}
+      {/* The navbar is fixed; inner pages need room under it */}
+      {!isCheckout && location.pathname !== "/" && <div aria-hidden="true" className="h-16" />}
       <Routes>
-        <Route path="/" element={<HomePage navigateToSection={navigateToSection} />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/menu" element={<MenuPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
         <Route
           path="/checkout"

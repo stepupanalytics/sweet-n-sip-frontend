@@ -1,27 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LuShoppingCart, LuCheck, LuCircleAlert, LuFlame } from "react-icons/lu";
+import { LuCheck, LuCircleAlert, LuPlus } from "react-icons/lu";
 import DishNutritionModal from "./DishNutritionModal";
 import { formatExtraConflict } from "../../utils/mealBuilder";
-
-function formatPrice(price) {
-  if (price === undefined || price === null || price === "") return "";
-  const num = Number(price);
-  if (!isNaN(num) && typeof price !== "boolean") {
-    return `€ ${num.toFixed(2)}`;
-  }
-  return String(price).startsWith("€") ? String(price) : `€ ${price}`;
-}
+import { formatPrice } from "../../utils/currency";
+import MenuItemImage from "./MenuItemImage";
 
 /**
- * A single menu item (mezze, soup, dessert, drink, add-on or sauce).
+ * One menu item as a row: photo, name, short description, price and an add button.
+ * Tapping the photo or name opens the details sheet (ingredients, allergens, nutrition).
  * @param {{
  *   item: object,
  *   dietTagLegend?: object | null,
  *   onAddToCart?: (item: object) => { ok: boolean, conflict?: object },
+ *   orderingDisabled?: boolean, // online ordering not live (fallback menu): show a disabled add button
  * }} props
  */
-export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart }) {
+export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart, orderingDisabled = false }) {
   const { t } = useTranslation();
   const isAvailable = item.available !== false;
   const [added, setAdded] = useState(false);
@@ -49,95 +44,9 @@ export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart }
     return true;
   }
 
-  // Close the modal once added; keep it open on a conflict so its message stays in view
+  // Close the sheet once added; keep it open on a conflict so its message stays in view
   function handleAddFromModal() {
     if (handleAdd()) setIsModalOpen(false);
-  }
-
-  function displayPrice() {
-    return formatPrice(item.price);
-  }
-
-  if (!isAvailable) {
-    return (
-      <>
-        <article
-          data-product-id={item.id}
-          data-variant-id={item.variant_id}
-          data-available="false"
-          aria-disabled="true"
-          className="group relative flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-(--color-background)/75 shadow-[0_4px_16px_rgba(87,16,32,0.06)] backdrop-blur-xs opacity-90 transition-all duration-300 select-none"
-        >
-          {/* Header Section */}
-          <div className="flex items-center gap-2 justify-between border-b border-(--color-highlight)/10 px-3 py-2 sm:px-4 sm:py-2.5">
-            <h4 className="m-0 flex-1 text-sm font-bold tracking-tight text-(--color-text-main)/80 sm:text-base">
-              {item.name}
-            </h4>
-
-            <div className="shrink-0 rounded-lg border border-(--color-highlight)/10 bg-(--color-highlight)/5 px-2.5 py-1 sm:px-3 sm:py-1.5">
-              <p className="m-0 whitespace-nowrap text-sm font-semibold text-(--color-text-main)/60 sm:text-base">
-                {displayPrice()}
-              </p>
-            </div>
-          </div>
-
-          {/* Description Section */}
-          {item.description ? (
-            <div className="flex-1 px-3 py-2 sm:px-4 sm:py-2.5">
-              <p className="m-0 text-xs leading-relaxed text-(--color-text-main)/75 line-clamp-2 sm:text-[0.85rem]">
-                {item.description}
-              </p>
-            </div>
-          ) : (
-            <div className="flex-1 min-h-6" />
-          )}
-
-          {/* Bottom Row: Nutrition & Unavailable Notice side-by-side */}
-          <div className="mt-auto px-3 pb-2.5 pt-1 sm:px-4 sm:pb-3">
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              {/* Nutrition Button */}
-              <button
-                id={`view-nutrition-${item.id}`}
-                type="button"
-                onClick={() => setIsModalOpen(true)}
-                aria-label={t("dish.view_nutrition", {
-                  defaultValue: "View nutrition for {{name}}",
-                  name: item.name,
-                })}
-                className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-(--color-highlight)/25 bg-(--color-background)/80 px-2 py-1.5 text-xs font-semibold text-(--color-text-main)/90 shadow-xs transition hover:bg-(--color-highlight)/10 hover:border-(--color-highlight)/45 hover:text-(--color-highlight)"
-              >
-                <LuFlame className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
-                <span className="truncate">
-                  {t("dish.nutrition", { defaultValue: "Nutrition" })}
-                </span>
-              </button>
-
-              {/* Unavailable Notice */}
-              <div
-                title={t("dish.currentlyUnavailable", {
-                  defaultValue: "Currently unavailable at this location",
-                })}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-(--color-highlight)/15 bg-(--color-highlight)/6 px-2 py-1.5 text-xs font-medium text-(--color-highlight)"
-              >
-                <LuCircleAlert className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">
-                  {t("dish.unavailable", {
-                    defaultValue: "Unavailable",
-                  })}
-                </span>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <DishNutritionModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          item={item}
-          dietTagLegend={dietTagLegend}
-        />
-      </>
-    );
   }
 
   return (
@@ -145,97 +54,84 @@ export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart }
       <article
         data-product-id={item.id}
         data-variant-id={item.variant_id}
-        data-available="true"
-        className="group relative flex flex-col overflow-hidden rounded-xl border border-(--color-highlight)/15 bg-linear-to-br from-(--color-background)/90 to-(--color-background)/70 shadow-[0_8px_24px_rgba(87,16,32,0.12)] backdrop-blur-sm transition-all duration-300 hover:shadow-[0_16px_36px_rgba(87,16,32,0.2)] hover:border-(--color-highlight)/30 hover:scale-105"
+        data-available={isAvailable ? "true" : "false"}
+        aria-disabled={!isAvailable || undefined}
+        className={`flex items-start gap-3 border-t border-dashed border-cabin/20 py-3 first:border-t-0 ${
+          isAvailable ? "" : "opacity-55"
+        }`}
       >
-        {/* Header Section */}
-        <div className="flex items-center gap-2 justify-between border-b border-(--color-highlight)/10 px-3 py-2 sm:px-4 sm:py-2.5">
-          <h4 className="m-0 flex-1 text-sm font-bold tracking-tight text-(--color-text-main) sm:text-base">
-            {item.name}
-          </h4>
-          <div className="shrink-0 rounded-lg bg-(--color-highlight)/12 px-2.5 py-1 sm:px-3 sm:py-1.5">
-            <p className="m-0 whitespace-nowrap text-sm font-bold text-(--color-highlight) sm:text-base">
-              {displayPrice()}
-            </p>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => setIsModalOpen(true)}
+          className="relative shrink-0 cursor-pointer"
+          // The name button beside it opens the same details, so the photo is a mouse target only
+          tabIndex={-1}
+          aria-hidden="true"
+        >
+          <MenuItemImage item={item} className="h-16 w-16" />
+          {!isAvailable && (
+            <span className="absolute inset-x-0 bottom-0 rounded-b-xl bg-night/85 py-0.5 text-center text-[10px] font-bold text-white">
+              {t("dish.sold_out", { defaultValue: "Sold out" })}
+            </span>
+          )}
+        </button>
 
-        {/* Description Section */}
-        {item.description ? (
-          <div className="flex-1 px-3 py-2 sm:px-4 sm:py-2.5">
-            <p className="m-0 text-xs leading-relaxed text-(--color-text-main)/85 line-clamp-2 sm:text-[0.85rem]">
-              {item.description}
-            </p>
-          </div>
-        ) : (
-          <div className="flex-1 min-h-6" />
-        )}
-
-        {/* Buttons Row: Nutrition & Add to Cart side-by-side */}
-        <div className="mt-auto px-3 pb-2.5 pt-1 sm:px-4 sm:pb-3">
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            {/* Nutrition Button */}
-            <button
-              id={`view-nutrition-${item.id}`}
-              type="button"
-              onClick={() => setIsModalOpen(true)}
-              aria-label={t("dish.view_nutrition", {
-                defaultValue: "View nutrition for {{name}}",
-                name: item.name,
-              })}
-              className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-(--color-highlight)/25 bg-(--color-background)/80 px-2 py-1.5 text-xs font-semibold text-(--color-text-main) shadow-xs transition hover:bg-(--color-highlight)/10 hover:border-(--color-highlight)/45 hover:text-(--color-highlight)"
-            >
-              <LuFlame className="h-3.5 w-3.5 text-(--color-highlight) shrink-0" />
-              <span className="truncate">{t("dish.nutrition", { defaultValue: "Nutrition" })}</span>
-            </button>
-
-            {/* Add to Cart Button */}
-            {onAddToCart && (
-              <button
-                id={`add-to-cart-${item.id}`}
-                type="button"
-                disabled={added}
-                onClick={handleAdd}
-                className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold shadow-[0_4px_12px_rgba(87,16,32,0.22)] transition-all duration-200 disabled:cursor-default ${
-                  added
-                    ? "bg-green-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.25)]"
-                    : "bg-(--color-highlight) text-(--color-background) hover:opacity-90 hover:shadow-[0_6px_16px_rgba(87,16,32,0.32)]"
-                }`}
-              >
-                {added ? (
-                  <>
-                    <LuCheck className="h-3.5 w-3.5 shrink-0" />
-                    <span>{t("cart.added", { defaultValue: "Added!" })}</span>
-                  </>
-                ) : (
-                  <>
-                    <LuShoppingCart className="h-3.5 w-3.5 shrink-0" />
-                    <span>{t("cart.add_to_cart", { defaultValue: "Add to cart" })}</span>
-                  </>
-                )}
-              </button>
+        <div className="min-w-0 flex-1">
+          <button type="button" onClick={() => setIsModalOpen(true)} className="block w-full cursor-pointer text-left">
+            <span className="flex items-baseline gap-2">
+              <span className="text-base font-extrabold leading-snug text-night">{item.name}</span>
+              <span aria-hidden="true" className="leader" />
+              <span className="shrink-0 text-base font-black tabular-nums text-cabin">{formatPrice(item.price)}</span>
+            </span>
+            {item.description && (
+              <span className="mt-0.5 line-clamp-2 block text-sm leading-snug text-muted">{item.description}</span>
             )}
-          </div>
+          </button>
 
           {addMessage && !isModalOpen && (
-            <p
-              role="alert"
-              className="m-0 mt-2 flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300"
-            >
+            <p role="alert" className="m-0 mt-2 flex items-start gap-1.5 text-xs font-medium text-cabin-dark">
               <LuCircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>{addMessage}</span>
             </p>
           )}
         </div>
+
+        {isAvailable && onAddToCart && (
+          <button
+            id={`add-to-cart-${item.id}`}
+            type="button"
+            disabled={added}
+            onClick={handleAdd}
+            aria-label={t("cart.add_named", { defaultValue: "Add {{name}} to bag", name: item.name })}
+            className={`mt-0.5 grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-night shadow-[0_2px_0_var(--color-sns-pill-dark)] transition-colors disabled:cursor-default ${
+              added ? "bg-yolk" : "bg-pill"
+            }`}
+          >
+            {added ? <LuCheck className="h-5 w-5" aria-hidden="true" /> : <LuPlus className="h-5 w-5" aria-hidden="true" />}
+          </button>
+        )}
+        {isAvailable && orderingDisabled && (
+          <button
+            type="button"
+            disabled
+            aria-label={t("menu.ordering_soon_named", {
+              defaultValue: "{{name}}: online ordering opens soon",
+              name: item.name,
+            })}
+            title={t("menu.ordering_soon", { defaultValue: "Online ordering opens soon" })}
+            className="mt-0.5 grid h-10 w-10 shrink-0 cursor-not-allowed place-items-center rounded-full border-2 border-dashed border-muted/40 text-muted/60"
+          >
+            <LuPlus className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
       </article>
 
-      {/* Dish Nutrition Modal */}
       <DishNutritionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         item={item}
         dietTagLegend={dietTagLegend}
-        onAdd={onAddToCart ? handleAddFromModal : undefined}
+        onAdd={isAvailable && onAddToCart ? handleAddFromModal : undefined}
         added={added}
         addMessage={addMessage}
       />

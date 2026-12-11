@@ -20,11 +20,11 @@ import {
 
 // ── Storage Keys ───────────────────────────────────────────────────────────
 
-const STORAGE_KEY = "mima_cart";
+const STORAGE_KEY = "sns_cart";
 const LEGACY_STORAGE_KEY = "belqees_cart";
 
 /**
- * Creates default empty cart state with valid initial date/time in Europe/Amsterdam
+ * Creates default empty cart state with valid initial date/time (see config/storeHours.js)
  * @returns {import("../utils/slotHelper").CartState}
  */
 function createEmptyCart() {

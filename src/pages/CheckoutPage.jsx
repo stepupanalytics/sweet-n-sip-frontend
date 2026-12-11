@@ -13,8 +13,10 @@ import { getStoreMenu } from "../services/menuService";
 import { submitCheckoutStep1 } from "../services/checkoutService";
 import { normalizeBuild } from "../utils/mealBuilder";
 import {
-  formatEUR,
-  getAmsterdamNow,
+  formatMoney,
+  getStoreNow,
+  OPENING_HOURS,
+  toCalendarSlot,
   getMinSelectableDate,
   getAvailableTimeSlots,
   deriveOrderKind,
@@ -24,6 +26,7 @@ import CheckoutFormCard from "../components/CheckoutPageComponents/CheckoutFormC
 import CheckoutOrderSummary from "../components/CheckoutPageComponents/CheckoutOrderSummary";
 import CheckoutEmptyCart from "../components/CheckoutPageComponents/CheckoutEmptyCart";
 import CheckoutScheduledConfirmation from "../components/CheckoutPageComponents/CheckoutScheduledConfirmation";
+import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 export default function CheckoutPage({ navigateToSection }) {
   const { t, i18n } = useTranslation();
@@ -49,7 +52,7 @@ export default function CheckoutPage({ navigateToSection }) {
   const [selectedLocationInfo, setSelectedLocationInfo] = useState(() => {
     try {
       const saved =
-        localStorage.getItem("mima_selected_location") ||
+        localStorage.getItem("sns_selected_location") ||
         localStorage.getItem("belqees_selected_location");
       return saved ? JSON.parse(saved) : null;
     } catch {
@@ -60,7 +63,7 @@ export default function CheckoutPage({ navigateToSection }) {
   const minSelectableDate = getMinSelectableDate();
   const initialDate = cart.requested_date || minSelectableDate;
   const initialSlots = getAvailableTimeSlots(initialDate);
-  const initialTime = cart.requested_time || (initialSlots.length > 0 ? initialSlots[0] : "11:30");
+  const initialTime = cart.requested_time || (initialSlots.length > 0 ? initialSlots[0] : OPENING_HOURS.open);
 
   // Form State
   const [formData, setFormData] = useState(() => ({
@@ -116,7 +119,7 @@ export default function CheckoutPage({ navigateToSection }) {
     if (!locId) {
       try {
         const saved =
-          localStorage.getItem("mima_selected_location") ||
+          localStorage.getItem("sns_selected_location") ||
           localStorage.getItem("belqees_selected_location");
         if (saved) {
           const parsed = JSON.parse(saved);
@@ -188,15 +191,15 @@ export default function CheckoutPage({ navigateToSection }) {
     }
 
     // Date and time slot validation
-    const { dateStr, isAfterClosing } = getAmsterdamNow();
+    const { dateStr, isAfterClosing } = getStoreNow();
     if (!formData.requested_date) {
       errors.requested_date = t("checkout.validation.dateRequired", {
         defaultValue: "Please choose an order date",
       });
     } else if (formData.requested_date === dateStr && isAfterClosing) {
       errors.slot = t("checkout.validation.todayClosed", {
-        defaultValue:
-          "Today is no longer available after 21:30 Europe/Amsterdam; please choose a future date.",
+        ...OPENING_HOURS,
+        defaultValue: "Tonight's last slot has gone. Choose another date.",
       });
     }
 
@@ -209,7 +212,8 @@ export default function CheckoutPage({ navigateToSection }) {
       !isSlotValid(formData.requested_date, formData.requested_time)
     ) {
       errors.slot = t("checkout.validation.slotInPast", {
-        defaultValue: "Please select a 15-minute time slot between 11:30 and 21:30.",
+        ...OPENING_HOURS,
+        defaultValue: "Choose a collection time between {{open}} and {{close}}.",
       });
     }
 
@@ -314,6 +318,8 @@ export default function CheckoutPage({ navigateToSection }) {
     try {
       const effectiveLocationId = cart.location_id || selectedLocationInfo?.id || "sloc_01";
       const derivedKind = deriveOrderKind(formData.requested_date);
+      // The form picks a trading day; a slot after midnight is on the next calendar date.
+      const slot = toCalendarSlot(formData.requested_date, formData.requested_time);
 
       const payload = {
         name: formData.name.trim(),
@@ -329,8 +335,8 @@ export default function CheckoutPage({ navigateToSection }) {
           : {}),
         order_notes: formData.order_notes?.trim() || undefined,
         order_kind: derivedKind,
-        requested_date: formData.requested_date,
-        requested_time: formData.requested_time,
+        requested_date: slot.date,
+        requested_time: slot.time,
         // Never send prices: the backend prices every line. `build` only on composed dishes.
         items: cart.items.map(item => {
           const build = normalizeBuild(item.build);
@@ -363,11 +369,7 @@ export default function CheckoutPage({ navigateToSection }) {
       if (String(err?.type || "").toLowerCase() === "not_allowed") {
         revalidateCart();
       }
-      if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0) {
-        setApiError(err.errors.map(e => e.message).join(" • "));
-      } else {
-        setApiError(err?.message || "Failed to submit checkout details. Please try again.");
-      }
+      setApiError(apiErrorMessage(err, t, "Failed to submit checkout details. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -395,7 +397,7 @@ export default function CheckoutPage({ navigateToSection }) {
       <CheckoutScheduledConfirmation
         scheduledConfirmation={scheduledConfirmation}
         formData={formData}
-        formatEur={formatEUR}
+        formatEur={formatMoney}
         handleReturnHome={handleReturnHome}
       />
     );
@@ -413,9 +415,9 @@ export default function CheckoutPage({ navigateToSection }) {
 
   return (
     <main className="relative isolate overflow-hidden bg-(--color-background) py-6 sm:py-8 md:py-10 text-(--color-text-main)">
-      {/* Background Ambience with Mima Palette */}
+      {/* Background Ambience with brand palette */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_15%,rgba(201,109,83,0.1),transparent_32%),radial-gradient(circle_at_88%_85%,rgba(27,56,43,0.09),transparent_42%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_15%,rgba(201,109,83,0.1),transparent_32%),radial-gradient(circle_at_88%_85%,rgba(20,26,68,0.09),transparent_42%)]" />
         <div className="absolute inset-x-0 top-0 h-64 bg-linear-to-b from-(--color-component-background)/35 to-transparent" />
       </div>
 
@@ -430,12 +432,12 @@ export default function CheckoutPage({ navigateToSection }) {
               aria-label="Return to home"
             >
               <img
-                src="/61bcb6e4f68b4dd3a2fd59ae_Mima_Primary_Logo_Dark_Green-p-500.png"
-                alt="Mima"
+                src="/sns/logo.webp"
+                alt="Sweet'N'Sip"
                 className="h-8 sm:h-9 w-auto object-contain"
               />
               <span className="text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
-                Mima
+                Sweet'N'Sip
               </span>
             </button>
 
@@ -506,7 +508,7 @@ export default function CheckoutPage({ navigateToSection }) {
                 id="checkout-submit-btn-mobile"
                 type="submit"
                 disabled={isSubmitting || hasUnavailableItems}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
                   <>
@@ -533,7 +535,7 @@ export default function CheckoutPage({ navigateToSection }) {
           <CheckoutOrderSummary
             cart={cart}
             subtotal={subtotal}
-            formatEur={formatEUR}
+            formatEur={formatMoney}
             formData={formData}
             isScheduled={isScheduled}
             isSubmitting={isSubmitting}

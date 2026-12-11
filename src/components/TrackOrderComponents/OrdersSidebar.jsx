@@ -13,7 +13,7 @@ import {
   LuCookingPot,
   LuTruck,
 } from "react-icons/lu";
-import { formatEUR } from "../../utils/slotHelper";
+import { formatMoney } from "../../utils/slotHelper";
 
 function getStatusBadgeConfig(status, canPay) {
   const s = (status || "").toLowerCase().replace(/_/g, "-");
@@ -75,7 +75,7 @@ export default function OrdersSidebar({
   const { t } = useTranslation();
 
   return (
-    <aside className="flex flex-col gap-4 rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-4 sm:p-5 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)]">
+    <aside className="flex flex-col gap-4 rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-4 sm:p-5 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md lg:sticky lg:top-24 lg:max-h-[calc(100vh-120px)]">
       {/* Sidebar Header */}
       <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3.5">
         <div className="flex items-center gap-2.5">
@@ -235,7 +235,7 @@ export default function OrdersSidebar({
               <div className="mt-3 flex items-center justify-between border-t border-(--color-highlight)/10 pt-2.5">
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-bold text-sm text-(--color-text-main)">
-                    {formatEUR(order.total)}
+                    {formatMoney(order.total)}
                   </span>
                   {canPay && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 border border-amber-600/30 px-2 py-0.5 text-[0.65rem] font-bold text-amber-950">

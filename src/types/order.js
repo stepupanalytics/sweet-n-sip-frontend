@@ -36,7 +36,7 @@
  */
 
 /**
- * Lines stored before the Mima menu return null for build, nutrition, total_grams and
+ * Lines stored before the current menu return null for build, nutrition, total_grams and
  * nutrition_includes_extras.
  * @typedef {Object} GuestOrderItem
  * @property {string} id

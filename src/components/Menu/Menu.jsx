@@ -1,6 +1,6 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Restaurant_Name } from "../../utils/constants";
 import { useMenu } from "../../hooks/useMenu";
 import { useCart } from "../../context/CartContext";
 import { formatCategoryName, isBuildCategory } from "../../utils/mealBuilder";
@@ -21,13 +21,13 @@ export default function Menu() {
     mealBuilder,
     dietTagLegend,
     menuInfo,
-    setActiveCategoryId,
-    selectedCategoryTab,
     loading,
     error,
     menuUnavailable,
+    usingFallback,
     reload,
   } = useMenu();
+  const { hash } = useLocation();
   const { addToCart, setCartLocationId, clearCart, cart } = useCart();
   const [pendingLocation, setPendingLocation] = useState(null);
 
@@ -63,7 +63,7 @@ export default function Menu() {
     return addToCart(line);
   }
 
-  // Single items (mezze, soup, dessert, drink, add-on or sauce on its own): never carry a build
+  // Single items: never carry a build
   function handleAddToCart(item) {
     return addLine({
       product_id: item.id,
@@ -76,138 +76,219 @@ export default function Menu() {
     });
   }
 
-  const isBuildTab = isBuildCategory(selectedCategoryTab);
+  const sections = useMemo(
+    () =>
+      categories.filter(cat =>
+        isBuildCategory(cat)
+          ? Boolean(mealBuilder)
+          : Array.isArray(cat.items) && cat.items.length > 0
+      ),
+    [categories, mealBuilder]
+  );
+  const buildSections = sections.filter(isBuildCategory);
+  const boardSections = sections.filter(cat => !isBuildCategory(cat));
 
-  return (
-    <section
-      className="relative min-h-screen overflow-clip bg-(--color-component-background) px-3.5 py-8 sm:px-6 sm:py-12 md:px-8 lg:px-10 lg:py-16"
-      id="menu"
-    >
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-20 top-14 h-48 w-48 sm:h-64 sm:w-64 rounded-full bg-(--color-text-highlight)/20 blur-3xl" />
-      </div>
+  const [activeHandle, setActiveHandle] = useState(null);
+  const chipsRef = useRef(null);
 
-      <div className="relative mx-auto w-full max-w-7xl">
-        <header className="mx-auto mb-6 max-w-2xl text-center sm:mb-8 sm:max-w-4xl md:mb-10 md:max-w-5xl">
-          <h1 className="text-xs font-semibold uppercase tracking-[0.2em] text-(--color-text-highlight) sm:text-sm md:text-base sm:tracking-[0.24em]">
-            {t("menu.eyebrow", { defaultValue: "Menu" })} {Restaurant_Name}
-          </h1>
-          <h2 className="mt-2.5 text-2xl font-bold tracking-tight text-(--color-text-main) sm:mt-3 sm:text-3xl md:text-4xl lg:text-5xl leading-tight">
-            {t("menu.title", { defaultValue: "Mediterranean Classics, Crafted Fresh Daily" })}
-          </h2>
-        </header>
+  const scrollToSection = useCallback((handle, behavior = "smooth") => {
+    const el = document.getElementById(handle);
+    if (!el) return;
+    const offset = 64 + (chipsRef.current?.offsetHeight || 0) + 28;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior });
+  }, []);
 
-        {/* Location Selector (West, De Pijp, Zuidas) */}
-        <LocationSelector
-          locations={locations}
-          selectedLocation={selectedLocation}
-          onSelectLocation={handleSelectLocation}
-        />
+  // Highlight the chip of the section being read
+  useEffect(() => {
+    if (!sections.length) return undefined;
+    const observer = new IntersectionObserver(
+      entries => {
+        const visible = entries
+          .filter(e => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActiveHandle(visible[0].target.id);
+      },
+      { rootMargin: "-140px 0px -55% 0px" }
+    );
+    sections.forEach(cat => {
+      const el = document.getElementById(cat.handle);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [sections]);
 
-        {loading ? (
-          <MenuSkeleton />
-        ) : menuUnavailable ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-(--color-highlight)/20 bg-(--color-background)/70 p-6 text-center text-(--color-text-main)">
-            <p className="mb-2 font-semibold text-(--color-highlight)">
-              {t("menu.being_set_up_title", { defaultValue: "Our menu is being set up" })}
-            </p>
-            <p className="mb-4 text-sm opacity-80">
-              {t("menu.being_set_up", { defaultValue: "Please try again a little later." })}
-            </p>
-            <button
-              type="button"
-              onClick={reload}
-              className="cursor-pointer rounded-xl bg-(--color-highlight) px-4 py-2 text-sm font-semibold text-(--color-background) transition hover:opacity-90"
-            >
-              {t("menu.try_again", { defaultValue: "Try Again" })}
-            </button>
-          </div>
-        ) : error ? (
-          <div className="mx-auto max-w-md rounded-2xl border border-red-500/20 bg-red-500/10 p-6 text-center text-(--color-text-main)">
-            <p className="font-semibold text-red-700 dark:text-red-400 mb-2">Failed to load menu</p>
-            <p className="text-sm opacity-80 mb-4">
-              {error.message || "Please check your network connection."}
-            </p>
-            <button
-              type="button"
-              onClick={reload}
-              className="cursor-pointer rounded-xl bg-(--color-highlight) px-4 py-2 text-sm font-semibold text-(--color-background) transition hover:opacity-90"
-            >
-              Try Again
-            </button>
-          </div>
-        ) : !categories.length ? (
-          <div className="rounded-2xl border border-(--color-highlight)/15 bg-(--color-background)/55 p-12 text-center text-(--color-text-main)">
-            <p className="text-lg font-medium">
-              No menu items available for this location at the moment.
-            </p>
+  // Keep the active chip in view on phones
+  useEffect(() => {
+    if (!activeHandle || !chipsRef.current) return;
+    const chip = chipsRef.current.querySelector(`[data-chip="${activeHandle}"]`);
+    if (!chip) return;
+    const nav = chip.parentElement;
+    nav.scrollTo({
+      left: chip.offsetLeft - nav.clientWidth / 2 + chip.clientWidth / 2,
+      behavior: "smooth",
+    });
+  }, [activeHandle]);
+
+  // /menu#brownie-bar lands on that board once the menu is in
+  const hasSections = sections.length > 0;
+  useEffect(() => {
+    if (!hasSections || !hash) return undefined;
+    const id = setTimeout(() => scrollToSection(decodeURIComponent(hash.slice(1)), "auto"), 60);
+    return () => clearTimeout(id);
+  }, [hasSections, hash, scrollToSection]);
+
+  const statusBox =
+    "mx-auto max-w-md rounded-[20px] bg-card p-6 text-center text-night shadow-[0_5px_0_var(--color-sns-cabin-dark)]";
+
+  // inline-block keeps WebKit from splitting a board across columns; the top
+  // padding leaves room for the ribbon, which would be clipped at a column top
+  const renderBoard = cat => (
+    <div key={cat.handle} className="mb-6 inline-block w-full break-inside-avoid pt-6 align-top">
+      <section
+        id={cat.handle}
+        aria-labelledby={`${cat.handle}-title`}
+        className="rounded-[20px] bg-card px-4 pb-2 shadow-[0_5px_0_var(--color-sns-cabin-dark)] sm:px-6"
+      >
+        <h2
+          id={`${cat.handle}-title`}
+          className="sign-type relative -top-6 m-0 -mb-3 text-balance rounded-full border-[3px] border-card bg-cabin px-4 py-2.5 text-center text-[1.5rem] text-white"
+        >
+          <span aria-hidden="true">★ </span>
+          {isBuildCategory(cat) && mealBuilder?.name
+            ? mealBuilder.name
+            : formatCategoryName(cat.name)}
+          <span aria-hidden="true"> ★</span>
+        </h2>
+        {cat.description && (
+          <p className="m-0 mb-1 text-center text-sm font-semibold leading-snug text-muted">
+            {cat.description}
+          </p>
+        )}
+        {isBuildCategory(cat) ? (
+          <div className="py-3">
+            <MealBuilder
+              menu={menu}
+              dietTagLegend={dietTagLegend}
+              cartItems={cart.items}
+              onAddToCart={addLine}
+            />
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[220px_1fr] lg:gap-8">
-            <aside className="order-1 min-w-0 max-w-full sm:overflow-hidden lg:w-fit lg:overflow-visible">
-              <div className="flex flex-nowrap gap-2.5 overflow-x-auto sm:gap-3 lg:sticky lg:top-28 lg:flex-col lg:gap-2 lg:overflow-visible">
-                {categories.map(cat => {
-                  const isActive = selectedCategoryTab?.handle === cat.handle;
-                  return (
-                    <button
-                      key={cat.handle}
-                      type="button"
-                      onClick={() => setActiveCategoryId(cat.handle)}
-                      className={`w-fit shrink-0 cursor-pointer rounded-xl border border-transparent px-4 py-2.5 text-left text-sm font-semibold transition-all duration-200 sm:px-5 lg:w-full lg:shrink lg:rounded-2xl lg:px-4 lg:py-3 ${
-                        isActive
-                          ? "border-(--color-highlight) bg-(--color-highlight) text-(--color-background) md:shadow-[0_12px_20px_rgba(87,16,32,0.2)]"
-                          : "border-(--color-highlight)/14 bg-(--color-background)/55 text-(--color-text-main)/86 hover:border-(--color-highlight)/30 hover:bg-(--color-background) hover:text-(--color-highlight)"
-                      }`}
-                    >
-                      {formatCategoryName(cat.name)}
-                    </button>
-                  );
-                })}
-              </div>
-            </aside>
+          <div>
+            {cat.items.map(item => (
+              <MenuItemCard
+                key={item.id}
+                item={item}
+                dietTagLegend={dietTagLegend}
+                onAddToCart={usingFallback ? undefined : handleAddToCart}
+                orderingDisabled={usingFallback}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
 
-            <div className="order-2 min-w-0">
-              <h3 className="mb-4 border-b border-(--color-highlight)/14 pb-2 text-2xl font-semibold text-(--color-text-main) lg:mb-6">
-                {isBuildTab && mealBuilder?.name
-                  ? mealBuilder.name
-                  : formatCategoryName(selectedCategoryTab?.name)}
-              </h3>
+  return (
+    <>
+      <section aria-labelledby="menu-title" className="bg-milk">
+        <div className="wrap pb-6 pt-8 md:pt-12">
+          <h1 id="menu-title" className="sign-type m-0 text-[clamp(2.75rem,12vw,6rem)] text-night">
+            {t("menu.title")}
+          </h1>
+          <p className="m-0 mt-3 max-w-[48ch] text-[17px] leading-normal text-night">
+            {usingFallback ? t("menu.subtitle_offline") : t("menu.subtitle")}
+          </p>
 
-              {isBuildTab && mealBuilder ? (
-                <MealBuilder
-                  menu={menu}
-                  dietTagLegend={dietTagLegend}
-                  cartItems={cart.items}
-                  onAddToCart={addLine}
-                />
-              ) : isBuildTab || !selectedCategoryTab?.items?.length ? (
-                <div className="rounded-xl border border-(--color-highlight)/10 bg-(--color-background)/40 p-8 text-center text-(--color-text-main)/80">
-                  <p className="text-sm">No items found in this section.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2 xl:grid-cols-2">
-                  {selectedCategoryTab.items.map(item => (
-                    <MenuItemCard
-                      key={item.id}
-                      item={item}
-                      dietTagLegend={dietTagLegend}
-                      onAddToCart={handleAddToCart}
-                    />
-                  ))}
-                </div>
-              )}
+          {locations.length > 1 && (
+            <div className="mt-6 max-w-md">
+              <LocationSelector
+                locations={locations}
+                selectedLocation={selectedLocation}
+                onSelectLocation={handleSelectLocation}
+              />
+            </div>
+          )}
+        </div>
+      </section>
 
+      {!loading && !error && sections.length > 0 && (
+        <div
+          ref={chipsRef}
+          className="sticky top-16 z-30 bg-milk shadow-[0_1px_0_rgba(38,16,27,0.08)]"
+        >
+          <nav
+            aria-label={t("menu.sections")}
+            className="no-scrollbar wrap flex gap-2 overflow-x-auto py-3 md:flex-wrap md:overflow-visible"
+          >
+            {sections.map(cat => {
+              const isActive = (activeHandle || sections[0].handle) === cat.handle;
+              return (
+                <a
+                  key={cat.handle}
+                  data-chip={cat.handle}
+                  href={`#${cat.handle}`}
+                  aria-current={isActive ? "true" : undefined}
+                  onClick={event => {
+                    event.preventDefault();
+                    setActiveHandle(cat.handle);
+                    scrollToSection(cat.handle);
+                  }}
+                  className={`shrink-0 whitespace-nowrap rounded-full border-2 px-4 py-1.5 text-[15px] font-bold transition-colors ${
+                    isActive
+                      ? "border-cabin bg-cabin text-white"
+                      : "border-cabin/20 bg-card text-cabin hover:border-cabin/50"
+                  }`}
+                >
+                  {formatCategoryName(cat.name).replace(/^The /, "")}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      )}
+
+      {/* The /menu page's one colour band: the raspberry board */}
+      <section aria-label={t("menu.title")} className="bg-cabin pb-10 pt-8 md:pb-16 md:pt-10">
+        <div className="wrap">
+          {loading ? (
+            <MenuSkeleton />
+          ) : menuUnavailable ? (
+            <div className={statusBox}>
+              <p className="m-0 text-lg font-extrabold">{t("menu.being_set_up_title")}</p>
+              <p className="m-0 mt-1 text-sm text-muted">{t("menu.being_set_up")}</p>
+              <button type="button" onClick={reload} className="btn mt-4">
+                {t("menu.try_again")}
+              </button>
+            </div>
+          ) : error ? (
+            <div className={statusBox} role="alert">
+              <p className="m-0 text-lg font-extrabold">{t("menu.error_title")}</p>
+              <p className="m-0 mt-1 text-sm text-muted">{error.message || t("menu.error_body")}</p>
+              <button type="button" onClick={reload} className="btn mt-4">
+                {t("menu.try_again")}
+              </button>
+            </div>
+          ) : !sections.length ? (
+            <div className={statusBox}>
+              <p className="m-0 text-lg font-extrabold">{t("menu.empty_title")}</p>
+              <p className="m-0 mt-1 text-sm text-muted">{t("menu.empty_body")}</p>
+            </div>
+          ) : (
+            <>
+              {buildSections.map(renderBoard)}
+              <div className="gap-8 md:columns-2">{boardSections.map(renderBoard)}</div>
               {(menuInfo?.dietary_note || menuInfo?.dietary_contact_note) && (
-                <p className="m-0 mt-5 text-center text-xs leading-relaxed text-(--color-text-main)/60 lg:mt-6">
+                <p className="m-0 mt-2 max-w-[70ch] text-sm leading-relaxed text-white/85">
                   {[menuInfo.dietary_note, menuInfo.dietary_contact_note].filter(Boolean).join(" ")}
                 </p>
               )}
-            </div>
-          </div>
-        )}
-      </div>
+            </>
+          )}
+        </div>
+      </section>
 
-      {/* Confirmation Modal before switching location if cart contains items */}
       {pendingLocation && (
         <LocationSwitchModal
           isOpen={Boolean(pendingLocation)}
@@ -217,6 +298,6 @@ export default function Menu() {
           onCancel={handleCancelLocationSwitch}
         />
       )}
-    </section>
+    </>
   );
 }

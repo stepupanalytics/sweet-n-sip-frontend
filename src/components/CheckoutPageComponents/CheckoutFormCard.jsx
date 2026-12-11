@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { isAfterMidnight, OPENING_HOURS } from "../../utils/slotHelper";
 import {
   LuUser,
   LuMail,
@@ -33,7 +34,7 @@ export default function CheckoutFormCard({
   const isToday = formData.order_kind === "today";
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_16px_36px_rgba(27,56,43,0.06)] backdrop-blur-xs">
+    <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
       {/* ── 1. Fulfillment Type Selection (Pickup vs Delivery) ── */}
       <div>
         <div className="mb-3 sm:mb-3.5 flex items-center justify-between">
@@ -56,7 +57,7 @@ export default function CheckoutFormCard({
             onClick={() => handleFulfillmentTypeChange("delivery")}
             className={`group flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 text-left transition duration-200 ${
               isDelivery
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(27,56,43,0.08)]"
+                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(20,26,68,0.08)]"
                 : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/35"
             }`}
           >
@@ -99,7 +100,7 @@ export default function CheckoutFormCard({
             onClick={() => handleFulfillmentTypeChange("pickup")}
             className={`group flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 text-left transition duration-200 ${
               !isDelivery
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(27,56,43,0.08)]"
+                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(20,26,68,0.08)]"
                 : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/35"
             }`}
           >
@@ -352,7 +353,7 @@ export default function CheckoutFormCard({
 
           <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3.5 sm:p-4">
             <p className="m-0 text-sm font-bold text-(--color-text-main)">
-              {selectedLocationInfo?.name || "Mima Restaurant Amsterdam"}
+              {selectedLocationInfo?.name || "The Sweet'N'Sip"}
             </p>
             {selectedLocationInfo?.address && (
               <p className="m-0 mt-1 text-xs text-(--color-text-main)/70">
@@ -412,7 +413,7 @@ export default function CheckoutFormCard({
             className={`inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider ${
               isToday
                 ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-800"
-                : "border border-(--color-mima-terracotta)/30 bg-(--color-mima-terracotta)/12 text-(--color-mima-terracotta-dark)"
+                : "border border-(--color-sns-cabin)/30 bg-(--color-sns-cabin)/12 text-(--color-sns-cabin-dark)"
             }`}
           >
             <LuSparkles className="h-3 w-3" />
@@ -464,12 +465,14 @@ export default function CheckoutFormCard({
               >
                 {availableTimeSlots.length === 0 ? (
                   <option value="">
-                    {t("checkout.noSlotsToday", { defaultValue: "No slots available" })}
+                    {t("checkout.noSlotsToday", { defaultValue: "No slots left" })}
                   </option>
                 ) : (
                   availableTimeSlots.map(slot => (
                     <option key={slot} value={slot}>
-                      {slot}
+                      {isAfterMidnight(slot)
+                        ? t("cart.afterMidnightSlot", { time: slot, defaultValue: "{{time}} (after midnight)" })
+                        : slot}
                     </option>
                   ))
                 )}
@@ -488,7 +491,8 @@ export default function CheckoutFormCard({
               <LuShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               <span>
                 {t("checkout.operatingHoursNotice", {
-                  defaultValue: "Orders are fulfilled between 11:30 and 21:30 (Europe/Amsterdam).",
+                  ...OPENING_HOURS,
+                  defaultValue: "Collection from {{open}} to {{close}}, London time, every day.",
                 })}
               </span>
             </div>

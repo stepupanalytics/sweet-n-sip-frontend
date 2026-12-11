@@ -9,7 +9,7 @@ import {
   LuUser,
   LuMapPin,
 } from "react-icons/lu";
-import { formatEUR } from "../../utils/slotHelper";
+import { formatMoney } from "../../utils/slotHelper";
 import LineSelections from "../Cart/LineSelections";
 import NutritionSummary from "../Nutrition/NutritionSummary";
 import { sumNutrition } from "../../utils/nutrition";
@@ -56,7 +56,7 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
 
   return (
     <div className="w-full text-left">
-      <div className="@container rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
+      <div className="@container rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
         {/* Header Grid: Order Ref, Fulfillment, Time (columns follow the card width, not the viewport) */}
         <div className="grid grid-cols-1 gap-3.5 border-b border-(--color-highlight)/10 pb-4 @xs:grid-cols-2 @lg:grid-cols-[0.9fr_1.1fr_1.5fr] sm:gap-4 sm:pb-5">
           <div>
@@ -166,7 +166,7 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
                       <LineSelections item={item} />
                     </span>
                     <span className="shrink-0 font-semibold text-(--color-text-main)">
-                      {formatEUR(itemTotal)}
+                      {formatMoney(itemTotal)}
                     </span>
                   </li>
                 );
@@ -188,7 +188,7 @@ export default function PaymentDetailsCard({ order, showDemoNotice = true }) {
                 {t("paymentStep.total", { defaultValue: "Total Amount" })}
               </span>
               <span className="font-mono text-lg font-bold text-(--color-highlight)">
-                {formatEUR(totalAmount)}
+                {formatMoney(totalAmount)}
               </span>
             </div>
           </div>

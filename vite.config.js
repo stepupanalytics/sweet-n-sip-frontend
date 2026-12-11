@@ -5,4 +5,6 @@ import tailwindcss from "@tailwindcss/vite";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // .taste-skill holds the design checker's Chrome profiles; their .html files must not reload the dev page
+  server: { watch: { ignored: ["**/.taste-skill/**"] } },
 });

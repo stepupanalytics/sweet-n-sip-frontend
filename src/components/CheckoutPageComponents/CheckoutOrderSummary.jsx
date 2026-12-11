@@ -40,7 +40,7 @@ export default function CheckoutOrderSummary({
 
   return (
     <aside className="h-fit space-y-3.5 sm:space-y-4 lg:sticky lg:top-24 xl:top-28">
-      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-5 md:p-6 shadow-[0_16px_36px_rgba(27,56,43,0.06)] backdrop-blur-xs">
+      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-5 md:p-6 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
         <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3 sm:pb-3.5">
           <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
             {t("checkout.orderSummary", { defaultValue: "Order Summary" })}
@@ -176,7 +176,7 @@ export default function CheckoutOrderSummary({
         <p className="mt-3 text-[0.72rem] leading-relaxed text-(--color-text-main)/55">
           {t("checkout.priceDisclaimer", {
             defaultValue:
-              "Prices are in EUR (€) and include VAT. Final payment is processed securely via Mollie.",
+              "Prices include VAT. Payment is processed securely.",
           })}
         </p>
 
@@ -187,7 +187,7 @@ export default function CheckoutOrderSummary({
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting || hasUnavailableItems}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isSubmitting ? (
               <>
@@ -216,7 +216,7 @@ export default function CheckoutOrderSummary({
           {Restaurant_Name}
         </p>
         <p className="m-0 mt-0.5">
-          Authentic Mediterranean Cuisine • Prepared Fresh • Safe & Secure Checkout
+          Made fresh to order. Secure checkout.
         </p>
       </div>
     </aside>

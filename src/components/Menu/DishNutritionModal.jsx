@@ -3,15 +3,8 @@ import { useTranslation } from "react-i18next";
 import { LuX, LuUtensils, LuShoppingCart, LuCheck, LuInfo, LuCircleAlert } from "react-icons/lu";
 import NutritionSummary from "../Nutrition/NutritionSummary";
 import DietTagChips from "./DietTagChips";
+import { formatPrice } from "../../utils/currency";
 
-function formatPrice(price) {
-  if (price === undefined || price === null || price === "") return "";
-  const num = Number(price);
-  if (!isNaN(num) && typeof price !== "boolean") {
-    return `€ ${num.toFixed(2)}`;
-  }
-  return String(price).startsWith("€") ? String(price) : `€ ${price}`;
-}
 
 /**
  * Nutrition, diet and allergen details for a single menu item.
@@ -76,7 +69,7 @@ export default function DishNutritionModal({
       />
 
       {/* Modal Card - Mobile Bottom-Sheet friendly & Desktop centered modal */}
-      <div className="relative z-10 flex max-h-[92vh] sm:max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border-t sm:border border-(--color-highlight)/25 bg-(--color-background) shadow-[0_24px_50px_rgba(87,16,32,0.28)] backdrop-blur-md animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200">
+      <div className="relative z-10 flex max-h-[92vh] sm:max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl border-t sm:border border-(--color-highlight)/25 bg-(--color-background) shadow-[0_24px_50px_rgba(176,18,79,0.28)] backdrop-blur-md animate-in slide-in-from-bottom-4 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200">
         {/* Mobile drag handle indicator */}
         <div className="mx-auto mt-2 h-1 w-10 rounded-full bg-(--color-text-main)/20 sm:hidden" />
 
@@ -176,7 +169,7 @@ export default function DishNutritionModal({
               type="button"
               disabled={added}
               onClick={onAdd}
-              className={`flex-1 cursor-pointer rounded-xl sm:rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold shadow-[0_6px_16px_rgba(87,16,32,0.22)] transition flex items-center justify-center gap-1.5 active:scale-98 ${
+              className={`flex-1 cursor-pointer rounded-xl sm:rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 text-xs sm:text-sm font-bold shadow-[0_6px_16px_rgba(176,18,79,0.22)] transition flex items-center justify-center gap-1.5 active:scale-98 ${
                 added
                   ? "bg-green-600 text-white shadow-[0_4px_12px_rgba(22,163,74,0.25)]"
                   : "bg-(--color-highlight) text-(--color-background) hover:opacity-90"

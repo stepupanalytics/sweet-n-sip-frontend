@@ -20,19 +20,19 @@ class ErrorBoundary extends Component {
       return (
         <div className="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-(--color-background) px-4 py-10 sm:px-6 lg:px-10">
           <div className="pointer-events-none absolute inset-0">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(234,140,37,0.15),transparent_30%),radial-gradient(circle_at_82%_78%,rgba(87,16,32,0.12),transparent_36%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(234,140,37,0.15),transparent_30%),radial-gradient(circle_at_82%_78%,rgba(176,18,79,0.12),transparent_36%)]" />
             <div className="absolute -left-16 top-12 h-40 w-40 rounded-full bg-(--color-text-highlight)/18 blur-3xl" />
             <div className="absolute -right-16 bottom-10 h-44 w-44 rounded-full bg-(--color-highlight)/14 blur-3xl" />
           </div>
 
           <div
-            className="relative w-full max-w-2xl rounded-4xl border border-(--color-highlight)/15 bg-white/76 px-6 py-8 text-center shadow-[0_24px_50px_rgba(87,16,32,0.12)] backdrop-blur-sm sm:px-8 sm:py-10"
+            className="relative w-full max-w-2xl rounded-4xl border border-(--color-highlight)/15 bg-white/76 px-6 py-8 text-center shadow-[0_24px_50px_rgba(176,18,79,0.12)] backdrop-blur-sm sm:px-8 sm:py-10"
             role="alert"
             aria-live="assertive"
           >
             <img
-              src="/61bcb6e4f68b4dd3a2fd59ae_Mima_Primary_Logo_Dark_Green-p-500.png"
-              alt="Mima logo"
+              src="/sns/logo.webp"
+              alt="Sweet'N'Sip logo"
               className="mx-auto h-14 w-auto object-contain sm:h-16"
             />
 
@@ -54,7 +54,7 @@ class ErrorBoundary extends Component {
               <button
                 type="button"
                 onClick={() => window.location.reload()}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-(--color-highlight) px-6 py-3.5 text-base font-semibold text-(--color-background) shadow-[0_14px_24px_rgba(87,16,32,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-(--color-text-main)"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-(--color-highlight) px-6 py-3.5 text-base font-semibold text-(--color-background) shadow-[0_14px_24px_rgba(176,18,79,0.24)] transition duration-200 hover:-translate-y-0.5 hover:bg-(--color-text-main)"
               >
                 <LuRefreshCw size={18} />
                 Refresh page

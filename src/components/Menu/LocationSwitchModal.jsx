@@ -57,7 +57,7 @@ export default function LocationSwitchModal({
       {/* Modal Card */}
       <div
         ref={modalRef}
-        className="relative z-10 w-full max-w-md rounded-3xl border border-(--color-highlight)/20 bg-(--color-background) p-6 text-center shadow-[0_24px_48px_rgba(87,16,32,0.24)] backdrop-blur-md sm:p-8"
+        className="relative z-10 w-full max-w-md rounded-3xl border border-(--color-highlight)/20 bg-(--color-background) p-6 text-center shadow-[0_24px_48px_rgba(176,18,79,0.24)] backdrop-blur-md sm:p-8"
       >
         {/* Close Button */}
         <button
@@ -118,7 +118,7 @@ export default function LocationSwitchModal({
             type="button"
             id="location-switch-confirm-btn"
             onClick={onConfirm}
-            className="flex-1 cursor-pointer rounded-2xl bg-(--color-highlight) px-4 py-3 text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(87,16,32,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(87,16,32,0.32)]"
+            className="flex-1 cursor-pointer rounded-2xl bg-(--color-highlight) px-4 py-3 text-sm font-bold text-(--color-background) shadow-[0_8px_20px_rgba(176,18,79,0.25)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(176,18,79,0.32)]"
           >
             {t("location.switch_confirm", { defaultValue: "Switch & Clear Cart" })}
           </button>

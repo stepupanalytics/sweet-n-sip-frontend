@@ -1,349 +1,10 @@
 {
-  "navbar": {
-    "home": "Home",
-    "about": "About",
-    "menu": "Menu",
-    "gallery": "Gallery",
-    "contact": "Contact",
-    "reservationBtn": "Reserve a Table",
-    "locationsBtn": "Amsterdam: West · De Pijp · Zuidas",
-    "orderBtn": "Order Now"
-  },
-  "hero": {
-    "primaryCta": "Get Your Mima",
-    "secondaryCta": "Our Story",
-    "badges": {
-      "est": "Amsterdam • Est. 2021",
-      "hungryHumans": "Made for Hungry Humans"
-    },
-    "socialProof": {
-      "rating": "4.9",
-      "reviewsCount": "1,200+",
-      "reviewsLabel": "Guest Reviews"
-    },
-    "locationSelector": {
-      "title": "Pick Your Amsterdam Spot:",
-      "counter": "Spot 0{{current}} of 0{{total}}"
-    },
-    "hallmarks": {
-      "tahini": "Stone-ground tahini",
-      "pita": "Daily-baked pita",
-      "plantForward": "100% Plant & Herb Forward"
-    },
-    "controls": {
-      "pauseVideo": "Pause video",
-      "playVideo": "Play video",
-      "toggleVideoAria": "Toggle ambient video",
-      "prevSlide": "Previous slide",
-      "nextSlide": "Next slide",
-      "goToSlide": "Go to slide {{index}}"
-    },
-    "ticker": [
-      "BOWLS",
-      "WARM PITAS",
-      "STONE-GROUND TAHINI",
-      "CRUNCHY HERB FALAFEL",
-      "FRESH DAILY MEZZE",
-      "AMSTERDAM PICNICS",
-      "COLD-PRESSED OLIVE OIL",
-      "MADE FOR HUNGRY HUMANS",
-      "3 AMSTERDAM SPOTS",
-      "EST. 2021"
-    ],
-    "slides": [
-      {
-        "id": "west",
-        "name": "Mima West",
-        "shortName": "West",
-        "neighborhood": "Jan Pieter Heijestraat",
-        "street": "Jan Pieter Heijestraat 180",
-        "eyebrow": "Fresh Mediterranean • Amsterdam",
-        "titlePre": "BOWLS. PITAS. Good Mood Only, Served Daily.",
-        "titlePost": "Made for hungry humans.",
-        "description": "Warm pita straight from the stone oven, crispy herb falafel, velvety stone-ground tahini, and big smiles across 3 vibrant Amsterdam spots.",
-        "badge": "DAILY FRESH MEZZE",
-        "stickerNote": "Crunchy falafel & warm dips",
-        "moodTag": "Bowls • Pitas • West",
-        "storyQuote": "“When someone asks: What's Mima?”",
-        "secondaryCaption": "Fiets → Falafel • 100% AMS",
-        "secondaryTag": "MEME OF THE DAY",
-        "openStatus": "Fresh today • Open till 21:30"
-      },
-      {
-        "id": "depijp",
-        "name": "Mima De Pijp",
-        "shortName": "De Pijp",
-        "neighborhood": "Ceintuurbaan Hotspot",
-        "street": "Ceintuurbaan 326",
-        "eyebrow": "Amsterdam Picnics & Sunshine",
-        "titlePre": "FRESH TA'AM. Shared In The Sun, Feasted Together.",
-        "titlePost": "Tables made for connection.",
-        "description": "Handcrafted mezze feasts, cold-pressed olive oils, and lively banter. Grab your Mima bag and head to the park or canal.",
-        "badge": "SUNSHINE & JUICE VIBES",
-        "stickerNote": "Feasting with friends",
-        "moodTag": "Park Days • Dips • De Pijp",
-        "storyQuote": "“POV: Date cancels, you don't share 🥙”",
-        "secondaryCaption": "Amsterdam picnic, but Mediterranean",
-        "secondaryTag": "PARK & CANAL VIBES",
-        "openStatus": "Fresh today • Open till 21:30"
-      },
-      {
-        "id": "zuidas",
-        "name": "Mima Zuidas",
-        "shortName": "Zuidas",
-        "neighborhood": "Schönberglaan Courtyard",
-        "street": "Arnold Schönberglaan 7",
-        "eyebrow": "Our Amsterdam Story",
-        "titlePre": "DAILY MEZZE. Plated With Soul, Made With Love.",
-        "titlePost": "From kitchen to table.",
-        "description": "From quitting our jobs to opening our dream kitchen in Amsterdam. Natural ingredients, hearty recipes, and genuine hospitality.",
-        "badge": "CANAL PICNICS & PLATES",
-        "stickerNote": "Fresh Mediterranean soul",
-        "moodTag": "Canals • Bowls • Zuidas",
-        "storyQuote": "“Made for connection & big appetites”",
-        "secondaryCaption": "From late shifts to our dream spot",
-        "secondaryTag": "FOUNDERS' STORY",
-        "openStatus": "Fresh today • Open till 21:30"
-      }
-    ]
-  },
-  "about": {
-    "eyebrow": "Our Story",
-    "amsterdamTag": "Amsterdam Made 🚲",
-    "heading": "From Late Night Shifts to Our Dream Amsterdam Kitchen.",
-    "storyParagraphOne": "Mima started with a simple belief: Mediterranean food should be vibrant, generous, and served with pure joy. We quit our corporate jobs to bake fresh pitas, stone-grind velvety tahini, and create spaces where friends, neighbors, and hungry humans gather.",
-    "storyParagraphTwo": "Every morning across West, De Pijp, and Zuidas, our maestros chop fresh parsley, roast eggplants to smoky perfection, and fry golden falafel that's gloriously crispy outside and bright green inside.",
-    "hallmarks": {
-      "salt": "Pinch of salt",
-      "oil": "Cold-pressed oil",
-      "herbs": "Fresh mint & sumac",
-      "love": "Made with love"
-    },
-    "founders": {
-      "tag": "FOUNDERS & MAESTROS",
-      "quote": "“How we opened our own restaurant”",
-      "names": "Marc, Michiel & the Mima family",
-      "stamp": "✦ 100% AMSTERDAM",
-      "locations": "West • De Pijp • Zuidas",
-      "imageAlt": "Mima Founders Story",
-      "storefrontAlt": "Mima Storefront Amsterdam"
-    },
-    "reels": {
-      "tag": "Instagram Feed Highlights",
-      "heading": "Behind The Counter & On The Streets",
-      "counter": "Reel 0{{current}} / 0{{total}}",
-      "dailyBadge": "Fresh Daily in Amsterdam",
-      "pauseReel": "Pause reel",
-      "playReel": "Play reel",
-      "muteReel": "Mute reel",
-      "unmuteReel": "Unmute reel",
-      "items": [
-        {
-          "id": "mezze",
-          "tag": "Daily Fresh",
-          "badge": "FRESH MEZZE",
-          "title": "Artisanal Mezze & Tahini",
-          "subtitle": "Stone-ground tahini, crispy chickpeas & sumac",
-          "details": "Prepared fresh every morning in Amsterdam using authentic cold-pressed olive oil, fresh lemon juice, and heirloom spices.",
-          "caption": "Velvety hummus & warm za'atar pita"
-        },
-        {
-          "id": "falafel",
-          "tag": "Secret Recipe",
-          "badge": "CRUNCHY FALAFEL",
-          "title": "Golden Herb Falafel",
-          "subtitle": "Vibrant greens inside, crispy crunch outside",
-          "details": "Crispy on the exterior, bright green and fragrant inside with parsley, coriander, and warm cumin. 100% plant-based and wholesome.",
-          "caption": "Fire → Fiets → Mima Falafel 🥙"
-        },
-        {
-          "id": "ambience",
-          "tag": "Atmosphere",
-          "badge": "AMS PICNICS",
-          "title": "Canals, Parks & Warm Rooms",
-          "subtitle": "Sunlit dining rooms across Amsterdam",
-          "details": "From sunny canal docks to cozy dining rooms in West, De Pijp, and Zuidas. Food made for lively banter and shared moments.",
-          "caption": "Amsterdam picnic, but Mediterranean"
-        },
-        {
-          "id": "bowls",
-          "tag": "Maestros",
-          "badge": "KITCHEN SOUL",
-          "title": "Plates Made For Sharing",
-          "subtitle": "Generous bowls & warm hospitality",
-          "details": "Generous, colorful plates celebrating the soul of Eastern Mediterranean tables. Made with genuine care by our Mima maestros.",
-          "caption": "From late shifts to our dream spot 💚"
-        }
-      ]
-    },
-    "philosophy": {
-      "tag": "Our Philosophy",
-      "heading": "Crafted With Purpose, Shared With Love",
-      "signatureTitle": "Signature Touches:",
-      "pillars": [
-        {
-          "number": "01",
-          "title": "100% Wholesome Living",
-          "subtitle": "No compromises on flavor",
-          "desc": "Food that nourishes your body and exhilarates your taste buds. Zero preservatives, only vibrant, natural produce, and fresh herbs daily.",
-          "highlightTag": "FRESH & NATURAL"
-        },
-        {
-          "number": "02",
-          "title": "Generous Heritage Recipes",
-          "subtitle": "Secret family formulas",
-          "desc": "From our velvety stone-ground hummus to our secret zhoug and sumac tahini, each recipe is crafted with deep respect for Mediterranean tradition.",
-          "highlightTag": "SECRET RECIPES"
-        },
-        {
-          "number": "03",
-          "title": "Warm Shared Hospitality",
-          "subtitle": "Tables made for connection",
-          "desc": "In Mediterranean culture, food is the universal language of joy. Come as guests, pull up a chair, and leave as lifelong Mima family.",
-          "highlightTag": "COMMUNITY FIRST"
-        }
-      ]
-    },
-    "signatureTouches": [
-      "Stone-Ground Tahini",
-      "Daily Baked Pita",
-      "Cold-Pressed Olive Oil",
-      "Fresh Mint & Sumac",
-      "Handcrafted Pickles",
-      "Crispy Herb Falafel",
-      "Spicy Zhoug"
-    ],
-    "timeline": {
-      "eyebrow": "The Chronology of Taste",
-      "scale": "1M BCE ➔ 2026",
-      "heading": "Most Important Events in Human History?",
-      "subheading": "From the discovery of fire to Amsterdam bicycle commutes, humanity has been on a quest for the ultimate crunchy bite.",
-      "labels": {
-        "era": "ERA {{step}}",
-        "heatSource": "Heat Source",
-        "crunchLevel": "Crunch Level",
-        "tahiniStatus": "Tahini Status",
-        "transitMode": "Transit Mode",
-        "canalSpeed": "Canal Speed",
-        "commuteSolved": "Commute Solved",
-        "crunchScore": "Crunch Score",
-        "interiorColor": "Interior Color",
-        "craftedIn": "Crafted In"
-      },
-      "milestones": {
-        "fire": {
-          "era": "~1,000,000 BCE",
-          "period": "PREHISTORIC ERA",
-          "badge": "THE SPARK OF HEAT",
-          "title": "Discovery of Fire",
-          "subtitle": "Humans master cooking over embers",
-          "desc": "Flint strikes spark. Fire is born. Early humans immediately realize food tastes infinitely better warm and roasted — establishing the primal foundation for frying chickpeas.",
-          "stamp": "FIRST EVER BBQ",
-          "specs": {
-            "heat": "Raw Flame 🔥",
-            "crunch": "1 / 10 (Primitive)",
-            "tahini": "Not Yet Invented"
-          },
-          "funFact": "Humans spent nearly a million years waiting for someone to invent tahini and fresh parsley."
-        },
-        "fiets": {
-          "era": "19th CENTURY",
-          "period": "DUTCH HERITAGE",
-          "badge": "DUTCH MOBILITY",
-          "title": "De Fiets (The Bicycle)",
-          "subtitle": "Amsterdam perfects the lunch commute",
-          "desc": "Two wheels revolutionize Dutch transport. Amsterdammers master gliding effortlessly across bridge arches and canal rings to quickly reach their favorite food spots.",
-          "stamp": "CANAL CRUISERS",
-          "specs": {
-            "transit": "2 Wheels & Bell 🔔",
-            "speed": "Brisk & Hungry",
-            "commute": "100% Amsterdam"
-          },
-          "funFact": "Amsterdam has over 880,000 bicycles — almost all of them pointed toward fresh lunch tables."
-        },
-        "mima": {
-          "era": "2021 — PRESENT",
-          "period": "THE GOLDEN AGE",
-          "badge": "PINNACLE ACHIEVED ✦",
-          "title": "Mima’s Crunchy Falafel",
-          "subtitle": "Peak human achievement in crispiness",
-          "desc": "Evolution reaches its ultimate culinary peak in Amsterdam. Golden, crackling crust outside, bright green fresh herb soul inside, crowned with stone-ground tahini and spicy zhoug.",
-          "stamp": "THE HOLY GRAIL",
-          "specs": {
-            "crunch": "10 / 10 Crunch 🥙",
-            "interior": "Emerald Green 🌿",
-            "crafted": "Fresh Daily in AMS"
-          },
-          "funFact": "Freshly prepared every morning across West, De Pijp, and Zuidas using heirloom spices."
-        }
-      },
-      "conclusionTitle": "Historical Conclusion: Humanity Has Peaked.",
-      "conclusionDesc": "Taste the delicious culmination of a million years of evolution fresh daily in Amsterdam.",
-      "cta": "Explore The Menu"
-    }
-  },
-  "gallery": {
-    "eyebrow": "Gallery",
-    "heading": "Warm Spaces, Vibrant Plates",
-    "description": "Ambience and appetite — Explore handcrafted mezze, seasonal ingredients, and cozy dining moments that bring Mima to life.",
-    "imageAlt": "{{name}} at Mima"
-  },
-  "contactSection": {
-    "kvkLabel": "KVK Number",
-    "details": {
-      "address": "Address",
-      "email": "Email",
-      "phone": "Phone"
-    },
-    "mapTitle": "Mima Restaurant location map",
-    "directions": "Directions"
-  },
-  "reservationSection": {
-    "eyebrow": "Table Booking",
-    "heading": "Reserve Your Perfect Table",
-    "badge": "Curated Dining",
-    "sideHeading": "A Seat Saved For Your Best Moments",
-    "sideDescription": "Book in advance and enjoy a vibrant, personalized dining experience inspired by warm Mediterranean hospitality.",
-    "celebrationMoments": [
-      "Anniversaries",
-      "Family dinners",
-      "Business lunches",
-      "Birthday evenings"
-    ],
-    "tipsLabel": "Booking Tips",
-    "tipsText": "For groups of 6+ guests, please mention details in your message so our team can prepare your table setting in advance.",
-    "form": {
-      "nameLabel": "Name",
-      "namePlaceholder": "Your full name",
-      "emailLabel": "Email",
-      "emailPlaceholder": "you@example.com",
-      "phoneLabel": "Phone",
-      "phonePlaceholder": "+0 0000000",
-      "dateLabel": "Date",
-      "timeLabel": "Time",
-      "personsLabel": "No. of Persons",
-      "personOptionOne": "{{count}} person",
-      "personOptionMany": "{{count}} persons",
-      "personOptionPlus": "{{count}}+ persons",
-      "messageLabel": "Message",
-      "messagePlaceholder": "Tell us if you have dietary preferences or a special occasion.",
-      "submitButton": "Send Reservation Request",
-      "loadingMsg": "Sending Reservation Request...",
-      "successMessage": "Thanks. Your reservation request has been received."
-    }
-  },
-  "footer": {
-    "navigation": "Navigation",
-    "followUs": "Follow Us",
-    "developedBy": "Website Made With 💛 By Step Up Analytics © {{currYear}}, All Rights Reserved"
-  },
   "privacy-policy": {
     "title": "Privacy Policy",
-    "badge": "Netherlands Privacy Notice",
-    "intro": "This privacy policy explains how {{restaurantName}} processes personal data through its website in line with the General Data Protection Regulation (GDPR/AVG) and Dutch privacy requirements.",
+    "badge": "Privacy notice",
+    "intro": "This privacy policy explains how {{restaurantName}} processes personal data through its website in line with the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018.",
     "labels": {
       "restaurant": "Restaurant",
-      "kvk": "KVK",
       "address": "Address",
       "phone": "Phone",
       "email": "Email"
@@ -351,7 +12,7 @@
     "sections": {
       "controller": {
         "title": "1. Data Controller",
-        "body": "{{restaurantName}} is the controller responsible for the processing of personal data through this website and restaurant-related contact channels in the Netherlands."
+        "body": "{{restaurantName}} is the controller responsible for the processing of personal data through this website and its contact channels in the United Kingdom."
       },
       "personalData": {
         "title": "2. Personal Data We Collect",
@@ -364,11 +25,11 @@
       },
       "purposes": {
         "title": "3. Why We Process Your Data",
-        "body": "We process personal data only where a lawful basis under Article 6 GDPR applies. This includes fulfilling reservations, responding to questions, maintaining website security, complying with Dutch legal obligations, and using consent where that is required for optional cookies or similar tools."
+        "body": "We process personal data only where a lawful basis under Article 6 UK GDPR applies. This includes fulfilling orders, responding to questions, maintaining website security, complying with UK legal obligations, and using consent where that is required for optional cookies or similar tools."
       },
       "retention": {
         "title": "4. Retention",
-        "body": "We do not keep personal data longer than necessary. Reservation, enquiry, and service records are retained only for operational follow-up, administration, and any legal obligations that apply under Dutch law, after which they are deleted or anonymized."
+        "body": "We do not keep personal data longer than necessary. Order, enquiry, and service records are retained only for operational follow-up, administration, and any legal obligations that apply under UK law, after which they are deleted or anonymized."
       },
       "sharing": {
         "title": "5. Sharing of Data",
@@ -382,7 +43,7 @@
         "title": "7. Your Rights",
         "body": "Under GDPR/AVG, you may request access to your data, correction, deletion, restriction, objection, and data portability where applicable. You may also withdraw consent for consent-based processing at any time.",
         "contactPrefix": "Requests can be sent to",
-        "contactSuffix": ". You also have the right to submit a complaint to the Dutch Data Protection Authority, the Autoriteit Persoonsgegevens."
+        "contactSuffix": ". You also have the right to submit a complaint to the Information Commissioner's Office (ICO)."
       },
       "cookies": {
         "title": "8. Cookies",
@@ -398,89 +59,9 @@
       }
     }
   },
-  "reviews": {
-    "eyebrow": "Google Reviews",
-    "heading": "What Amsterdam Loves About Mima",
-    "description": "Real words from our guests across Amsterdam — from daily fresh hummus and golden falafel to warm pita straight from the oven.",
-    "featuredLabel": "Guest favorite",
-    "stats": {
-      "shown": "Testimonials shown",
-      "fiveStar": "Five-star reviews",
-      "average": "Average in this set"
-    },
-    "controls": {
-      "previous": "Previous reviews",
-      "next": "Next reviews"
-    },
-    "summary": {
-      "label": "Google review snapshot",
-      "avgRating": "4.9",
-      "totalReviews": "1,200+ Google Reviews"
-    },
-    "data": [
-      {
-        "name": "Suzanne Rastovac",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Signature Hummus & Warm Pita",
-        "message": "My friend and I had an absolutely wonderful experience at Mima. The atmosphere is warm and inviting, with lovely natural textures and music that make you feel right at home. The Mediterranean food is truly fantastic. Every dish was full of flavor and prepared with great care. A special mention goes to the warm flatbread and signature hummus: perfectly seasoned and so generous in portion. Mima is an absolute gem in Amsterdam."
-      },
-      {
-        "name": "Sophie van Dijk",
-        "rating": "5",
-        "location": "Mima De Pijp",
-        "dish": "Golden Herb Falafel & Mezze",
-        "message": "Hands down the best falafel and fresh hummus bowls in Amsterdam! The green herb falafel is crispy on the outside and super fluffy inside. We had the Mediterranean Mezze sharing plate with pickled vegetables, fresh za'atar pita, and homemade dips. The team was so kind and welcoming. Highly recommend visiting!"
-      },
-      {
-        "name": "Lars de Boer",
-        "rating": "5",
-        "location": "Mima De Pijp",
-        "dish": "Fresh Za'atar Pita & Dips",
-        "message": "A great hotspot in De Pijp for a healthy, vibrant lunch. You can taste the quality in every single ingredient — everything is super fresh, perfectly spiced with sumac and tahini, and the portion sizes are very generous. The pita bread served warm straight from the oven is unbeatable."
-      },
-      {
-        "name": "Elena Rossi",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Mediterranean Bowl & Labneh",
-        "message": "Mima has become our go-to spot for weekend lunches and takeaways! The vibrant Mediterranean bowls with roasted aubergine, pomegranate seeds, and creamy labneh are unbelievable. Fast service, cozy aesthetics, and honest healthy food done right."
-      },
-      {
-        "name": "Thomas Bakker",
-        "rating": "5",
-        "location": "Mima Zuidas",
-        "dish": "Roasted Cauliflower & Tahini",
-        "message": "Stopped by for lunch at Mima Zuidas and was blown away. Fresh Mediterranean street food elevated to perfection. The roasted cauliflower with tahini sauce and the chicken shawarma bowl are bursting with authentic flavours. Clean, quick, and delicious."
-      },
-      {
-        "name": "Camille Laurent",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Crispy Falafel & Spicy Zhoug",
-        "message": "The atmosphere here is so cheerful and refreshing! Loved the vegan and vegetarian options — the crispy falafel with spicy zhoug and silky smooth hummus was the highlight of our Amsterdam trip. Marc, Michiel, and the entire team make you feel like family."
-      },
-      {
-        "name": "Bram Visser",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Artisanal Spreads & Flatbread",
-        "message": "Consistently fantastic food! I've ordered multiple times to the office and eaten in at their Jan Pieter Heijestraat location. The freshness of the herbs, the texture of the warm bread, and the rich olive oil they use make all the difference. Amsterdam's finest Mediterranean."
-      },
-      {
-        "name": "Nora Al-Mansoor",
-        "rating": "5",
-        "location": "Mima De Pijp",
-        "dish": "Signature Bowls & Fresh Drinks",
-        "message": "As someone who loves authentic Eastern Mediterranean food, Mima hits all the right notes. Perfectly balanced acidity, fresh herbs, aromatic spices, and genuine hospitality. Don't miss their house lemonades and fresh pita bread!"
-      }
-    ]
-  },
   "dish": {
     "unavailable": "Unavailable",
-    "currentlyUnavailable": "Currently unavailable at this location",
     "nutrition": "Nutrition",
-    "view_nutrition": "View nutrition for {{name}}",
     "nutrition_facts": "Nutrition & Values",
     "nutrition_unavailable": "Nutrition details are not available for this dish.",
     "calories": "Calories",
@@ -495,8 +76,6 @@
     "dietary_and_allergens": "Allergens & dietary",
     "tags_disclaimer": "Indicative only. Ask staff if you have a severe allergy.",
     "per_100": "per 100 g",
-    "excludes_items_one": "Excludes {{count}} item without nutrition data",
-    "excludes_items_other": "Excludes {{count}} items without nutrition data",
     "extras_not_included": "Add-ons and extra sauces are not included in nutrition.",
     "order_nutrition": "Order Nutrition",
     "tags": {
@@ -530,14 +109,12 @@
     "empty_sub": "Add items from the menu to get started.",
     "per_unit": "each",
     "orderTiming": "Order Timing",
-    "scheduled": "Schedule for later",
     "today": "Today",
     "scheduledOrder": "Scheduled",
     "date": "Date",
     "time": "Time Slot",
-    "selectSlot": "Select 15-min slot",
-    "slot_in_past": "Please choose a 15-minute slot between 11:30 and 21:30 (Amsterdam time).",
-    "closedAfter2130": "Today is no longer available after 21:30 Amsterdam.",
+    "slot_in_past": "Choose a collection time between {{open}} and {{close}}.",
+    "closedAfter2130": "Tonight's last slot has gone. Choose another date.",
     "subtotal": "Subtotal",
     "price_disclaimer": "Final price may vary. Exact total confirmed at checkout.",
     "checkout": "Proceed to Checkout",
@@ -547,31 +124,35 @@
     "removeUnavailable": "Remove unavailable items",
     "total_nutrition": "Total Nutrition",
     "extra_in_build": "{{extra}} is already on your {{dish}}.",
-    "extra_is_line": "{{extra}} is already in your cart as its own item. Remove it to add it to your {{dish}}."
+    "extra_is_line": "{{extra}} is already in your cart as its own item. Remove it to add it to your {{dish}}.",
+    "noSlots": "No slots left",
+    "afterMidnightSlot": "{{time}} (after midnight)"
   },
   "location": {
-    "select_location": "Select Location",
     "switch_modal_title": "Switch Restaurant Location?",
     "switch_modal_desc": "Your cart contains items from {{currentLocation}}. Switching to {{newLocation}} will clear your cart because menu items and availability are specific to each location.",
     "switch_confirm": "Switch & Clear Cart",
     "cancel": "Cancel",
-    "all_locations": "Amsterdam Locations",
-    "hours": "Hours",
-    "phone": "Phone",
     "selected_location": "Selected Location"
   },
   "menu": {
-    "eyebrow": "Menu",
-    "title": "Mediterranean Classics, Crafted Fresh Daily",
-    "being_set_up_title": "Our menu is being set up",
-    "being_set_up": "Please try again a little later.",
-    "try_again": "Try Again"
+    "being_set_up_title": "The menu is being updated",
+    "being_set_up": "Check back in a few minutes.",
+    "try_again": "Try again",
+    "title": "Dessert and shake menu",
+    "subtitle": "Add what you fancy to your bag and collect it at the window.",
+    "subtitle_offline": "Everything on the window board, with prices. Online ordering opens soon; until then, order at the window.",
+    "sections": "Menu sections",
+    "error_title": "The menu didn't load",
+    "error_body": "Check your connection and try again.",
+    "empty_title": "Nothing on the menu right now",
+    "empty_body": "We open at 5PM. Have a look then.",
+    "ordering_soon": "Online ordering opens soon",
+    "ordering_soon_named": "{{name}}: online ordering opens soon"
   },
   "checkout": {
-    "pageTitle": "Checkout",
     "step1Badge": "Step 1 of 2",
     "step1Title": "Contact & Delivery Details",
-    "step1Subtitle": "Please provide your delivery address and contact information to prepare your order.",
     "fulfillmentType": "Fulfillment Option",
     "delivery": "Delivery",
     "deliveryDesc": "Delivered directly to your door",
@@ -586,10 +167,8 @@
     "fullNamePlaceholder": "e.g. Tariq Ali",
     "email": "Email Address",
     "emailPlaceholder": "e.g. tariq@example.com",
-    "emailHint": "We'll send your order confirmation and updates here",
     "phone": "Phone Number",
     "phonePlaceholder": "e.g. +31 6 12345678",
-    "phoneHint": "For courier or restaurant contact regarding your order",
     "address": "Street and House Number",
     "addressPlaceholder": "e.g. Keizersgracht 123",
     "postalCode": "Postal Code",
@@ -598,28 +177,24 @@
     "orderNotesPlaceholder": "e.g. Ring bell twice, door code #1234, allergy notes...",
     "orderKind": {
       "todayTitle": "Today's Order",
-      "todayDesc": "Prepared and fulfilled today",
-      "scheduledTitle": "Scheduled Order",
-      "scheduledDesc": "Pre-ordered for a future date"
+      "scheduledTitle": "Scheduled Order"
     },
     "orderDate": "Date",
     "orderTime": "Time Slot (15-min)",
-    "selectTimeSlot": "Select a time slot",
-    "noSlotsToday": "Today is no longer available after 21:30 Europe/Amsterdam; please choose a future date.",
-    "operatingHoursNotice": "Orders are fulfilled between 11:30 and 21:30 (Europe/Amsterdam).",
-    "slotHelp": "Please select a 15-minute time slot between 11:30 and 21:30.",
+    "noSlotsToday": "No slots left",
+    "operatingHoursNotice": "Collection from {{open}} to {{close}}, London time, every day.",
     "orderSummary": "Order Summary",
     "editCart": "Edit Cart",
     "subtotal": "Subtotal",
     "deliveryFee": "Delivery",
     "deliveryCalculated": "Calculated at next step",
     "estimatedTotal": "Estimated Total",
-    "priceDisclaimer": "Prices are in EUR (€) and include VAT. Final payment is processed securely via Mollie.",
+    "priceDisclaimer": "Prices include VAT. Payment is processed securely.",
     "submitImmediate": "Proceed to Payment",
     "submitScheduled": "Submit Scheduled Order",
     "submitting": "Processing your order...",
     "emptyCartTitle": "Your cart is empty",
-    "emptyCartDesc": "You don't have any items in your cart yet. Explore our authentic Mediterranean menu and add your favorite dishes to start checking out.",
+    "emptyCartDesc": "You don't have any items in your cart yet. Have a look at the menu and add something sweet.",
     "exploreMenu": "Explore Menu",
     "backToHome": "Return to Home",
     "validation": {
@@ -631,8 +206,8 @@
       "postalCodeRequired": "Please enter a valid postal code",
       "dateRequired": "Please choose an order date",
       "timeRequired": "Please choose a 15-minute time slot",
-      "slotInPast": "Please select a 15-minute time slot between 11:30 and 21:30.",
-      "todayClosed": "Today is no longer available after 21:30 Europe/Amsterdam; please choose a future date."
+      "slotInPast": "Choose a collection time between {{open}} and {{close}}.",
+      "todayClosed": "Tonight's last slot has gone. Choose another date."
     },
     "scheduledSuccess": {
       "badge": "Scheduled Order Request Received",
@@ -644,169 +219,53 @@
       "contactLabel": "Contact & Details",
       "summaryLabel": "Order Items",
       "button": "Back to Home"
-    },
-    "paymentStep": {
-      "badge": "Payment Confirmation (Demo)",
-      "badgePayable": "Ready to Pay",
-      "badgeAwaiting": "Awaiting Restaurant Acceptance",
-      "badgePlaced": "Order Placed & Paid",
-      "badgeRejected": "Order Declined",
-      "badgeCancelled": "Order Cancelled",
-      "title": "Complete Payment (Demo)",
-      "subtitle": "Review your order details and confirm payment to place your order with the kitchen.",
-      "awaitingTitle": "Waiting for Restaurant Acceptance",
-      "awaitingSubtitle": "Your scheduled order request for {{date}} at {{time}} has been received. You will receive an email once the restaurant confirms your order.",
-      "placedTitle": "Order Placed & Paid!",
-      "placedSubtitle": "Order #{{orderId}} has been confirmed and placed with the kitchen.",
-      "alreadyPaidTitle": "Order Already Paid",
-      "alreadyPaidSubtitle": "This order has already been paid and confirmed with the kitchen.",
-      "rejectedTitle": "Order Declined",
-      "rejectedSubtitle": "We apologize, but this scheduled order request was declined by the restaurant.",
-      "cancelledTitle": "Order Cancelled",
-      "cancelledSubtitle": "This order has been cancelled and cannot be paid.",
-      "errorTitle": "Unable to Load Order",
-      "noOrderId": "No order ID provided in URL.",
-      "demoNoticeTitle": "Demo / POC Mode",
-      "demoNotice": "External payment gateway redirects are disabled in this demo. Confirming sets the order directly to placed in the kitchen queue.",
-      "payButton": "Pay {{amount}} & Place Order",
-      "payButtonGeneric": "Confirm Payment & Place Order",
-      "processing": "Processing Payment...",
-      "refreshStatus": "Check Status Again",
-      "trackOrderBtn": "View Order Tracking",
-      "orderReference": "Order Reference",
-      "fulfillmentType": "Fulfillment Type",
-      "requestedTime": "Requested Time",
-      "contactDetails": "Customer Details",
-      "itemsSummary": "Order Items",
-      "deliveryAddress": "Delivery Address",
-      "pickupLocation": "Pickup Location",
-      "total": "Total Amount",
-      "button": "Back to Home",
-      "exploreMenu": "Browse Menu",
-      "tryAgain": "Try Again"
-    },
-    "trackOrder": {
-      "badge": "Live Order Tracking",
-      "title": "Track Your Order",
-      "subtitle": "View live kitchen updates, preparation status, and delivery progress for your order.",
-      "lookupTitle": "Find Your Order",
-      "lookupSubtitle": "Enter your Order ID, Email address, or Phone number to check the status of your order.",
-      "tabOrderId": "Order Reference",
-      "tabEmail": "Email Address",
-      "tabPhone": "Phone Number",
-      "orderIdLabel": "Order ID or Number",
-      "orderIdPlaceholder": "e.g. order_01J... or 1024",
-      "emailLabel": "Email Address",
-      "emailPlaceholder": "e.g. yourname@example.com",
-      "phoneLabel": "Phone Number",
-      "phonePlaceholder": "e.g. +31612345678",
-      "searchBtn": "Track Order",
-      "searching": "Searching...",
-      "validationEmpty": "Please enter an Order ID, Email address, or Phone number.",
-      "notFoundTitle": "Order Not Found",
-      "notFoundMessage": "No active order was found matching the provided details. Please verify your info and try again.",
-      "timelineTitle": "Order Status",
-      "liveBadge": "Live Status",
-      "liveUpdatesActive": "Live updates active",
-      "lastUpdated": "Updated {{time}}",
-      "justNow": "Just now",
-      "copyOrderRef": "Copy Reference",
-      "copied": "Copied!",
-      "scheduledBadge": "Scheduled Booking",
-      "todayBadge": "Today Order",
-      "stepPlaced": "Order Confirmed",
-      "stepPreparing": "Kitchen Preparing",
-      "stepReadyDelivery": "Ready for Delivery",
-      "stepOutDelivery": "Out for Delivery",
-      "stepDelivered": "Delivered",
-      "stepReadyPickup": "Ready for Pickup",
-      "stepPickedUp": "Collected",
-      "acceptedTitle": "Your Booking has been Accepted!",
-      "acceptedDesc": "Please complete payment to finalize your booking and send your ticket to the kitchen queue.",
-      "awaitingTitle": "Waiting for Restaurant Confirmation",
-      "awaitingDesc": "Your scheduled booking for {{date}} at {{time}} has been submitted. Our restaurant will review and confirm shortly.",
-      "todayCreatedTitle": "Payment Pending",
-      "todayCreatedDesc": "Please complete payment to send your order to the kitchen queue.",
-      "readyPickupTitle": "Your Order is Ready for Pickup!",
-      "readyPickupDesc": "Your food is freshly packed and waiting for you at the restaurant counter.",
-      "readyDeliveryTitle": "Food is Packed & Ready",
-      "readyDeliveryDesc": "Your meal is freshly prepared and waiting for courier pickup.",
-      "outDeliveryTitle": "Courier is on the Way!",
-      "outDeliveryDesc": "Your courier is en route to your delivery address.",
-      "deliveredTitle": "Delivered — Enjoy Your Meal!",
-      "deliveredDesc": "Your order has been delivered. Thank you for choosing Belqees!",
-      "pickedUpTitle": "Picked Up — Enjoy Your Meal!",
-      "pickedUpDesc": "Your order has been collected. Thank you for visiting Belqees!",
-      "rejectedTitle": "Booking Declined",
-      "rejectedDesc": "The restaurant was unable to accept this scheduled booking request.",
-      "rejectionReason": "Reason provided:",
-      "cancelledTitle": "Order Cancelled",
-      "cancelledDesc": "This order has been cancelled.",
-      "callRestaurant": "Call Restaurant",
-      "getDirections": "Get Directions",
-      "selectAnotherSlot": "Pick Another Time Slot",
-      "activeOrdersTitle": "Your Active Orders",
-      "activeOrdersSubtitle": "You have {{count}} active orders in progress. Select an order to view live details.",
-      "backToActiveOrders": "Back to Active Orders",
-      "viewTracking": "Track Order",
-      "actionRefresh": "Refresh Status",
-      "actionTrackAnother": "Search Another Order",
-      "actionTrackLive": "Track Live Order",
-      "actionPayNow": "Complete Payment",
-      "orderSummary": "Order Details",
-      "orderNotes": "Kitchen & Delivery Notes",
-      "pickupLocationLabel": "Pickup Location",
-      "deliveryAddressLabel": "Delivery Address",
-      "backToHome": "Back to Home",
-      "browseMenu": "Browse Menu",
-      "estimatedReady": "Requested For"
     }
   },
-  "orderProcess": {
-    "eyebrow": "HOW IT WORKS",
-    "heading": "Order in 3 Simple Steps",
-    "tabDelivery": "Delivery",
-    "tabPickup": "Pickup",
-    "ctaDelivery": "Order Delivery",
-    "ctaPickup": "Order Pickup",
-    "stepsDelivery": [
-      {
-        "title": "Choose Location",
-        "desc": "Select West, De Pijp, or Zuidas and pick ASAP or schedule ahead."
-      },
-      {
-        "title": "Pick Your Food",
-        "desc": "Choose fresh stone-baked pitas, bowls, salads, and mezze dips."
-      },
-      {
-        "title": "Delivery",
-        "desc": "Hot and fresh to your doorstep or park spot in ~25–35 mins."
-      }
-    ],
-    "stepsPickup": [
-      {
-        "title": "Choose Location",
-        "desc": "Select West, De Pijp, or Zuidas and choose your pickup time."
-      },
-      {
-        "title": "Pick Your Food",
-        "desc": "Choose fresh stone-baked pitas, bowls, salads, and mezze dips."
-      },
-      {
-        "title": "Pickup",
-        "desc": "Ready to collect at the counter in 10–15 mins. Skip the queue."
-      }
-    ],
-    "trustBadges": {
-      "fresh": "Fresh Daily",
-      "deliverySpeed": "~25–35 Min Delivery",
-      "pickupSpeed": "10–15 Min Pickup",
-      "payment": "iDEAL & Apple Pay"
+  "nav": {
+    "menu": "Menu",
+    "find_us": "Find us",
+    "track_order": "Track order",
+    "privacy": "Privacy",
+    "bag": "Open bag",
+    "bag_count": "Open bag, {{count}} items"
+  },
+  "home": {
+    "hero": {
+      "open_now": "Open now till 2AM",
+      "opens_at": "Open today 5PM to 2AM",
+      "title": "Dessert cabin on Western Avenue",
+      "body": "Cookie dough, brownies, milk cake and shakes, made at the window in Park Royal. Order ahead and collect.",
+      "cta": "Order desserts",
+      "photo_alt": "A warm brownie under soft serve"
     },
-    "b2b": {
-      "title": "B2B & Bulk Orders:",
-      "desc": "Schedule your order date & time at checkout. The restaurant will review and accept your booking.",
-      "tag": "Schedule Ahead"
+    "teaser": {
+      "title": "Cookie dough to karak chai",
+      "body": "The whole window board, every section with prices. Order on the menu page and collect at the hatch.",
+      "cta": "Order from the menu",
+      "from": "from {{price}}",
+      "tiles": {
+        "cookie-dough-club": "Cookie dough",
+        "brownie-bar": "Brownie bar",
+        "milkshakes": "Milkshakes",
+        "sip-society": "Hot chocolate menu"
+      }
+    },
+    "visit": {
+      "title": "Pull up on Western Avenue",
+      "body": "We're a drive-by cabin. Order at the window, then eat in the car or take it home.",
+      "hours_label": "Open",
+      "hours": "5PM to 2AM, every day",
+      "address_label": "Address",
+      "parking_label": "Parking",
+      "parking": "Plenty, right outside",
+      "cta": "Get directions",
+      "video_alt": "Night-time clip of the lit-up Sweet'N'Sip cabin with a queue at the window",
+      "feed_title": "Instagram photos",
+      "feed_cta": "Follow @{{handle}}"
     }
+  },
+  "api": {
+    "not_configured": "Online ordering is being set up. Order at the window on Western Avenue for now.",
+    "offline": "We couldn't reach the shop. Check your connection and try again."
   }
 }

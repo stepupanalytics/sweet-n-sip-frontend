@@ -14,6 +14,7 @@ import OrderLookupForm from "../components/TrackOrderComponents/OrderLookupForm"
 import OrderStatusTimeline from "../components/TrackOrderComponents/OrderStatusTimeline";
 import OrderDetailsSummary from "../components/TrackOrderComponents/OrderDetailsSummary";
 import OrdersSidebar from "../components/TrackOrderComponents/OrdersSidebar";
+import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 export default function TrackOrderPage({ navigateToSection }) {
   const { t } = useTranslation();
@@ -266,11 +267,13 @@ export default function TrackOrderPage({ navigateToSection }) {
         }
       }
     } catch (err) {
-      const errMsg =
-        err?.message ||
+      const errMsg = apiErrorMessage(
+        err,
+        t,
         t("trackOrder.notFoundMessage", {
           defaultValue: "No order found matching the provided details.",
-        });
+        })
+      );
       setLookupError(errMsg);
     } finally {
       setLoading(false);
@@ -339,9 +342,9 @@ export default function TrackOrderPage({ navigateToSection }) {
 
   return (
     <main className="relative isolate min-h-[85vh] overflow-hidden bg-(--color-background) py-8 sm:py-12 lg:py-14 text-(--color-text-main)">
-      {/* Ambient Background Glow with Mima Palette */}
+      {/* Ambient Background Glow with brand palette */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(27,56,43,0.1),transparent_40%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(20,26,68,0.1),transparent_40%)]" />
         <div className="absolute inset-x-0 top-0 h-72 bg-linear-to-b from-(--color-component-background)/45 to-transparent" />
       </div>
 
@@ -389,7 +392,7 @@ export default function TrackOrderPage({ navigateToSection }) {
 
         {/* Content View */}
         {loading ? (
-          <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 sm:p-12 text-center shadow-[0_24px_48px_rgba(27,56,43,0.08)] backdrop-blur-md">
+          <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 sm:p-12 text-center shadow-[0_24px_48px_rgba(20,26,68,0.08)] backdrop-blur-md">
             <LuLoaderCircle className="mx-auto h-10 w-10 animate-spin text-(--color-highlight)" />
             <p className="mt-4 text-sm font-semibold text-(--color-text-main)/80">
               {t("trackOrder.searching", { defaultValue: "Loading orders..." })}
@@ -425,7 +428,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                       id="track-order-refresh-btn"
                       onClick={handleRefreshStatus}
                       disabled={refreshing}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
+                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
                     >
                       <LuRefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
                       <span>
@@ -458,7 +461,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                   </div>
                 </>
               ) : (
-                <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 text-center shadow-[0_16px_32px_rgba(27,56,43,0.06)]">
+                <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 text-center shadow-[0_16px_32px_rgba(20,26,68,0.06)]">
                   <p className="text-sm text-(--color-text-main)/80">
                     Select an order from the list on the left to view tracking details.
                   </p>

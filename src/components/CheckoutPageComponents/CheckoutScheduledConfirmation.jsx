@@ -41,12 +41,12 @@ export default function CheckoutScheduledConfirmation({
   return (
     <main className="relative isolate min-h-[80vh] overflow-hidden bg-(--color-background) py-8 sm:py-12 md:py-16 text-(--color-text-main)">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(27,56,43,0.1),transparent_40%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(20,26,68,0.1),transparent_40%)]" />
         <div className="absolute inset-x-0 top-0 h-72 bg-linear-to-b from-(--color-component-background)/40 to-transparent" />
       </div>
 
       <div className="relative mx-auto w-full max-w-3xl px-3 sm:px-6 lg:px-8">
-        <div className="rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 shadow-[0_24px_48px_rgba(27,56,43,0.09)] backdrop-blur-md sm:p-8 md:p-10 text-center">
+        <div className="rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 shadow-[0_24px_48px_rgba(20,26,68,0.09)] backdrop-blur-md sm:p-8 md:p-10 text-center">
           <div className="mx-auto mb-4 sm:mb-5 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600 shadow-inner">
             <LuCheck className="h-8 w-8 sm:h-10 sm:w-10" />
           </div>
@@ -182,7 +182,7 @@ export default function CheckoutScheduledConfirmation({
               <Link
                 to={`/track-order?order_id=${encodeURIComponent(targetOrderId)}`}
                 id="scheduled-order-track-btn"
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-7 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] sm:w-auto"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-7 py-3 sm:py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] sm:w-auto"
               >
                 <LuNavigation className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span>

@@ -13,10 +13,11 @@ import {
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
 import { getPaymentEligibility, confirmPayment } from "../services/checkoutService";
-import { formatEUR } from "../utils/slotHelper";
+import { formatMoney } from "../utils/slotHelper";
 import PaymentHeader from "../components/CheckoutPaymentPageComponents/PaymentHeader";
 import PaymentDetailsCard from "../components/CheckoutPaymentPageComponents/PaymentDetailsCard";
 import PageLoader from "../components/Loader/PageLoader";
+import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 export default function CheckoutPaymentPage({ navigateToSection }) {
   const { t } = useTranslation();
@@ -79,10 +80,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
         }
         setOrder(data);
       } catch (err) {
-        const errMsg =
-          err?.errors && Array.isArray(err.errors) && err.errors.length > 0
-            ? err.errors.map(e => e.message).join(" • ")
-            : err?.message || "Failed to load order details.";
+        const errMsg = apiErrorMessage(err, t, "Failed to load order details.");
 
         // Check if error is due to scheduled order not accepted yet
         const isNotAccepted =
@@ -108,7 +106,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
         setLoading(false);
       }
     },
-    [navigate]
+    [navigate, t]
   );
 
   useEffect(() => {
@@ -136,10 +134,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
       const targetId = response?.order_id || response?.order?.id || orderId;
       navigate(`/track-order?order_id=${encodeURIComponent(targetId)}`, { replace: true });
     } catch (err) {
-      const errMsg =
-        err?.errors && Array.isArray(err.errors) && err.errors.length > 0
-          ? err.errors.map(e => e.message).join(" • ")
-          : err?.message || "Payment confirmation failed. Please try again.";
+      const errMsg = apiErrorMessage(err, t, "Payment confirmation failed. Please try again.");
       setApiError(errMsg);
       setSubmitting(false);
     }
@@ -191,7 +186,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
     <main className="relative isolate min-h-[85vh] overflow-clip bg-(--color-background) py-8 sm:py-12 md:py-14 text-(--color-text-main)">
       {/* Background Ambience */}
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(27,56,43,0.1),transparent_40%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_80%_80%,rgba(20,26,68,0.1),transparent_40%)]" />
         <div className="absolute inset-x-0 top-0 h-72 bg-linear-to-b from-(--color-component-background)/45 to-transparent" />
       </div>
 
@@ -205,12 +200,12 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
             aria-label="Return to home"
           >
             <img
-              src="/61bcb6e4f68b4dd3a2fd59ae_Mima_Primary_Logo_Dark_Green-p-500.png"
-              alt="Mima"
+              src="/sns/logo.webp"
+              alt="Sweet'N'Sip"
               className="h-8 sm:h-9 w-auto object-contain"
             />
             <span className="text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
-              Mima
+              Sweet'N'Sip
             </span>
           </button>
           <button
@@ -239,7 +234,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
 
         {/* Content Section */}
         {!order || !order.items || order.items.length === 0 ? (
-          <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 sm:p-10 text-center shadow-[0_24px_48px_rgba(27,56,43,0.09)] backdrop-blur-md">
+          <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 sm:p-10 text-center shadow-[0_24px_48px_rgba(20,26,68,0.09)] backdrop-blur-md">
             <PaymentHeader
               stateType={stateType}
               orderId={orderId}
@@ -265,7 +260,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
             {/* Left Column: Status, Message, Actions & Security Note
                 (sticks only when the viewport is tall enough to show all of it; no navbar on checkout) */}
             <div className="flex min-w-0 flex-col gap-4 md:top-6 md:[@media(min-height:44rem)]:sticky">
-              <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(27,56,43,0.08)] backdrop-blur-md">
+              <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
                 <PaymentHeader
                   stateType={stateType}
                   orderId={orderId}
@@ -290,7 +285,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                             order?.operational_status !== "accepted" &&
                             order?.operational_status !== "created")
                         }
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
                       >
                         {submitting ? (
                           <>
@@ -308,8 +303,8 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                               {(order?.total !== undefined && order?.total !== null) ||
                               (order?.order?.total !== undefined && order?.order?.total !== null)
                                 ? t("paymentStep.payButton", {
-                                    amount: formatEUR(order?.total ?? order?.order?.total),
-                                    defaultValue: `Pay ${formatEUR(order?.total ?? order?.order?.total)} & Place Order`,
+                                    amount: formatMoney(order?.total ?? order?.order?.total),
+                                    defaultValue: `Pay ${formatMoney(order?.total ?? order?.order?.total)} & Place Order`,
                                   })
                                 : t("paymentStep.payButtonGeneric", {
                                     defaultValue: "Confirm Payment & Place Order",
@@ -335,7 +330,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                         type="button"
                         onClick={() => fetchEligibility(orderId)}
                         disabled={loading}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(27,56,43,0.3)] disabled:opacity-50"
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] disabled:opacity-50"
                       >
                         <LuRefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
                         <span>
@@ -371,7 +366,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                       <button
                         type="button"
                         onClick={handleGoToMenu}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5"
+                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5"
                       >
                         <LuUtensils className="h-4 w-4" />
                         <span>{t("paymentStep.exploreMenu", { defaultValue: "Browse Menu" })}</span>
@@ -393,7 +388,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                         <button
                           type="button"
                           onClick={() => fetchEligibility(orderId)}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-0.5"
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5"
                         >
                           <LuRefreshCw className="h-4 w-4" />
                           <span>{t("paymentStep.tryAgain", { defaultValue: "Try Again" })}</span>

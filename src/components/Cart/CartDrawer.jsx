@@ -17,8 +17,10 @@ import {
   LuSparkles,
 } from "react-icons/lu";
 import {
-  formatEUR,
-  getAmsterdamNow,
+  formatMoney,
+  getStoreNow,
+  isAfterMidnight,
+  OPENING_HOURS,
   getMinSelectableDate,
   getAvailableTimeSlots,
   deriveOrderKind,
@@ -87,7 +89,7 @@ function SchedulePanel({ cart }) {
   const currentDate = cart.requested_date || minDate;
   const availableSlots = useMemo(() => getAvailableTimeSlots(currentDate), [currentDate]);
   const isOrderToday = deriveOrderKind(currentDate) === "today";
-  const { isAfterClosing } = getAmsterdamNow();
+  const { isAfterClosing } = getStoreNow();
 
   // Handle Date Selection
   const handleDateChange = newDate => {
@@ -122,7 +124,7 @@ function SchedulePanel({ cart }) {
           className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
             isOrderToday
               ? "border border-emerald-600/30 bg-emerald-500/10 text-emerald-800"
-              : "border border-(--color-mima-terracotta)/30 bg-(--color-mima-terracotta)/10 text-(--color-mima-terracotta-dark)"
+              : "border border-(--color-sns-cabin)/30 bg-(--color-sns-cabin)/10 text-(--color-sns-cabin-dark)"
           }`}
         >
           <LuSparkles className="h-3 w-3" />
@@ -170,11 +172,13 @@ function SchedulePanel({ cart }) {
             className="w-full rounded-lg border border-(--color-highlight)/20 bg-(--color-component-background)/30 px-2 py-1.5 text-xs font-medium text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background) disabled:cursor-not-allowed disabled:opacity-50"
           >
             {availableSlots.length === 0 ? (
-              <option value="">{t("cart.closedAfter2130", { defaultValue: "Closed" })}</option>
+              <option value="">{t("cart.noSlots", { defaultValue: "No slots left" })}</option>
             ) : (
               availableSlots.map(slot => (
                 <option key={slot} value={slot}>
-                  {slot}
+                  {isAfterMidnight(slot)
+                    ? t("cart.afterMidnightSlot", { time: slot, defaultValue: "{{time}} (after midnight)" })
+                    : slot}
                 </option>
               ))
             )}
@@ -188,8 +192,8 @@ function SchedulePanel({ cart }) {
           <LuCircleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
           <span>
             {t("cart.closedAfter2130", {
-              defaultValue:
-                "Today is no longer available after 21:30 Amsterdam. Please select a future date.",
+              ...OPENING_HOURS,
+              defaultValue: "Tonight's last slot has gone. Choose another date.",
             })}
           </span>
         </div>
@@ -198,8 +202,8 @@ function SchedulePanel({ cart }) {
       {!hasValidSlot && availableSlots.length > 0 && (
         <p className="mt-2 text-xs text-red-600">
           {t("cart.slot_in_past", {
-            defaultValue:
-              "Please choose a 15-minute slot between 11:30 and 21:30 (Amsterdam time).",
+            ...OPENING_HOURS,
+            defaultValue: "Choose a collection time between {{open}} and {{close}}.",
           })}
         </p>
       )}
@@ -210,24 +214,21 @@ function SchedulePanel({ cart }) {
 // ── Floating cart button ───────────────────────────────────────────────────
 
 function FloatingCartBtn() {
-  const { itemCount, openCart } = useCart();
+  const { itemCount, subtotal, openCart } = useCart();
+  if (itemCount < 1) return null;
   return (
     <button
       id="floating-cart-btn"
       type="button"
-      aria-label={`Open cart${itemCount > 0 ? `, ${itemCount} items` : ""}`}
+      aria-label={`Open bag, ${itemCount} items`}
       onClick={openCart}
-      className="fixed bottom-6 right-6 z-70 flex cursor-pointer items-center gap-2 rounded-full border-none bg-(--color-highlight) px-5 py-4 text-(--color-background) shadow-[0_8px_28px_rgba(27,56,43,0.35),0_2px_8px_rgba(27,56,43,0.18)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_32px_rgba(27,56,43,0.45)]"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-70 mx-auto flex h-14 max-w-md cursor-pointer items-center gap-3 rounded-full bg-night pl-2 pr-6 text-milk shadow-[0_10px_30px_-8px_rgba(13,17,48,0.6)]"
     >
-      <LuShoppingCart className="h-6 w-6 shrink-0" />
-      {itemCount > 0 && (
-        <span
-          aria-hidden="true"
-          className="flex h-6 min-w-6 items-center justify-center rounded-full bg-(--color-background) px-1.5 text-xs font-extrabold leading-none text-(--color-highlight)"
-        >
-          {itemCount > 99 ? "99+" : itemCount}
-        </span>
-      )}
+      <span className="grid h-10 min-w-10 place-items-center rounded-full bg-yolk px-2 text-sm font-extrabold text-night">
+        {itemCount > 99 ? "99+" : itemCount}
+      </span>
+      <span className="text-base font-bold">View bag</span>
+      <span className="ml-auto text-base font-extrabold text-yolk">{formatMoney(subtotal)}</span>
     </button>
   );
 }
@@ -298,8 +299,8 @@ export default function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label={t("cart.title", { defaultValue: "Your cart" })}
-        className={`fixed bottom-0 right-0 top-0 z-90 flex w-full max-w-sm flex-col bg-(--color-background) shadow-[-8px_0_32px_rgba(27,56,43,0.15)] transition-transform duration-300 ease-in-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        className={`fixed bottom-0 right-0 top-0 z-90 flex w-full max-w-sm flex-col bg-(--color-background) shadow-[-8px_0_32px_rgba(20,26,68,0.15)] transition-transform duration-300 ease-in-out ${
+          isOpen ? "visible translate-x-0" : "invisible translate-x-full"
         }`}
       >
         {/* Header */}
@@ -387,14 +388,14 @@ export default function CartDrawer() {
                       </div>
                       <LineSelections item={item} />
                       <p className="m-0 text-xs text-(--color-text-main)/60">
-                        {formatEUR(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
+                        {formatMoney(item.unit_price)} {t("cart.per_unit", { defaultValue: "each" })}
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
                       <QuantityStepper item={item} isUnavailable={isUnavailable} />
                       {/* Line subtotal */}
                       <p className="m-0 text-sm font-bold text-(--color-highlight)">
-                        {formatEUR(item.unit_price * item.quantity)}
+                        {formatMoney(item.unit_price * item.quantity)}
                       </p>
                     </div>
                   </li>
@@ -427,7 +428,7 @@ export default function CartDrawer() {
                   {t("cart.subtotal", { defaultValue: "Subtotal" })}
                 </span>
                 <span className="text-base font-bold text-(--color-highlight)">
-                  {formatEUR(subtotal)}
+                  {formatMoney(subtotal)}
                 </span>
               </div>
               <p className="m-0 flex items-start gap-1.5 text-xs italic text-(--color-text-main)/50">
@@ -457,7 +458,7 @@ export default function CartDrawer() {
                 closeCart();
                 navigate("/checkout");
               }}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(27,56,43,0.22)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(27,56,43,0.32)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_22px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-px hover:shadow-[0_14px_28px_rgba(20,26,68,0.32)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
             >
               {t("cart.checkout", { defaultValue: "Proceed to Checkout" })}
               <LuArrowRight className="h-5 w-5 shrink-0" />

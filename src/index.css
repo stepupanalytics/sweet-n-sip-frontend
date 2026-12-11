@@ -1,27 +1,54 @@
 @import "tailwindcss";
-@import "lenis/dist/lenis.css";
 
+/*
+ * The Sweet'N'Sip palette is taken from the cabin and its window menu board:
+ * raspberry walls and ribbons, teal pill signs, yolk sign letters, a pale pink
+ * ground and plum-black ink. One palette and one typeface (Archivo, condensed
+ * for display) for every page: the home page reads as a poster, /menu as the board.
+ */
 :root {
-  /* Mima Signature Palette */
-  --color-mima-dark: #1b382b;
-  --color-mima-forest: #234736;
-  --color-mima-deep: #14281f;
-  --color-mima-sand: #f7f3ec;
-  --color-mima-sand-light: #fdfbf7;
-  --color-mima-sand-dark: #eae0cf;
-  --color-mima-terracotta: #c96d53;
-  --color-mima-terracotta-dark: #b0573e;
-  --color-mima-gold: #cd792d;
-  --color-mima-sage: #8fbfb7;
-  --color-mima-charcoal: #19201c;
-  --color-mima-muted: #5e6b63;
+  --color-sns-night: #26101b;
+  --color-sns-night-2: #4a2233;
+  --color-sns-night-3: #1a0a12;
+  --color-sns-cabin: #b0124f;
+  --color-sns-cabin-dark: #8a0c3c;
+  --color-sns-yolk: #ffc83d;
+  --color-sns-pill: #1fb3c4;
+  --color-sns-pill-dark: #0b7f8c;
+  --color-sns-rose: #f7d5de;
+  --color-sns-milk: #fff5f4;
+  --color-sns-milk-light: #fffbf8;
+  --color-sns-blush: #fbe3e8;
+  --color-sns-ink: #26101b;
+  --color-sns-muted: #7a5a67;
 
-  /* App Theme Variables */
-  --color-background: #f7f3ec;
-  --color-text-main: #19201c;
-  --color-text-highlight: #c96d53;
-  --color-highlight: #1b382b;
-  --color-component-background: #eae0cf;
+  /* Theme variables shared by cart, checkout and order tracking */
+  --color-background: var(--color-sns-milk);
+  --color-text-main: var(--color-sns-ink);
+  --color-text-highlight: var(--color-sns-pill-dark);
+  --color-highlight: var(--color-sns-cabin);
+  --color-component-background: var(--color-sns-blush);
+
+  --font-sign: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+}
+
+@theme {
+  --font-sign: "Archivo", system-ui, sans-serif;
+  --font-body: "Archivo", system-ui, sans-serif;
+  --color-night: #26101b;
+  --color-night-2: #4a2233;
+  --color-cabin: #b0124f;
+  --color-cabin-dark: #8a0c3c;
+  --color-yolk: #ffc83d;
+  --color-pill: #1fb3c4;
+  --color-pill-dark: #0b7f8c;
+  --color-rose: #f7d5de;
+  --color-milk: #fff5f4;
+  --color-blush: #fbe3e8;
+  --color-ink: #26101b;
+  --color-card: #fffbf8;
+  --color-muted: #5e3f4c;
 }
 
 *,
@@ -32,24 +59,20 @@
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
   margin: 0;
   padding: 0;
   line-height: 1.5;
-  font-weight: 400;
   background-color: var(--color-background);
   color: var(--color-text-main);
-  font-family: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
+  font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-body::-webkit-scrollbar {
-  display: none;
 }
 
 h1,
@@ -57,96 +80,157 @@ h2,
 h3,
 h4,
 h5,
-h6 {
-  font-family: "Cormorant Garamond", "Montserrat", Georgia, serif;
+h6,
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body);
 }
 
-.font-editorial {
-  font-family: "Cormorant Garamond", Georgia, serif;
+/* Condensed heavy Archivo: the poster type used on their product shots */
+.font-poster {
+  font-family: var(--font-body);
+  font-stretch: 68%;
+  font-weight: 850;
+  letter-spacing: 0.005em;
+  line-height: 0.92;
 }
 
-.font-sans-clean {
-  font-family: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
+/* Poster display type: tall condensed capitals, as on their product posts */
+.sign-type {
+  font-family: var(--font-body);
+  font-stretch: 62%;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  line-height: 0.86;
 }
 
-Button,
-button {
-  font-family: "Plus Jakarta Sans", "Montserrat", system-ui, sans-serif;
+/* The one button style, everywhere: the teal pill sign from the cabin wall */
+@layer components {
+  /* The one page container: 20px margins on a phone, 64px from 1024px, 1200px at most */
+  .wrap {
+    width: calc(100% - 40px);
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .wrap {
+      width: calc(100% - 128px);
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3.25rem;
+    padding: 0 1.75rem;
+    border-radius: 999px;
+    background: var(--color-sns-pill);
+    color: var(--color-sns-ink);
+    font-weight: 800;
+    font-size: 1rem;
+    line-height: 1.1;
+    box-shadow: 0 3px 0 var(--color-sns-pill-dark);
+    cursor: pointer;
+    transition:
+      transform 0.12s ease-out,
+      box-shadow 0.12s ease-out;
+  }
+  .btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--color-sns-pill-dark);
+  }
 }
 
-p,
-a,
-span {
-  font-family: "Plus Jakarta Sans", "Open Sans", system-ui, sans-serif;
+/* The menu board's dotted price leader */
+.leader {
+  flex: 1 1 1.5rem;
+  min-width: 0.75rem;
+  border-bottom: 2px dotted color-mix(in srgb, var(--color-sns-cabin) 30%, transparent);
+  transform: translateY(-0.3em);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 section {
-  scroll-margin-top: 10dvh;
+  scroll-margin-top: 72px;
 }
 
-@media (max-width: 768px) {
-  section {
-    scroll-margin-top: 90px;
-  }
+/* Keyboard focus never scrolls a control under the fixed navbar */
+html {
+  scroll-padding-top: 80px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-night);
+  outline-offset: 2px;
+}
+
+/* On the dark bands the ring turns white so it still stands out */
+.on-dark :focus-visible {
+  outline-color: #fff;
 }
 
 ::selection {
-  background: var(--color-mima-dark);
-  color: var(--color-mima-sand);
+  background: var(--color-sns-cabin);
+  color: var(--color-sns-milk);
 }
 
-::-moz-selection {
-  background: var(--color-mima-dark);
-  color: var(--color-mima-sand);
-}
-
-@keyframes marquee {
-  0% {
-    transform: translateX(0%);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes marquee-reverse {
-  0% {
-    transform: translateX(-50%);
-  }
-  100% {
-    transform: translateX(0%);
-  }
-}
-
-.animate-marquee {
-  display: flex;
-  width: max-content;
-  animation: marquee 28s linear infinite;
-}
-
-.animate-marquee-reverse {
-  display: flex;
-  width: max-content;
-  animation: marquee-reverse 32s linear infinite;
-}
-
-.animate-marquee:hover,
-.animate-marquee-reverse:hover {
-  animation-play-state: paused;
-}
-
-@keyframes pulse-subtle {
+/* Neon tube flicker: used once, on the "open" dot in the hero */
+@keyframes neon-buzz {
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
   }
-  50% {
-    opacity: 0.85;
-    transform: scale(1.02);
+  92% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.35;
+  }
+  94% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 0.5;
   }
 }
 
-.animate-pulse-subtle {
-  animation: pulse-subtle 4s ease-in-out infinite;
+.neon-buzz {
+  animation: neon-buzz 4s steps(1) infinite;
+}
+
+/* The hero headline's one entrance: the poster type wipes up into place */
+@keyframes sign-on {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: translateY(0.12em);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+
+.sign-on {
+  animation: sign-on 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-buzz,
+  .sign-on {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }

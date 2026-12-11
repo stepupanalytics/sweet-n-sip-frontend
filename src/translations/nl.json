@@ -1,343 +1,10 @@
 {
-  "navbar": {
-    "home": "Startpagina",
-    "about": "Over Mima",
-    "menu": "Menukaart",
-    "gallery": "Sfeer",
-    "contact": "Contact",
-    "reservationBtn": "Tafel Reserveren",
-    "locationsBtn": "Amsterdam: West · De Pijp · Zuidas",
-    "orderBtn": "Bestel Nu"
-  },
-  "hero": {
-    "primaryCta": "Ontdek Mima",
-    "secondaryCta": "Ons Verhaal",
-    "badges": {
-      "est": "Amsterdam • Sinds 2021",
-      "hungryHumans": "Gemaakt voor Hongerige Mensen"
-    },
-    "socialProof": {
-      "rating": "4.9",
-      "reviewsCount": "1.200+",
-      "reviewsLabel": "Gastbeoordelingen"
-    },
-    "locationSelector": {
-      "title": "Kies Jouw Amsterdamse Spot:",
-      "counter": "Locatie 0{{current}} van 0{{total}}"
-    },
-    "hallmarks": {
-      "tahini": "Steengemalen tahini",
-      "pita": "Dagelijks versgebakken pita",
-      "plantForward": "100% Plantaardig & Kruidenrijk"
-    },
-    "controls": {
-      "pauseVideo": "Video pauzeren",
-      "playVideo": "Video afspelen",
-      "toggleVideoAria": "Sfeervideo in-/uitschakelen",
-      "prevSlide": "Vorige slide",
-      "nextSlide": "Volgende slide",
-      "goToSlide": "Ga naar slide {{index}}"
-    },
-    "ticker": [
-      "BOWLS",
-      "WARME PITA'S",
-      "STEENGEMALEN TAHINI",
-      "KROKANTE KRUIDENFALAFEL",
-      "DAGVERSE MEZZE",
-      "AMSTERDAMSE PICKNICKS",
-      "KOUDGEPERSTE OLIJFOLIE",
-      "GEMAAKT VOOR HONGERIGE MENSEN",
-      "3 AMSTERDAMSE SPOTS",
-      "SINDS 2021"
-    ],
-    "slides": [
-      {
-        "id": "west",
-        "name": "Mima West",
-        "shortName": "West",
-        "neighborhood": "Jan Pieter Heijestraat",
-        "street": "Jan Pieter Heijestraat 180",
-        "eyebrow": "Dagvers Mediterraans • Amsterdam",
-        "titlePre": "BOWLS. PITA'S. Alleen Goede Energie, Dagelijks Geserveerd.",
-        "titlePost": "Gemaakt voor hongerige magen.",
-        "description": "Warme pita rechtstreeks uit de steenoven, knapperige kruidenfalafel, fluweelzachte steengemalen tahini en een grote glimlach op 3 bruisende Amsterdamse locaties.",
-        "badge": "DAGVERSE MEZZE",
-        "stickerNote": "Knapperige falafel & warme dips",
-        "moodTag": "Bowls • Pita's • West",
-        "storyQuote": "“Als iemand vraagt: Wat is Mima?”",
-        "secondaryCaption": "Fiets → Falafel • 100% AMS",
-        "secondaryTag": "MEME VAN DE DAG",
-        "openStatus": "Vandaag vers • Open tot 21:30"
-      },
-      {
-        "id": "depijp",
-        "name": "Mima De Pijp",
-        "shortName": "De Pijp",
-        "neighborhood": "Ceintuurbaan Hotspot",
-        "street": "Ceintuurbaan 326",
-        "eyebrow": "Amsterdamse Picknicks & Zon",
-        "titlePre": "VERSE TA'AM. Gedeeld In De Zon, Samen Genieten.",
-        "titlePost": "Tafels gemaakt voor verbinding.",
-        "description": "Ambachtelijke mezze-feesten, koudgeperste olijfolie en levendige gezelligheid. Pak je Mima-tas en trek naar het park of de gracht.",
-        "badge": "ZONNESCHIJN & JUICE SFEER",
-        "stickerNote": "Genieten met vrienden",
-        "moodTag": "Parkdagen • Dips • De Pijp",
-        "storyQuote": "“POV: Date zegt af, je hoeft niet te delen 🥙”",
-        "secondaryCaption": "Amsterdamse picknick, maar dan mediterraans",
-        "secondaryTag": "PARK & GRACHT SFEER",
-        "openStatus": "Vandaag vers • Open tot 21:30"
-      },
-      {
-        "id": "zuidas",
-        "name": "Mima Zuidas",
-        "shortName": "Zuidas",
-        "neighborhood": "Schönberglaan Binnenplaats",
-        "street": "Arnold Schönberglaan 7",
-        "eyebrow": "Ons Amsterdamse Verhaal",
-        "titlePre": "DAGELIJKSE MEZZE. Met Passie Geserveerd, Met Liefde Gemaakt.",
-        "titlePost": "Van keuken naar tafel.",
-        "description": "Van het opzeggen van onze banen tot het openen van onze droomkeuken in Amsterdam. Natuurlijke ingrediënten, smaakvolle recepten en oprechte gastvrijheid.",
-        "badge": "GRACHTENPICKNICKS & BORDEN",
-        "stickerNote": "Verse mediterrane ziel",
-        "moodTag": "Grachten • Bowls • Zuidas",
-        "storyQuote": "“Gemaakt voor verbinding & grote trek”",
-        "secondaryCaption": "Van late diensten naar onze droomlocatie",
-        "secondaryTag": "HET VERHAAL VAN DE OPRICHTERS",
-        "openStatus": "Vandaag vers • Open tot 21:30"
-      }
-    ]
-  },
-  "about": {
-    "eyebrow": "Ons Verhaal",
-    "amsterdamTag": "Gemaakt in Amsterdam 🚲",
-    "heading": "Van Late Nachtdiensten naar Onze Droomkeuken in Amsterdam.",
-    "storyParagraphOne": "Mima begon met een simpel geloof: mediterraan eten moet levendig, royaal en met pure vreugde worden geserveerd. We zegden onze kantoorbanen op om verse pita's te bakken, fluweelzachte tahini te malen en plekken te creëren waar vrienden, buren en hongerige magen samenkomen.",
-    "storyParagraphTwo": "Elke ochtend snijden onze maestros in West, De Pijp en Zuidas verse peterselie, roosteren ze aubergines tot rokerige perfectie en bakken ze goudbruine falafel die heerlijk krokant is vanbuiten en smaragdgroen vanbinnen.",
-    "hallmarks": {
-      "salt": "Snufje zout",
-      "oil": "Koudgeperste olie",
-      "herbs": "Verse munt & sumak",
-      "love": "Met liefde gemaakt"
-    },
-    "founders": {
-      "tag": "OPRICHTERS & MAESTROS",
-      "quote": "“Hoe we ons eigen restaurant openden”",
-      "names": "Marc, Michiel & de Mima familie",
-      "stamp": "✦ 100% AMSTERDAM",
-      "locations": "West • De Pijp • Zuidas",
-      "imageAlt": "Mima Oprichtersverhaal",
-      "storefrontAlt": "Mima Restaurant Gevel Amsterdam"
-    },
-    "reels": {
-      "tag": "Instagram Feed Hoogtepunten",
-      "heading": "Achter De Toonbank & Op Straat",
-      "counter": "Reel 0{{current}} / 0{{total}}",
-      "dailyBadge": "Dagelijks Vers in Amsterdam",
-      "pauseReel": "Reel pauzeren",
-      "playReel": "Reel afspelen",
-      "muteReel": "Reel dempen",
-      "unmuteReel": "Reel dempen opheffen",
-      "items": [
-        {
-          "id": "mezze",
-          "tag": "Dagvers",
-          "badge": "DAGVERSE MEZZE",
-          "title": "Ambachtelijke Mezze & Tahini",
-          "subtitle": "Steengemalen tahini, knapperige kikkererwten & sumak",
-          "details": "Elke ochtend vers bereid in Amsterdam met authentieke koudgeperste olijfolie, vers citroensap en traditionele specerijen.",
-          "caption": "Fluweelzachte hummus & warme za'atar pita"
-        },
-        {
-          "id": "falafel",
-          "tag": "Geheim Recept",
-          "badge": "KROKANTE FALAFEL",
-          "title": "Goudbruine Kruidenfalafel",
-          "subtitle": "Smaragdgroen vanbinnen, knapperig vanbuiten",
-          "details": "Knapperig vanbuiten, frisgroen en geurig vanbinnen met peterselie, koriander en warme komijn. 100% plantaardig en puur.",
-          "caption": "Vuur → Fiets → Mima Falafel 🥙"
-        },
-        {
-          "id": "ambience",
-          "tag": "Sfeer",
-          "badge": "AMS PICKNICKS",
-          "title": "Grachten, Parken & Warme Ruimtes",
-          "subtitle": "Zonnige eetruimtes door heel Amsterdam",
-          "details": "Van zonnige grachtkanten tot gezellige eetruimtes in West, De Pijp en Zuidas. Eten gemaakt voor goede gesprekken en gedeelde momenten.",
-          "caption": "Amsterdamse picknick, maar dan mediterraans"
-        },
-        {
-          "id": "bowls",
-          "tag": "Maestros",
-          "badge": "KEUKENPASSIE",
-          "title": "Borden Gemaakt Om Te Delen",
-          "subtitle": "Royale bowls & warme gastvrijheid",
-          "details": "Royale, kleurrijke borden die de ziel van de Oost-Mediterrane tafel vieren. Bereid met oprechte passie door onze Mima maestros.",
-          "caption": "Van late diensten naar onze droomplek 💚"
-        }
-      ]
-    },
-    "philosophy": {
-      "tag": "Onze Filosofie",
-      "heading": "Bereid Met Een Missie, Gedeeld Met Liefde",
-      "signatureTitle": "Kenmerkende Details:",
-      "pillars": [
-        {
-          "number": "01",
-          "title": "100% Puur & Gezond Leven",
-          "subtitle": "Geen concessies aan smaak",
-          "desc": "Eten dat je lichaam voedt en je smaakpapillen prikkelt. Geen conserveermiddelen, alleen dagverse, natuurlijke producten en verse kruiden.",
-          "highlightTag": "VERS & NATUURLIJK"
-        },
-        {
-          "number": "02",
-          "title": "Rijkelijke Erfgoedrecepten",
-          "subtitle": "Geheime familierecepten",
-          "desc": "Van onze fluweelzachte steengemalen hummus tot onze geheime zhoug en sumaktahini: elk recept is gemaakt met diep respect voor mediterrane traditie.",
-          "highlightTag": "GEHEIME RECEPTEN"
-        },
-        {
-          "number": "03",
-          "title": "Warme Gedeelde Gastvrijheid",
-          "subtitle": "Tafels gemaakt voor verbinding",
-          "desc": "In de mediterrane cultuur is eten de universele taal van vreugde. Kom binnen als gast, schuif aan en vertrek als levenslange Mima-familie.",
-          "highlightTag": "GEMEENSCHAP VOOROP"
-        }
-      ]
-    },
-    "signatureTouches": [
-      "Steengemalen Tahini",
-      "Dagelijks Versgebakken Pita",
-      "Koudgeperste Olijfolie",
-      "Verse Munt & Sumak",
-      "Ambachtelijke Pickles",
-      "Krokante Kruidenfalafel",
-      "Pittige Zhoug"
-    ],
-    "timeline": {
-      "eyebrow": "De Chronologie van Smaak",
-      "scale": "1M v.Chr. ➔ 2026",
-      "heading": "De Belangrijkste Gebeurtenissen in de Geschiedenis?",
-      "subheading": "Van de ontdekking van vuur tot fietsen langs de Amsterdamse grachten: de geschiedenis bereidde ons voor op Mima's knapperige groene falafel.",
-      "labels": {
-        "era": "TIJDPERK {{step}}",
-        "heatSource": "Warmtebron",
-        "crunchLevel": "Crunch-niveau",
-        "tahiniStatus": "Tahini-status",
-        "transitMode": "Vervoersmiddel",
-        "canalSpeed": "Grachtensnelheid",
-        "commuteSolved": "Woon-werkverkeer",
-        "crunchScore": "Crunch-score",
-        "interiorColor": "Kleur vanbinnen",
-        "craftedIn": "Gemaakt in"
-      },
-      "milestones": {
-        "fire": {
-          "era": "~1.000.000 v.Chr.",
-          "period": "PREHISTORISCH TIJDPERK",
-          "badge": "DE VONK VAN WARMTE",
-          "title": "Ontdekking van Vuur",
-          "subtitle": "De mens leert koken boven sintels",
-          "desc": "Vuursteen vonkt. Vuur is geboren. De mens ontdekt meteen dat warm geroosterd eten oneindig veel lekkerder is — de oerbasis voor het bakken van kikkererwten.",
-          "stamp": "EERSTE BBQ OOIT",
-          "specs": {
-            "heat": "Open Vlam 🔥",
-            "crunch": "1 / 10 (Primitief)",
-            "tahini": "Nog Niet Uitgevonden"
-          },
-          "funFact": "De mensheid wachtte bijna een miljoen jaar totdat iemand tahini en verse peterselie uitvond."
-        },
-        "fiets": {
-          "era": "19e EEUW",
-          "period": "HOLLANDS ERFGOED",
-          "badge": "HOLLANDSE MOBILITEIT",
-          "title": "De Fiets",
-          "subtitle": "Amsterdam perfectioneert de lunchrit",
-          "desc": "Twee wielen transformeren het vervoer. Amsterdammers zoeven moeiteloos over grachtenbruggen om vliegensvlug hun favoriete lunch te halen.",
-          "stamp": "GRACHTENCRUISERS",
-          "specs": {
-            "transit": "2 Wielen & Bel 🔔",
-            "speed": "Vlot & Hongerig",
-            "commute": "100% Amsterdams"
-          },
-          "funFact": "Amsterdam telt ruim 880.000 fietsen — bijna allemaal onderweg naar een verse lunch."
-        },
-        "mima": {
-          "era": "2021 — HEDEN",
-          "period": "HET GOUDEN TIJDPERK",
-          "badge": "HOOGTEPUNT BEREIKT ✦",
-          "title": "Mima's Krokante Falafel",
-          "subtitle": "Het ultieme knapperige meesterwerk",
-          "desc": "De evolutie bereikt haar culinaire hoogtepunt in Amsterdam. Goudbruin en knapperig vanbuiten, smaragdgroen vanbinnen, overgoten met steengemalen tahini en verse zhoug.",
-          "stamp": "DE HEILIGE GRAAL",
-          "specs": {
-            "crunch": "10 / 10 Crunch 🥙",
-            "interior": "Smaragdgroen 🌿",
-            "crafted": "Dagelijks Vers in AMS"
-          },
-          "funFact": "Elke ochtend vers bereid in West, De Pijp en Zuidas met authentieke specerijen."
-        }
-      },
-      "conclusionTitle": "Historische Conclusie: De Mensheid Heeft Gezegevierd.",
-      "conclusionDesc": "Proef het verrukkelijke resultaat van een miljoen jaar evolutie, dagelijks vers in Amsterdam.",
-      "cta": "Bekijk Ons Menu"
-    }
-  },
-  "gallery": {
-    "eyebrow": "Galerij",
-    "heading": "Warme sfeer, levendige gerechten",
-    "description": "Sfeer en smaak — Ontdek dagelijks bereide mezze, seizoensingrediënten en gezellige eetmomenten die Mima tot leven brengen.",
-    "imageAlt": "{{name}} bij Mima"
-  },
-  "contactSection": {
-    "kvkLabel": "KVK-nummer",
-    "details": {
-      "address": "Adres",
-      "email": "E-mail",
-      "phone": "Telefoon"
-    },
-    "mapTitle": "Locatiekaart van Mima Restaurant",
-    "directions": "Route"
-  },
-  "reservationSection": {
-    "eyebrow": "Tafelreservering",
-    "heading": "Reserveer jouw perfecte tafel",
-    "badge": "Samengestelde Beleving",
-    "sideHeading": "Een tafel voor jouw mooiste momenten",
-    "sideDescription": "Reserveer vooraf en geniet van een levendige, persoonlijke dinerervaring, geïnspireerd door warme mediterrane gastvrijheid.",
-    "celebrationMoments": ["Jubilea", "Familiediners", "Zakelijke lunches", "Verjaardagsavonden"],
-    "tipsLabel": "Reserveringstips",
-    "tipsText": "Voor groepen van 6+ gasten, vermeld details in je bericht zodat ons team de tafelopstelling vooraf kan voorbereiden.",
-    "form": {
-      "nameLabel": "Naam",
-      "namePlaceholder": "Je volledige naam",
-      "emailLabel": "E-mail",
-      "emailPlaceholder": "jij@voorbeeld.nl",
-      "phoneLabel": "Telefoon",
-      "phonePlaceholder": "+0 0000000",
-      "dateLabel": "Datum",
-      "timeLabel": "Tijd",
-      "personsLabel": "Aantal personen",
-      "personOptionOne": "{{count}} persoon",
-      "personOptionMany": "{{count}} personen",
-      "personOptionPlus": "{{count}}+ personen",
-      "messageLabel": "Bericht",
-      "messagePlaceholder": "Laat ons weten of je dieetwensen of een speciale gelegenheid hebt.",
-      "submitButton": "Verstuur reserveringsverzoek",
-      "successMessage": "Bedankt. Je reserveringsverzoek is ontvangen."
-    }
-  },
-  "footer": {
-    "navigation": "Navigatie",
-    "followUs": "Volg ons",
-    "developedBy": "Website gemaakt met 💛 door Step Up Analytics © {{currYear}}, alle rechten voorbehouden"
-  },
   "privacy-policy": {
     "title": "Privacybeleid",
     "badge": "Nederlandse privacyverklaring",
     "intro": "Dit privacybeleid legt uit hoe {{restaurantName}} persoonsgegevens verwerkt via deze website, in overeenstemming met de Algemene Verordening Gegevensbescherming (AVG/GDPR) en Nederlandse privacyregels.",
     "labels": {
       "restaurant": "Restaurant",
-      "kvk": "KVK",
       "address": "Adres",
       "phone": "Telefoon",
       "email": "E-mail"
@@ -392,89 +59,9 @@
       }
     }
   },
-  "reviews": {
-    "eyebrow": "Google-recensies",
-    "heading": "Waarom Amsterdam van Mima houdt",
-    "description": "Echte ervaringen van onze gasten in Amsterdam — van dagverse hummus en knapperige falafel tot warm pitabrood rechtstreeks uit de oven.",
-    "featuredLabel": "Uitgelichte recensie",
-    "stats": {
-      "shown": "Getoonde recensies",
-      "fiveStar": "Vijfsterrenreviews",
-      "average": "Gemiddelde in deze set"
-    },
-    "controls": {
-      "previous": "Vorige recensies",
-      "next": "Volgende recensies"
-    },
-    "summary": {
-      "label": "Momentopname van Google-recensies",
-      "avgRating": "4.9",
-      "totalReviews": "1.200+ Google-recensies"
-    },
-    "data": [
-      {
-        "name": "Suzanne Rastovac",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Kenmerkende Hummus & Warm Pitabrood",
-        "message": "Mijn vriendin en ik hadden een absoluut geweldige ervaring bij Mima. De sfeer is warm en uitnodigend, met prachtige natuurlijke materialen en muziek. Het eten is echt fantastisch. Elk mediterraans gerecht zat vol smaak en was met veel zorg bereid. Speciale vermelding voor het platbrood en de kenmerkende hummus: perfect gekruid en heerlijk vers. Mima is een absolute parel in Amsterdam."
-      },
-      {
-        "name": "Sophie van Dijk",
-        "rating": "5",
-        "location": "Mima De Pijp",
-        "dish": "Kruidige Falafel & Mezze Schaal",
-        "message": "Zonder twijfel de beste falafel en verse hummus bowls in Amsterdam! De groene kruidenfalafel is heerlijk krokant vanbuiten en luchtig vanbinnen. We namen de Mediterraanse Mezze schaal met ingelegde groenten, verse za'atar pita en huisgemaakte dips. Geweldige en vriendelijke service!"
-      },
-      {
-        "name": "Lars de Boer",
-        "rating": "5",
-        "location": "Mima De Pijp",
-        "dish": "Verse Za'atar Pita & Dips",
-        "message": "Een geweldige hotspot in De Pijp voor een gezonde, smaakvolle lunch. Je proeft de kwaliteit in elk ingrediënt — alles is supervers, perfect gekruid met sumak en tahini, en de porties zijn royaal. Het warme pitabrood rechtstreeks uit de oven is onovertroffen."
-      },
-      {
-        "name": "Elena Rossi",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Mediterrane Bowl & Romige Labneh",
-        "message": "Mima is onze favoriete plek geworden voor lunches in het weekend en afhaal! De kleurrijke mediterrane bowls met geroosterde aubergine, granaatappelpitjes en romige labneh zijn fantastisch. Snelle service, gezellige sfeer en heerlijk gezond eten."
-      },
-      {
-        "name": "Thomas Bakker",
-        "rating": "5",
-        "location": "Mima Zuidas",
-        "dish": "Geroosterde Bloemkool & Tahini",
-        "message": "Gestopt voor lunch bij Mima Zuidas en enorm verrast. Vers mediterraans eten naar een hoger niveau getild. De geroosterde bloemkool met tahinisaus en de kipschawarma bowl barsten van de authentieke smaken. Schoon, snel en heerlijk."
-      },
-      {
-        "name": "Camille Laurent",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Knapperige Falafel & Pittige Zhoug",
-        "message": "De sfeer hier is zo vrolijk en gezellig! Geweldige vegan en vegetarische opties — de knapperige falafel met pittige zhoug en zijdezachte hummus was het hoogtepunt van onze reis naar Amsterdam. Het hele team zorgt dat je je direct thuis voelt."
-      },
-      {
-        "name": "Bram Visser",
-        "rating": "5",
-        "location": "Mima West",
-        "dish": "Ambachtelijke Dips & Platbrood",
-        "message": "Consequent fantastisch eten! Meerdere keren besteld voor kantoor en gegeten bij de locatie aan de Jan Pieter Heijestraat. De verse kruiden, de textuur van het warme brood en de rijke olijfolie maken het verschil. Het beste van de Middellandse Zee in Amsterdam."
-      },
-      {
-        "name": "Nora Al-Mansoor",
-        "rating": "5",
-        "location": "Mima De Pijp",
-        "dish": "Signature Bowls & Verse Drankjes",
-        "message": "Als liefhebber van de authentieke Oost-Mediterrane keuken raakt Mima precies de juiste snaar. Perfect uitgebalanceerde zuren, verse kruiden, aromatische specerijen en oprechte gastvrijheid. Mis hun huisgemaakte limonades en vers pitabrood niet!"
-      }
-    ]
-  },
   "dish": {
     "unavailable": "Niet beschikbaar",
-    "currentlyUnavailable": "Momenteel niet beschikbaar op deze locatie",
     "nutrition": "Voeding",
-    "view_nutrition": "Bekijk voedingswaarden voor {{name}}",
     "nutrition_facts": "Voedingswaarden",
     "nutrition_unavailable": "Voedingsinformatie is niet beschikbaar voor dit gerecht.",
     "calories": "Calorieën",
@@ -489,8 +76,6 @@
     "dietary_and_allergens": "Allergenen & dieet",
     "tags_disclaimer": "Indicatief. Vraag het personeel bij een ernstige allergie.",
     "per_100": "per 100 g",
-    "excludes_items_one": "Exclusief {{count}} artikel zonder voedingsgegevens",
-    "excludes_items_other": "Exclusief {{count}} artikelen zonder voedingsgegevens",
     "extras_not_included": "Extra toppings en sauzen zijn niet meegeteld in de voedingswaarden.",
     "order_nutrition": "Voedingswaarden bestelling",
     "tags": {
@@ -524,14 +109,12 @@
     "empty_sub": "Voeg gerechten toe van het menu om te beginnen.",
     "per_unit": "per stuk",
     "orderTiming": "Bestelmoment",
-    "scheduled": "Vooruit plannen",
     "today": "Vandaag",
     "scheduledOrder": "Gepland",
     "date": "Datum",
     "time": "Tijdslot",
-    "selectSlot": "Kies een 15-min tijdslot",
-    "slot_in_past": "Kies een 15-minuten tijdslot tussen 11:30 en 21:30 (Amsterdam).",
-    "closedAfter2130": "Vandaag is na 21:30 niet meer beschikbaar (Amsterdam).",
+    "slot_in_past": "Kies een ophaaltijd tussen {{open}} en {{close}}.",
+    "closedAfter2130": "Het laatste tijdslot van vanavond is voorbij. Kies een andere datum.",
     "subtotal": "Subtotaal",
     "price_disclaimer": "Uiteindelijke prijs kan variëren. Exact totaalbedrag wordt bevestigd bij het afrekenen.",
     "checkout": "Afrekenen",
@@ -541,31 +124,35 @@
     "removeUnavailable": "Niet-beschikbare artikelen verwijderen",
     "total_nutrition": "Totale voedingswaarden",
     "extra_in_build": "{{extra}} zit al op je {{dish}}.",
-    "extra_is_line": "{{extra}} zit al als los artikel in je winkelmand. Verwijder het om het aan je {{dish}} toe te voegen."
+    "extra_is_line": "{{extra}} zit al als los artikel in je winkelmand. Verwijder het om het aan je {{dish}} toe te voegen.",
+    "noSlots": "Geen tijdsloten meer",
+    "afterMidnightSlot": "{{time}} (na middernacht)"
   },
   "location": {
-    "select_location": "Kies locatie",
     "switch_modal_title": "Van restaurantlocatie wisselen?",
     "switch_modal_desc": "Je winkelmandje bevat artikelen van {{currentLocation}}. Wisselen naar {{newLocation}} leegt je winkelmandje omdat gerechten en beschikbaarheid locatiegebonden zijn.",
     "switch_confirm": "Wisselen & winkelmand legen",
     "cancel": "Annuleren",
-    "all_locations": "Amsterdam Locaties",
-    "hours": "Openingstijden",
-    "phone": "Telefoon",
     "selected_location": "Geselecteerde locatie"
   },
   "menu": {
-    "eyebrow": "Menu",
-    "title": "Mediterraanse klassiekers, vers bereid elke dag",
-    "being_set_up_title": "Ons menu wordt klaargezet",
-    "being_set_up": "Probeer het over een tijdje opnieuw.",
-    "try_again": "Opnieuw proberen"
+    "being_set_up_title": "Het menu wordt bijgewerkt",
+    "being_set_up": "Kijk over een paar minuten nog eens.",
+    "try_again": "Opnieuw proberen",
+    "title": "Dessert- en shakemenu",
+    "subtitle": "Doe wat je lekker vindt in je tas en haal het op aan het loket.",
+    "subtitle_offline": "Alles van het menubord, met prijzen. Online bestellen komt binnenkort; bestel tot die tijd aan het loket.",
+    "sections": "Menuonderdelen",
+    "error_title": "Het menu is niet geladen",
+    "error_body": "Controleer je verbinding en probeer het opnieuw.",
+    "empty_title": "Er staat nu niets op het menu",
+    "empty_body": "We openen om 17:00. Kijk dan nog eens.",
+    "ordering_soon": "Online bestellen komt binnenkort",
+    "ordering_soon_named": "{{name}}: online bestellen komt binnenkort"
   },
   "checkout": {
-    "pageTitle": "Afrekenen",
     "step1Badge": "Stap 1 van 2",
     "step1Title": "Contact- en Bestelgegevens",
-    "step1Subtitle": "Vul uw gegevens in zodat we uw bestelling kunnen voorbereiden.",
     "fulfillmentType": "Type bestelling",
     "delivery": "Bezorging",
     "deliveryDesc": "Direct aan uw deur bezorgd",
@@ -580,10 +167,8 @@
     "fullNamePlaceholder": "bijv. Tariq Ali",
     "email": "E-mailadres",
     "emailPlaceholder": "bijv. tariq@example.com",
-    "emailHint": "We sturen uw bestelbevestiging en updates naar dit adres",
     "phone": "Telefoonnummer",
     "phonePlaceholder": "bijv. +31 6 12345678",
-    "phoneHint": "Voor contact over uw bestelling",
     "address": "Straatnaam en huisnummer",
     "addressPlaceholder": "bijv. Keizersgracht 123",
     "postalCode": "Postcode",
@@ -592,16 +177,12 @@
     "orderNotesPlaceholder": "bijv. Bel twee keer aan, deurcode #1234, allergieën...",
     "orderKind": {
       "todayTitle": "Bestelling voor vandaag",
-      "todayDesc": "Vandaag vers bereid en geleverd",
-      "scheduledTitle": "Geplande bestelling",
-      "scheduledDesc": "Vooruit besteld voor een latere datum"
+      "scheduledTitle": "Geplande bestelling"
     },
     "orderDate": "Datum",
     "orderTime": "Tijdslot (15-min)",
-    "selectTimeSlot": "Kies een tijdslot",
-    "noSlotsToday": "Vandaag is na 21:30 niet meer beschikbaar (tijdzone Amsterdam); kies een toekomstige datum.",
-    "operatingHoursNotice": "Bestellingen worden verwerkt tussen 11:30 en 21:30 (tijdzone Amsterdam).",
-    "slotHelp": "Kies een 15-minuten tijdslot tussen 11:30 en 21:30.",
+    "noSlotsToday": "Geen tijdsloten meer",
+    "operatingHoursNotice": "Ophalen van {{open}} tot {{close}}, Londense tijd, elke dag.",
     "orderSummary": "Overzicht van uw bestelling",
     "editCart": "Winkelwagen aanpassen",
     "subtotal": "Subtotaal",
@@ -625,8 +206,8 @@
       "postalCodeRequired": "Vul een geldige postcode in",
       "dateRequired": "Kies een datum",
       "timeRequired": "Kies een 15-minuten tijdslot",
-      "slotInPast": "Kies een 15-minuten tijdslot tussen 11:30 en 21:30.",
-      "todayClosed": "Vandaag is na 21:30 niet meer beschikbaar; kies een toekomstige datum."
+      "slotInPast": "Kies een ophaaltijd tussen {{open}} en {{close}}.",
+      "todayClosed": "Het laatste tijdslot van vanavond is voorbij. Kies een andere datum."
     },
     "scheduledSuccess": {
       "badge": "Geplande bestelling ontvangen",
@@ -638,169 +219,53 @@
       "contactLabel": "Contact & Gegevens",
       "summaryLabel": "Bestelde gerechten",
       "button": "Terug naar startpagina"
-    },
-    "paymentStep": {
-      "badge": "Betaling Bevestigen (Demo)",
-      "badgePayable": "Klaar voor Betaling",
-      "badgeAwaiting": "Wachten op acceptatie restaurant",
-      "badgePlaced": "Bestelling geplaatst & betaald",
-      "badgeRejected": "Bestelling geweigerd",
-      "badgeCancelled": "Bestelling geannuleerd",
-      "title": "Betaling afronden (Demo)",
-      "subtitle": "Controleer uw bestelgegevens en bevestig de betaling om de bestelling door te sturen naar de keuken.",
-      "awaitingTitle": "Wachten op acceptatie restaurant",
-      "awaitingSubtitle": "Uw geplande bestelling voor {{date}} om {{time}} is ontvangen. U ontvangt een e-mail zodra het restaurant uw bestelling bevestigt.",
-      "placedTitle": "Bestelling geplaatst & betaald!",
-      "placedSubtitle": "Bestelling #{{orderId}} is bevestigd en doorgezet naar de keuken.",
-      "alreadyPaidTitle": "Bestelling reeds betaald",
-      "alreadyPaidSubtitle": "Deze bestelling is al betaald en bevestigd in de keuken.",
-      "rejectedTitle": "Bestelling geweigerd",
-      "rejectedSubtitle": "Helaas is deze geplande bestelling geweigerd door het restaurant.",
-      "cancelledTitle": "Bestelling geannuleerd",
-      "cancelledSubtitle": "Deze bestelling is geannuleerd en kan niet worden betaald.",
-      "errorTitle": "Bestelling kan niet worden geladen",
-      "noOrderId": "Geen bestelnummer opgegeven in de URL.",
-      "demoNoticeTitle": "Demo / POC Modus",
-      "demoNotice": "Externe betalingsomleidingen zijn uitgeschakeld in deze demo. Bevestigen zet de status direct op 'placed' in de keuken.",
-      "payButton": "Betaal {{amount}} & Plaats bestelling",
-      "payButtonGeneric": "Betaling bevestigen & Plaatsen",
-      "processing": "Betaling verwerken...",
-      "refreshStatus": "Status opnieuw controleren",
-      "trackOrderBtn": "Bestelling volgen",
-      "orderReference": "Bestelnummer",
-      "fulfillmentType": "Type bezorging",
-      "requestedTime": "Gewenst moment",
-      "contactDetails": "Klantgegevens",
-      "itemsSummary": "Bestelde gerechten",
-      "deliveryAddress": "Bezorgadres",
-      "pickupLocation": "Afhaallocatie",
-      "total": "Totaalbedrag",
-      "button": "Terug naar startpagina",
-      "exploreMenu": "Bekijk menu",
-      "tryAgain": "Opnieuw proberen"
-    },
-    "trackOrder": {
-      "badge": "Live Bestelling Volgen",
-      "title": "Volg uw bestelling",
-      "subtitle": "Bekijk live keukenstatus, bereidingsvoortgang en bezorgupdates van uw bestelling.",
-      "lookupTitle": "Zoek uw bestelling",
-      "lookupSubtitle": "Voer uw bestelnummer, e-mailadres of telefoonnummer in om de status te bekijken.",
-      "tabOrderId": "Bestelnummer",
-      "tabEmail": "E-mailadres",
-      "tabPhone": "Telefoonnummer",
-      "orderIdLabel": "Bestelnummer of ID",
-      "orderIdPlaceholder": "bijv. order_01J... of 1024",
-      "emailLabel": "E-mailadres",
-      "emailPlaceholder": "bijv. uw-naam@voorbeeld.nl",
-      "phoneLabel": "Telefoonnummer",
-      "phonePlaceholder": "bijv. +31612345678",
-      "searchBtn": "Bestelling zoeken",
-      "searching": "Zoeken...",
-      "validationEmpty": "Voer een bestelnummer, e-mailadres of telefoonnummer in.",
-      "notFoundTitle": "Bestelling niet gevonden",
-      "notFoundMessage": "Er is geen actieve bestelling gevonden met de opgegeven gegevens. Controleer uw invoer en probeer opnieuw.",
-      "timelineTitle": "Bestelstatus",
-      "liveBadge": "Live Status",
-      "liveUpdatesActive": "Live updates actief",
-      "lastUpdated": "Bijgewerkt om {{time}}",
-      "justNow": "Zojuist",
-      "copyOrderRef": "Kopieer nummer",
-      "copied": "Gekopieerd!",
-      "scheduledBadge": "Geplande bestelling",
-      "todayBadge": "Bestelling van vandaag",
-      "stepPlaced": "Bestelling bevestigd",
-      "stepPreparing": "In de keuken bereid",
-      "stepReadyDelivery": "Klaar voor bezorging",
-      "stepOutDelivery": "Onderweg voor bezorging",
-      "stepDelivered": "Bezorgd",
-      "stepReadyPickup": "Klaar om af te halen",
-      "stepPickedUp": "Afgehaald",
-      "acceptedTitle": "Uw reservering is geaccepteerd!",
-      "acceptedDesc": "Rond de betaling af om uw boeking te voltooien en de bestelling naar de keuken te sturen.",
-      "awaitingTitle": "Wachten op bevestiging van het restaurant",
-      "awaitingDesc": "Uw geplande bestelling voor {{date}} om {{time}} is ingediend. Ons restaurant beoordeelt en bevestigt deze spoedig.",
-      "todayCreatedTitle": "Betaling in afwachting",
-      "todayCreatedDesc": "Rond de betaling af om uw bestelling naar de keuken te sturen.",
-      "readyPickupTitle": "Uw bestelling staat klaar om af te halen!",
-      "readyPickupDesc": "Uw gerechten zijn vers verpakt en wachten op u aan de afhaalbalie.",
-      "readyDeliveryTitle": "Eten is verpakt & klaar",
-      "readyDeliveryDesc": "Uw maaltijd is vers bereid en wacht op de koerier.",
-      "outDeliveryTitle": "Koerier is onderweg!",
-      "outDeliveryDesc": "De bezorger is onderweg naar uw bezorgadres.",
-      "deliveredTitle": "Bezorgd — Eet smakelijk!",
-      "deliveredDesc": "Uw bestelling is bezorgd. Hartelijk dank dat u voor Belqees heeft gekozen!",
-      "pickedUpTitle": "Afgehaald — Eet smakelijk!",
-      "pickedUpDesc": "Uw bestelling is afgehaald. Fijn dat u bij Belqees bent geweest!",
-      "rejectedTitle": "Aanvraag geweigerd",
-      "rejectedDesc": "Het restaurant kon deze geplande bestelling helaas niet accepteren.",
-      "rejectionReason": "Opgegeven reden:",
-      "cancelledTitle": "Bestelling geannuleerd",
-      "cancelledDesc": "Deze bestelling is geannuleerd.",
-      "callRestaurant": "Bel restaurant",
-      "getDirections": "Routebeschrijving",
-      "selectAnotherSlot": "Kies ander tijdslot",
-      "activeOrdersTitle": "Uw actieve bestellingen",
-      "activeOrdersSubtitle": "U heeft {{count}} actieve bestellingen in behandeling. Selecteer een bestelling om de live status te bekijken.",
-      "backToActiveOrders": "Terug naar actieve bestellingen",
-      "viewTracking": "Bestelling volgen",
-      "actionRefresh": "Status vernieuwen",
-      "actionTrackAnother": "Andere bestelling zoeken",
-      "actionTrackLive": "Volg live bestelling",
-      "actionPayNow": "Betaling afronden",
-      "orderSummary": "Besteloverzicht",
-      "orderNotes": "Opmerkingen voor keuken/bezorger",
-      "pickupLocationLabel": "Afhaallocatie",
-      "deliveryAddressLabel": "Bezorgadres",
-      "backToHome": "Terug naar startpagina",
-      "browseMenu": "Bekijk menu",
-      "estimatedReady": "Gewenst moment"
     }
   },
-  "orderProcess": {
-    "eyebrow": "HOE HET WERKT",
-    "heading": "Bestel in 3 Eenvoudige Stappen",
-    "tabDelivery": "Bezorgen",
-    "tabPickup": "Afhalen",
-    "ctaDelivery": "Bestel Bezorging",
-    "ctaPickup": "Bestel Afhalen",
-    "stepsDelivery": [
-      {
-        "title": "Kies Locatie",
-        "desc": "Selecteer West, De Pijp of Zuidas en bestel direct of plan vooruit."
-      },
-      {
-        "title": "Kies Je Eten",
-        "desc": "Kies dagversgebakken pita's, bowls, salades en mezze dips."
-      },
-      {
-        "title": "Bezorging",
-        "desc": "Warm en vers bezorgd aan de deur of in het park in ~25–35 min."
-      }
-    ],
-    "stepsPickup": [
-      {
-        "title": "Kies Locatie",
-        "desc": "Selecteer West, De Pijp of Zuidas en kies je gewenste afhaaltijd."
-      },
-      {
-        "title": "Kies Je Eten",
-        "desc": "Kies dagversgebakken pita's, bowls, salades en mezze dips."
-      },
-      {
-        "title": "Afhalen",
-        "desc": "Klaar om op te halen aan de balie in 10–15 min. Sla de rij over."
-      }
-    ],
-    "trustBadges": {
-      "fresh": "Dagelijks Vers",
-      "deliverySpeed": "~25–35 Min Bezorging",
-      "pickupSpeed": "10–15 Min Afhalen",
-      "payment": "iDEAL & Apple Pay"
+  "nav": {
+    "menu": "Menu",
+    "find_us": "Route",
+    "track_order": "Bestelling volgen",
+    "privacy": "Privacy",
+    "bag": "Tas openen",
+    "bag_count": "Tas openen, {{count}} items"
+  },
+  "home": {
+    "hero": {
+      "open_now": "Nu open tot 2 uur 's nachts",
+      "opens_at": "Vandaag open van 17:00 tot 02:00",
+      "title": "Dessertcabine aan Western Avenue",
+      "body": "Cookie dough, brownies, milk cake en shakes, vers gemaakt aan het loket in Park Royal. Bestel vooruit en haal op.",
+      "cta": "Desserts bestellen",
+      "photo_alt": "Een warme brownie onder softijs"
     },
-    "b2b": {
-      "title": "B2B & Grote Bestellingen:",
-      "desc": "Plan je gewenste datum & tijd tijdens het afrekenen. Het restaurant beoordeelt en accepteert de aanvraag.",
-      "tag": "Plan Vooruit"
+    "teaser": {
+      "title": "Van cookie dough tot karak chai",
+      "body": "Het hele menubord, elk onderdeel met prijzen. Bestel op de menupagina en haal op aan het loket.",
+      "cta": "Bestellen van het menu",
+      "from": "vanaf {{price}}",
+      "tiles": {
+        "cookie-dough-club": "Cookiedeeg",
+        "brownie-bar": "Browniebar",
+        "milkshakes": "Milkshakes",
+        "sip-society": "Warme chocolademelk-menu"
+      }
+    },
+    "visit": {
+      "title": "Kom langs op Western Avenue",
+      "body": "Wij zijn een drive-by cabine. Bestel aan het loket en eet in de auto of neem het mee naar huis.",
+      "hours_label": "Open",
+      "hours": "17:00 tot 02:00, elke dag",
+      "address_label": "Adres",
+      "parking_label": "Parkeren",
+      "parking": "Genoeg, direct voor de deur",
+      "cta": "Route plannen",
+      "video_alt": "Avondbeeld van de verlichte Sweet'N'Sip-cabine met een rij aan het loket",
+      "feed_title": "Instagramfoto's",
+      "feed_cta": "Volg @{{handle}}"
     }
+  },
+  "api": {
+    "not_configured": "Online bestellen wordt nog ingericht. Bestel voorlopig aan het loket op Western Avenue.",
+    "offline": "We konden de winkel niet bereiken. Controleer je verbinding en probeer het opnieuw."
   }
 }

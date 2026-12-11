@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { getStoreLocations, getStoreMenu } from "../services/menuService";
 import { useCart } from "../context/CartContext";
+import { FALLBACK_LOCATION, getFallbackMenu } from "../data/fallbackMenu";
 
-const LOCATION_STORAGE_KEY = "mima_selected_location";
+const LOCATION_STORAGE_KEY = "sns_selected_location";
 const FALLBACK_STORAGE_KEY = "belqees_selected_location";
 
 function getSavedLocation() {
@@ -43,6 +44,8 @@ export function useMenu() {
   const [activeCategoryId, setActiveCategoryId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  // True while the menu shows the print-menu data because the API is unset or unreachable
+  const [usingFallback, setUsingFallback] = useState(false);
 
   const isMounted = useRef(true);
 
@@ -56,6 +59,7 @@ export function useMenu() {
 
       const locList = Array.isArray(data?.locations) ? data.locations : [];
       setLocations(locList);
+      setUsingFallback(false);
 
       if (locList.length > 0) {
         setSelectedLocationState(prev => {
@@ -74,10 +78,17 @@ export function useMenu() {
 
       return locList;
     } catch (err) {
-      console.error("Failed to fetch locations:", err);
-      if (isMounted.current) {
-        setLocationsError(err);
+      if (!isMounted.current) return [];
+      if (err?.offline) {
+        // No backend configured or reachable: show the print menu instead of an error
+        if (err.type !== "api_not_configured") console.warn("Menu API unreachable, showing print menu:", err.message);
+        setLocations([FALLBACK_LOCATION]);
+        setSelectedLocationState(FALLBACK_LOCATION);
+        setUsingFallback(true);
+        return [FALLBACK_LOCATION];
       }
+      console.error("Failed to fetch locations:", err);
+      setLocationsError(err);
       return [];
     } finally {
       if (isMounted.current) {
@@ -105,6 +116,23 @@ export function useMenu() {
     async (isBackground = false) => {
       if (!selectedLocation?.id) return;
 
+      const showFallback = () => {
+        const fallbackMenu = getFallbackMenu();
+        setMenu(fallbackMenu);
+        setUsingFallback(true);
+        setError(null);
+        setActiveCategoryId(prev => {
+          const found = fallbackMenu.categories.find(c => c.handle === prev);
+          return found ? found.handle : fallbackMenu.categories[0].handle;
+        });
+        setLoading(false);
+      };
+
+      if (selectedLocation.fallback) {
+        showFallback();
+        return;
+      }
+
       if (!isBackground) {
         setLoading(true);
         setError(null);
@@ -124,6 +152,7 @@ export function useMenu() {
         const nextMenu = { ...data, categories: cats };
 
         setMenu(nextMenu);
+        setUsingFallback(false);
         syncMenuAvailabilityRef.current?.(nextMenu);
         setActiveCategoryId(prev => {
           const found = cats.find(c => c.handle === prev);
@@ -134,8 +163,14 @@ export function useMenu() {
           setError(null);
         }
       } catch (err) {
-        console.error("Failed to fetch menu:", err);
         if (!isMounted.current) return;
+
+        if (err?.offline) {
+          if (err.type !== "api_not_configured") console.warn("Menu API unreachable, showing print menu:", err.message);
+          if (!isBackground) showFallback();
+          return;
+        }
+        console.error("Failed to fetch menu:", err);
 
         // 404 recovery: Stale location ID (e.g. database re-seeded)
         if (err?.status === 404) {
@@ -164,7 +199,7 @@ export function useMenu() {
         }
       }
     },
-    [selectedLocation?.id, i18n.language, fetchLocationsList, setCartLocationId]
+    [selectedLocation?.id, selectedLocation?.fallback, i18n.language, fetchLocationsList, setCartLocationId]
   );
 
   const fetchMenuRef = useRef(fetchMenu);
@@ -247,8 +282,9 @@ export function useMenu() {
     loading: loading || locationsLoading,
     error: error || locationsError,
     menuUnavailable,
+    usingFallback,
     reload: () => {
-      if (locationsError) {
+      if (locationsError || usingFallback) {
         fetchLocationsList();
       } else {
         fetchMenu(false);
