@@ -60,21 +60,15 @@ export default function MenuItemCard({ item, dietTagLegend = null, onAddToCart, 
           isAvailable ? "" : "opacity-55"
         }`}
       >
-        <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="relative shrink-0 cursor-pointer"
-          // The name button beside it opens the same details, so the photo is a mouse target only
-          tabIndex={-1}
-          aria-hidden="true"
-        >
+        {/* A picture only: the name beside it is the one control that opens the details */}
+        <div className="relative shrink-0">
           <MenuItemImage item={item} className="h-16 w-16" />
           {!isAvailable && (
             <span className="absolute inset-x-0 bottom-0 rounded-b-xl bg-night/85 py-0.5 text-center text-[10px] font-bold text-white">
               {t("dish.sold_out", { defaultValue: "Sold out" })}
             </span>
           )}
-        </button>
+        </div>
 
         <div className="min-w-0 flex-1">
           <button type="button" onClick={() => setIsModalOpen(true)} className="block w-full cursor-pointer text-left">

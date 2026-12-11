@@ -91,6 +91,25 @@ export default function Menu() {
   const [activeHandle, setActiveHandle] = useState(null);
   const chipsRef = useRef(null);
 
+  // The navbar and the sticky chips (one row on a phone, wrapping on desktop) cover the top of the
+  // screen, so keyboard focus is told to stop below them
+  const hasChips = !loading && !error && sections.length > 0;
+  useEffect(() => {
+    const chips = chipsRef.current;
+    if (!chips) return;
+    const root = document.documentElement;
+    const update = () => {
+      root.style.scrollPaddingTop = `${64 + chips.offsetHeight + 16}px`;
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(chips);
+    return () => {
+      observer.disconnect();
+      root.style.scrollPaddingTop = "";
+    };
+  }, [hasChips]);
+
   const scrollToSection = useCallback((handle, behavior = "smooth") => {
     const el = document.getElementById(handle);
     if (!el) return;
@@ -143,15 +162,15 @@ export default function Menu() {
   // inline-block keeps WebKit from splitting a board across columns; the top
   // padding leaves room for the ribbon, which would be clipped at a column top
   const renderBoard = cat => (
-    <div key={cat.handle} className="mb-6 inline-block w-full break-inside-avoid pt-6 align-top">
+    <div key={cat.handle} className="mb-6 inline-block w-full break-inside-avoid align-top">
       <section
         id={cat.handle}
         aria-labelledby={`${cat.handle}-title`}
-        className="rounded-[20px] bg-card px-4 pb-2 shadow-[0_5px_0_var(--color-sns-cabin-dark)] sm:px-6"
+        className="rounded-[20px] bg-card px-4 pb-2 pt-3 shadow-[0_5px_0_var(--color-sns-cabin-dark)] sm:px-6"
       >
         <h2
           id={`${cat.handle}-title`}
-          className="sign-type relative -top-6 m-0 -mb-3 text-balance rounded-full border-[3px] border-card bg-cabin px-4 py-2.5 text-center text-[1.5rem] text-white"
+          className="sign-type m-0 mb-3 text-balance rounded-full border-[3px] border-card bg-cabin px-4 py-2.5 text-center text-[1.5rem] text-white"
         >
           <span aria-hidden="true">★ </span>
           {isBuildCategory(cat) && mealBuilder?.name
@@ -213,7 +232,7 @@ export default function Menu() {
         </div>
       </section>
 
-      {!loading && !error && sections.length > 0 && (
+      {hasChips && (
         <div
           ref={chipsRef}
           className="sticky top-16 z-30 bg-milk shadow-[0_1px_0_rgba(38,16,27,0.08)]"
