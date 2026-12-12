@@ -7,15 +7,10 @@ import { formatCategoryName, isBuildCategory } from "../../utils/mealBuilder";
 import MenuItemCard from "./MenuItemCard";
 import MealBuilder from "./MealBuilder";
 import MenuSkeleton from "./MenuSkeleton";
-import LocationSelector from "./LocationSelector";
-import LocationSwitchModal from "./LocationSwitchModal";
 
 export default function Menu() {
   const { t } = useTranslation();
   const {
-    locations,
-    selectedLocation,
-    changeLocation,
     menu,
     categories,
     mealBuilder,
@@ -23,54 +18,25 @@ export default function Menu() {
     menuInfo,
     loading,
     error,
-    menuUnavailable,
-    usingFallback,
     reload,
   } = useMenu();
   const { hash } = useLocation();
-  const { addToCart, setCartLocationId, clearCart, cart } = useCart();
-  const [pendingLocation, setPendingLocation] = useState(null);
-
-  const handleSelectLocation = useCallback(
-    targetLoc => {
-      if (!targetLoc || targetLoc.id === selectedLocation?.id) return;
-
-      if (cart.items.length > 0) {
-        setPendingLocation(targetLoc);
-      } else {
-        changeLocation(targetLoc);
-      }
-    },
-    [cart.items.length, selectedLocation?.id, changeLocation]
-  );
-
-  const handleConfirmLocationSwitch = useCallback(() => {
-    if (pendingLocation) {
-      clearCart();
-      changeLocation(pendingLocation);
-      setPendingLocation(null);
-    }
-  }, [pendingLocation, clearCart, changeLocation]);
-
-  const handleCancelLocationSwitch = useCallback(() => {
-    setPendingLocation(null);
-  }, []);
+  const { addToCart, cart } = useCart();
 
   function addLine(line) {
-    if (selectedLocation?.id && !cart.location_id) {
-      setCartLocationId(selectedLocation.id, false);
-    }
     return addToCart(line);
   }
 
-  // Single items: never carry a build
-  function handleAddToCart(item) {
+  // Single items: never carry a build. `sku` is the chosen SKU (the item's only one, or a flavour).
+  function handleAddToCart(item, sku) {
+    const chosen = sku || item.skus?.[0];
+    const hasChoices = (item.skus?.length || 0) > 1;
     return addLine({
-      product_id: item.id,
-      variant_id: item.variant_id,
-      handle: item.handle,
-      title: item.name,
-      unit_price: Number(item.price),
+      product_id: item.product_id || item.id,
+      variant_id: chosen?.variant_id || item.variant_id,
+      handle: chosen?.sku || item.handle,
+      title: hasChoices && chosen ? `${item.name} (${chosen.title})` : item.name,
+      unit_price: Number(chosen?.price ?? item.price),
       nutrition: item.nutrition,
       total_grams: item.total_grams,
     });
@@ -99,7 +65,7 @@ export default function Menu() {
     if (!chips) return;
     const root = document.documentElement;
     const update = () => {
-      root.style.scrollPaddingTop = `${64 + chips.offsetHeight + 16}px`;
+      root.style.scrollPaddingTop = `${96 + chips.offsetHeight + 16}px`;
     };
     update();
     const observer = new ResizeObserver(update);
@@ -113,7 +79,7 @@ export default function Menu() {
   const scrollToSection = useCallback((handle, behavior = "smooth") => {
     const el = document.getElementById(handle);
     if (!el) return;
-    const offset = 64 + (chipsRef.current?.offsetHeight || 0) + 28;
+    const offset = 96 + (chipsRef.current?.offsetHeight || 0) + 28;
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior });
   }, []);
 
@@ -196,11 +162,10 @@ export default function Menu() {
           <div>
             {cat.items.map(item => (
               <MenuItemCard
-                key={item.id}
+                key={`${cat.id}:${item.id}`}
                 item={item}
                 dietTagLegend={dietTagLegend}
-                onAddToCart={usingFallback ? undefined : handleAddToCart}
-                orderingDisabled={usingFallback}
+                onAddToCart={handleAddToCart}
               />
             ))}
           </div>
@@ -217,25 +182,15 @@ export default function Menu() {
             {t("menu.title")}
           </h1>
           <p className="m-0 mt-3 max-w-[48ch] text-[17px] leading-normal text-night">
-            {usingFallback ? t("menu.subtitle_offline") : t("menu.subtitle")}
+            {t("menu.subtitle")}
           </p>
-
-          {locations.length > 1 && (
-            <div className="mt-6 max-w-md">
-              <LocationSelector
-                locations={locations}
-                selectedLocation={selectedLocation}
-                onSelectLocation={handleSelectLocation}
-              />
-            </div>
-          )}
         </div>
       </section>
 
       {hasChips && (
         <div
           ref={chipsRef}
-          className="sticky top-16 z-30 bg-milk shadow-[0_1px_0_rgba(38,16,27,0.08)]"
+          className="sticky top-24 z-30 bg-milk shadow-[0_1px_0_rgba(38,16,27,0.08)]"
         >
           <nav
             aria-label={t("menu.sections")}
@@ -273,18 +228,11 @@ export default function Menu() {
         <div className="wrap">
           {loading ? (
             <MenuSkeleton />
-          ) : menuUnavailable ? (
-            <div className={statusBox}>
-              <p className="m-0 text-lg font-extrabold">{t("menu.being_set_up_title")}</p>
-              <p className="m-0 mt-1 text-sm text-muted">{t("menu.being_set_up")}</p>
-              <button type="button" onClick={reload} className="btn mt-4">
-                {t("menu.try_again")}
-              </button>
-            </div>
           ) : error ? (
             <div className={statusBox} role="alert">
               <p className="m-0 text-lg font-extrabold">{t("menu.error_title")}</p>
-              <p className="m-0 mt-1 text-sm text-muted">{error.message || t("menu.error_body")}</p>
+              {/* The API's message is for developers (it is logged); guests get our own wording */}
+              <p className="m-0 mt-1 text-sm text-muted">{t("menu.error_body")}</p>
               <button type="button" onClick={reload} className="btn mt-4">
                 {t("menu.try_again")}
               </button>
@@ -308,15 +256,6 @@ export default function Menu() {
         </div>
       </section>
 
-      {pendingLocation && (
-        <LocationSwitchModal
-          isOpen={Boolean(pendingLocation)}
-          currentLocation={selectedLocation}
-          targetLocation={pendingLocation}
-          onConfirm={handleConfirmLocationSwitch}
-          onCancel={handleCancelLocationSwitch}
-        />
-      )}
     </>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * Turn an apiClient error into text a customer can act on.
- * Offline and not-configured errors get a translated message; server errors keep their own text.
+ * Offline, rate-limit, stock, and not-configured errors get friendly copy; other errors fall back.
  */
 export function apiErrorMessage(err, t, fallback) {
   if (err?.type === "api_not_configured") {
@@ -11,6 +11,16 @@ export function apiErrorMessage(err, t, fallback) {
   if (err?.offline) {
     return t("api.offline", {
       defaultValue: "We couldn't reach the shop. Check your connection and try again.",
+    });
+  }
+  if (err?.code === "insufficient_inventory" || err?.data?.code === "insufficient_inventory") {
+    return t("checkout.insufficientInventory", {
+      defaultValue: "One or more items in your bag just sold out. Please review your bag and try again.",
+    });
+  }
+  if (err?.status === 429 || err?.type === "too_many_requests") {
+    return t("checkout.tooManyRequests", {
+      defaultValue: "Too many checkout attempts. Please wait a few minutes and try again.",
     });
   }
   if (Array.isArray(err?.errors) && err.errors.length > 0) {

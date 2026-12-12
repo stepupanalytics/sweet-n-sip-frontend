@@ -33,7 +33,7 @@ class ErrorBoundary extends Component {
             <img
               src="/sns/logo.webp"
               alt="Sweet'N'Sip logo"
-              className="mx-auto h-14 w-auto object-contain sm:h-16"
+              className="mx-auto h-20 w-20 rounded-full object-contain sm:h-24 sm:w-24"
             />
 
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-(--color-highlight)/12 bg-(--color-background)/75 px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] text-(--color-highlight)">

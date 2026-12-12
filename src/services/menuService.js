@@ -1,87 +1,125 @@
 import apiClient from "./apiClient.js";
 
-/**
- * Fetch all active restaurant stock locations.
- * Endpoint: GET /store/locations
- */
-export async function getStoreLocations() {
-  return apiClient.get("/store/locations");
-}
-
-export async function fetchLocations() {
-  return getStoreLocations();
-}
+// Contract: sweet-n-sip-backend/docs/api-reference/menu.md
 
 /**
- * @typedef {import("../utils/nutrition").Nutrition} Nutrition
+ * @typedef {"in_stock"|"limited_stock"|"out_of_stock"} StockStatus
  */
 
 /**
- * @typedef {Object} StoreMenuItem
- * @property {string} id - product_id to send at checkout
- * @property {string} handle - e.g. "flatbread-falafel", "coca-cola", "feta"
- * @property {string} variant_id - variant_id to send at checkout
- * @property {string} name
- * @property {string} description
- * @property {number} price - EUR as stored, e.g. 19.95 — never divide by 100
- * @property {string} currency_code - "eur"
- * @property {boolean} available - Computed for the requested location_id
- * @property {string|null} category - Display label, e.g. "Flatbreads"
- * @property {Nutrition|null} nutrition - Per portion. null means no per-portion data.
- * @property {Nutrition|null} nutrition_per_100
- * @property {number|null} total_grams
- * @property {string[]|null} diet - Keys into diet_tag_legend
- * @property {string[]|null} faith
- * @property {string[]|null} allergens
- * @property {string[]|null} tags
+ * One orderable version of an item, such as a milkshake flavour.
+ * @typedef {Object} MenuSku
+ * @property {string} variant_id - Send this as variant_id when ordering
+ * @property {string|null} sku
+ * @property {string} title - The choice's name, e.g. "Banana"
+ * @property {Record<string, string>} options - e.g. { Flavour: "Banana" }; {} for a one-SKU item
+ * @property {number} price - Pounds, VAT included: 8.45 is £8.45. Never divide by 100.
+ * @property {string} currency_code - "gbp"
+ * @property {StockStatus} stock_status
+ * @property {string|null} stock_label - Ready to show, e.g. "Limited stock"
+ * @property {boolean} available - false when out of stock
  */
 
 /**
- * @typedef {Object} StoreMenuCategory
+ * One dish or drink, shaped for the menu cards and the cart.
+ * @typedef {Object} MenuItem
+ * @property {string} id - Product id (prod_...)
+ * @property {string} product_id - Same as id
+ * @property {string} handle
+ * @property {string} name - The item's title
+ * @property {string|null} description
+ * @property {string|null} image - The photo URL, or null
+ * @property {string|null} portion - e.g. "Portion of 12", ready to show
+ * @property {StockStatus} stock_status - For the whole item; don't work it out from the SKUs
+ * @property {string|null} stock_label - For the item card
+ * @property {boolean} available - false when the whole item is out of stock
+ * @property {MenuSku[]} skus - Never empty. More than one means the guest picks one.
+ * @property {string} variant_id - The first SKU that can be ordered (or the first SKU)
+ * @property {number} price - That SKU's price
+ */
+
+/**
+ * @typedef {Object} MenuCategory
  * @property {string} id
- * @property {"build-your-meal"|"mezzes"|"soup"|"desserts"|"drinks"|"add-ons"} handle - Use for logic
- * @property {string} name - Display only
- * @property {StoreMenuItem[]} items
+ * @property {string} handle - e.g. "the-cookie-dough-club"; used for anchors
+ * @property {string} name
+ * @property {string|null} description
+ * @property {MenuItem[]} items
  */
 
-/**
- * @typedef {Object} StoreMenuResponse
- * @property {string} location_id
- * @property {string} location_slug - "west" | "de-pijp" | "zuidas"
- * @property {"en"|"nl"} locale
- * @property {StoreMenuCategory[]} categories - In rank order
- * @property {{ dietary_note: string, dietary_contact_note: string }|null} info
- * @property {Record<string, { id: string, kind: "diet"|"faith"|"allergen" }>|null} diet_tag_legend
- * @property {object|null} meal_builder - "Build your own" recipe book; see utils/mealBuilder.js
- */
+const isInStock = status => status !== "out_of_stock";
 
-/**
- * Fetch the menu scoped to a specific location and locale.
- * Endpoint: GET /store/menu?location_id=<locationId>&locale=<locale>
- * @param {string} locationId - Required stock location ID
- * @param {string} [locale="en"] - "en" or "nl"
- * @returns {Promise<StoreMenuResponse>}
- */
-export async function getStoreMenu(locationId, locale = "en") {
-  if (!locationId) {
-    throw new Error("locationId is required to fetch the menu");
-  }
-  const normalizedLocale = locale?.startsWith("nl") ? "nl" : "en";
-  return apiClient.get("/store/menu", {
-    params: {
-      location_id: locationId,
-      locale: normalizedLocale,
-    },
-  });
+function toSku(sku) {
+  return {
+    variant_id: sku.variant_id,
+    sku: sku.sku ?? null,
+    title: sku.title,
+    options: sku.options ?? {},
+    price: Number(sku.price?.amount),
+    currency_code: sku.price?.currency_code ?? "gbp",
+    stock_status: sku.stock_status,
+    stock_label: sku.stock_label ?? null,
+    available: isInStock(sku.stock_status),
+  };
 }
 
-export async function fetchMenu(locationId, locale = "en") {
-  return getStoreMenu(locationId, locale);
+function toItem(item, category) {
+  const skus = (item.skus ?? []).map(toSku);
+  const first = skus.find(sku => sku.available) ?? skus[0];
+  return {
+    id: item.id,
+    product_id: item.id,
+    handle: item.handle,
+    name: item.title,
+    description: item.description ?? null,
+    image: item.thumbnail ?? null,
+    portion: item.portion ?? null,
+    stock_status: item.stock_status,
+    stock_label: item.stock_label ?? null,
+    available: isInStock(item.stock_status),
+    category: category.name,
+    skus,
+    variant_id: first?.variant_id,
+    price: first?.price,
+    // The API has no nutrition or diet data; the cards and cart read these fields
+    nutrition: null,
+    nutrition_per_100: null,
+    total_grams: null,
+    diet: null,
+    faith: null,
+    allergens: null,
+    tags: null,
+  };
 }
 
-export default {
-  getStoreLocations,
-  fetchLocations,
-  getStoreMenu,
-  fetchMenu,
-};
+/**
+ * Turns a GET /store/menu response into what the menu page renders. The API's order is the
+ * display order, so nothing is re-sorted. Items without a SKU are left out.
+ * @returns {{ categories: MenuCategory[], info: null, diet_tag_legend: null, meal_builder: null }}
+ */
+export function normalizeMenu(data) {
+  const categories = (data?.categories ?? [])
+    .map(category => ({
+      id: category.id,
+      handle: category.handle,
+      name: category.name,
+      description: category.description ?? null,
+      items: (category.items ?? [])
+        .map(item => toItem(item, category))
+        .filter(item => item.skus.length > 0),
+    }))
+    .filter(category => category.items.length > 0);
+
+  return { categories, info: null, diet_tag_legend: null, meal_builder: null };
+}
+
+/**
+ * The whole menu: categories, items, SKUs, prices and today's stock status.
+ * Endpoint: GET /store/menu (no query parameters; the publishable key picks the shop)
+ * @returns {Promise<ReturnType<typeof normalizeMenu>>}
+ */
+export async function getStoreMenu() {
+  return normalizeMenu(await apiClient.get("/store/menu"));
+}
+
+export default { getStoreMenu, normalizeMenu };

@@ -1,103 +1,139 @@
 import apiClient from "./apiClient";
 
-/**
- * Submits checkout step 1 details:
- * Guest contact details, location, fulfillment type, order scheduling (today/scheduled), and cart items.
- *
- * @param {Object} payload
- * @param {string} payload.name - Customer's full name
- * @param {string} payload.email - Customer's email
- * @param {string} payload.phone - Customer's phone
- * @param {string} payload.location_id - Stock location ID
- * @param {"pickup"|"delivery"} payload.fulfillment_type - Fulfillment type
- * @param {string} [payload.address] - Required if fulfillment_type is "delivery"
- * @param {string} [payload.postal_code] - Required if fulfillment_type is "delivery"
- * @param {string} [payload.order_notes] - Optional delivery / kitchen notes
- * @param {"today"|"scheduled"} payload.order_kind - Order kind ("today" | "scheduled")
- * @param {string} payload.requested_date - Calendar date in Europe/London (YYYY-MM-DD); a slot after midnight is on the next date
- * @param {string} payload.requested_time - Collection time (HH:mm) within STORE_HOURS, see config/storeHours.js
- * @param {Array<{product_id: string, variant_id: string, quantity: number, build?: {base_id: "flatbread"|"pita"|"bowl", pita_variant_id?: string, bowl_base_id?: string, main_id: string, addon_ids?: string[], sauce_ids?: string[]}}>} payload.items
- *   Never send prices. `build` is required on build-your-meal products and forbidden on every other
- *   product; omit `pita_variant_id` / `bowl_base_id` when they don't apply (null fails validation).
- * @returns {Promise<{
- *   order: any,
- *   order_id: string,
- *   order_kind: "today"|"scheduled",
- *   fulfillment_type: "pickup"|"delivery",
- *   location_id: string,
- *   operational_status: "created",
- *   requested_date: string,
- *   requested_time: string,
- *   next_step: "payment"|"await_acceptance",
- *   message: string
- * }>} Backend response
- */
-export async function submitCheckoutStep1(payload) {
-  return apiClient.post("/store/checkout/step-1", payload);
-}
+const DEVICE_ID_KEY = "sns_device_id";
+const ACTIVE_CHECKOUT_KEY = "sns_active_checkout";
+const LOOKUP_EMAIL_KEY = "sns_lookup_email";
 
-/**
- * Checks payment eligibility and fetches summary details for an order (Checkout Step 2 / Pay)
- *
- * @param {string} orderId - The Medusa order ID (e.g. order_01J...)
- * @returns {Promise<{
- *   order_id: string,
- *   display_id?: number,
- *   can_pay: boolean,
- *   status: "payable"|"awaiting_acceptance"|"already_paid"|"rejected"|"cancelled",
- *   operational_status: "created"|"accepted"|"placed"|"rejected"|"cancelled",
- *   order_kind: "today"|"scheduled",
- *   fulfillment_type: "pickup"|"delivery",
- *   location_id: string,
- *   requested_date: string,
- *   requested_time: string,
- *   customer_name: string,
- *   customer_phone: string,
- *   customer_email: string,
- *   total: number,
- *   currency_code: string,
- *   items: Array<import("../types/order").GuestOrderItem>,
- *   message: string
- * }>} Payment eligibility response
- */
-export async function getPaymentEligibility(orderId) {
-  return apiClient.get("/store/checkout/pay", {
-    params: { order_id: orderId },
+function generateUuid() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, char => {
+    const rand = (Math.random() * 16) | 0;
+    const value = char === "x" ? rand : (rand & 0x3) | 0x8;
+    return value.toString(16);
   });
 }
 
 /**
- * Confirms payment in Demo / POC mode for an order (Checkout Step 2 / Pay)
- *
- * @param {string} orderId - The Medusa order ID
- * @returns {Promise<{
- *   success: boolean,
- *   order_id: string,
- *   display_id?: number,
- *   operational_status: "placed",
- *   order_kind: "today"|"scheduled",
- *   fulfillment_type: "pickup"|"delivery",
- *   location_id: string,
- *   requested_date: string,
- *   requested_time: string,
- *   customer_email: string,
- *   customer_name: string,
- *   customer_phone: string,
- *   total: number,
- *   currency_code: string,
- *   paid_at: string,
- *   message: string,
- *   order: any
- * }>} Payment confirmation response
+ * Returns a persistent random device ID (16-128 chars) sent as `x-device-id`
+ * on checkout requests.
  */
-export async function confirmPayment(orderId) {
-  return apiClient.post("/store/checkout/pay", {
-    order_id: orderId,
+export function getDeviceId() {
+  try {
+    const existing = localStorage.getItem(DEVICE_ID_KEY);
+    if (existing && /^[a-zA-Z0-9_-]{16,128}$/.test(existing)) {
+      return existing;
+    }
+    const created = generateUuid();
+    localStorage.setItem(DEVICE_ID_KEY, created);
+    return created;
+  } catch {
+    return generateUuid();
+  }
+}
+
+export function saveActiveCheckout(session) {
+  try {
+    sessionStorage.setItem(ACTIVE_CHECKOUT_KEY, JSON.stringify(session));
+  } catch {
+    // ignore storage failures
+  }
+}
+
+export function loadActiveCheckout(cartId) {
+  try {
+    const raw = sessionStorage.getItem(ACTIVE_CHECKOUT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (cartId && parsed?.cart_id && parsed.cart_id !== cartId) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function clearActiveCheckout() {
+  try {
+    sessionStorage.removeItem(ACTIVE_CHECKOUT_KEY);
+  } catch {
+    // ignore
+  }
+}
+
+export function saveLookupEmail(email) {
+  if (!email) return;
+  try {
+    sessionStorage.setItem(LOOKUP_EMAIL_KEY, String(email).trim().toLowerCase());
+  } catch {
+    // ignore
+  }
+}
+
+export function getLookupEmail() {
+  try {
+    return sessionStorage.getItem(LOOKUP_EMAIL_KEY) || "";
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * Creates a Medusa cart, holds stock for 12 minutes, and starts the payment session.
+ *
+ * Endpoint: POST /store/checkout
+ *
+ * @param {{
+ *   name: string,
+ *   email: string,
+ *   phone: string,
+ *   vehicle_number: string,
+ *   items: Array<{ variant_id: string, quantity: number }>
+ * }} payload
+ * @returns {Promise<{ cart_id: string, client_secret: string | null, payment_window_ends_at: string }>}
+ */
+export async function submitCheckout(payload) {
+  return apiClient.post("/store/checkout", payload, {
+    headers: {
+      "x-device-id": getDeviceId(),
+    },
   });
+}
+
+/**
+ * Fetches Medusa's cart details (total, items, metadata, completion status).
+ *
+ * Endpoint: GET /store/carts/:id
+ *
+ * @param {string} cartId
+ * @returns {Promise<{ cart: any }>}
+ */
+export async function getCart(cartId) {
+  return apiClient.get(`/store/carts/${encodeURIComponent(cartId)}`);
+}
+
+/**
+ * Completes the cart after payment succeeds, turning it into a placed order.
+ *
+ * Endpoint: POST /store/carts/:id/complete
+ *
+ * @param {string} cartId
+ * @returns {Promise<{ type: "order", order: any } | { type: "cart", cart: any, error?: { message?: string, name?: string, type?: string } }>}
+ */
+export async function completeCart(cartId) {
+  return apiClient.post(`/store/carts/${encodeURIComponent(cartId)}/complete`, {});
 }
 
 export default {
-  submitCheckoutStep1,
-  getPaymentEligibility,
-  confirmPayment,
+  getDeviceId,
+  saveActiveCheckout,
+  loadActiveCheckout,
+  clearActiveCheckout,
+  saveLookupEmail,
+  getLookupEmail,
+  submitCheckout,
+  getCart,
+  completeCart,
 };

@@ -8,7 +8,6 @@ const DEFAULT_TITLE = document.title;
 export default function MenuPage() {
   useEffect(() => {
     document.title = `Menu | ${Restaurant_Short_Name}, Western Avenue`;
-    if (!window.location.hash) window.scrollTo(0, 0);
     return () => {
       document.title = DEFAULT_TITLE;
     };

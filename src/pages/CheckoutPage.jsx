@@ -10,210 +10,111 @@ import {
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
 import { getStoreMenu } from "../services/menuService";
-import { submitCheckoutStep1 } from "../services/checkoutService";
-import { normalizeBuild } from "../utils/mealBuilder";
 import {
-  formatMoney,
-  getStoreNow,
-  OPENING_HOURS,
-  toCalendarSlot,
-  getMinSelectableDate,
-  getAvailableTimeSlots,
-  deriveOrderKind,
-  isSlotValid,
-} from "../utils/slotHelper";
+  saveActiveCheckout,
+  saveLookupEmail,
+  submitCheckout,
+} from "../services/checkoutService";
+import { formatMoney } from "../utils/slotHelper";
 import CheckoutFormCard from "../components/CheckoutPageComponents/CheckoutFormCard";
 import CheckoutOrderSummary from "../components/CheckoutPageComponents/CheckoutOrderSummary";
 import CheckoutEmptyCart from "../components/CheckoutPageComponents/CheckoutEmptyCart";
-import CheckoutScheduledConfirmation from "../components/CheckoutPageComponents/CheckoutScheduledConfirmation";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
 
+const PHONE_CHARACTERS = /^[\d\s()+-]+$/;
+
 export default function CheckoutPage({ navigateToSection }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const {
     cart,
     subtotal,
-    clearCart,
     openCart,
-    setFulfillmentType,
-    setScheduleSlot,
-    setOrderNotes,
     unavailableLineKeys = [],
     hasUnavailableItems = false,
     removeUnavailableItems,
     syncMenuAvailability,
   } = useCart();
 
-  // Saved confirmation state for scheduled order (when response.next_step === "await_acceptance")
-  const [scheduledConfirmation, setScheduledConfirmation] = useState(null);
-
-  // Selected Location Info for pickup display
-  const [selectedLocationInfo, setSelectedLocationInfo] = useState(() => {
-    try {
-      const saved =
-        localStorage.getItem("sns_selected_location") ||
-        localStorage.getItem("belqees_selected_location");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const minSelectableDate = getMinSelectableDate();
-  const initialDate = cart.requested_date || minSelectableDate;
-  const initialSlots = getAvailableTimeSlots(initialDate);
-  const initialTime = cart.requested_time || (initialSlots.length > 0 ? initialSlots[0] : OPENING_HOURS.open);
-
-  // Form State
-  const [formData, setFormData] = useState(() => ({
+  // Form State: contact details and vehicle number only. Orders are collected now, at the shop.
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     phone: "",
-    fulfillment_type: cart.fulfillment_type || "delivery",
-    address: "",
-    postal_code: "",
-    order_notes: cart.order_notes || "",
-    requested_date: initialDate,
-    requested_time: initialTime,
-    order_kind: deriveOrderKind(initialDate),
-  }));
+    vehicle_number: "",
+  });
 
   const [touched, setTouched] = useState({});
   const [apiError, setApiError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Available slots for current selected date in form
-  const availableTimeSlots = useMemo(
-    () => getAvailableTimeSlots(formData.requested_date),
-    [formData.requested_date]
-  );
-
-  // Sync state if cart has existing schedule or fulfillment details
-  useEffect(() => {
-    if (cart.requested_date || cart.requested_time || cart.fulfillment_type) {
-      setFormData(prev => {
-        const date = cart.requested_date || prev.requested_date;
-        const time = cart.requested_time || prev.requested_time;
-        const fulfillment = cart.fulfillment_type || prev.fulfillment_type;
-        return {
-          ...prev,
-          fulfillment_type: fulfillment,
-          requested_date: date,
-          requested_time: time,
-          order_kind: deriveOrderKind(date),
-          order_notes: cart.order_notes !== undefined ? cart.order_notes : prev.order_notes,
-        };
-      });
-    }
-  }, [cart.requested_date, cart.requested_time, cart.fulfillment_type, cart.order_notes]);
-
-  // Scroll to top on mount
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
-  // Refetch the menu and flag cart lines (products or build choices) that are now unavailable
+  // Refetch the menu and flag cart lines whose SKU has sold out since it was added
   const revalidateCart = useCallback(() => {
-    let locId = cart.location_id;
-    if (!locId) {
-      try {
-        const saved =
-          localStorage.getItem("sns_selected_location") ||
-          localStorage.getItem("belqees_selected_location");
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          locId = parsed?.id;
-          setSelectedLocationInfo(parsed);
-        }
-      } catch {
-        /* ignore */
-      }
-    }
-    if (!locId) return;
-    getStoreMenu(locId, i18n.language)
-      .then(data => {
-        if (data?.categories) {
-          syncMenuAvailability(data);
-        }
-      })
+    getStoreMenu()
+      .then(data => syncMenuAvailability(data))
       .catch(err => {
         console.warn("Could not validate cart items against the menu:", err);
       });
-  }, [cart.location_id, i18n.language, syncMenuAvailability]);
+  }, [syncMenuAvailability]);
 
-  // Verify availability on mount for saved location
+  // Verify availability on mount
   useEffect(() => {
     if (cart.items.length > 0) {
       revalidateCart();
     }
   }, [cart.items.length, revalidateCart]);
 
-  // Client-side validation errors
+  // Client-side validation matching backend CheckoutSchema
   const validationErrors = useMemo(() => {
     const errors = {};
-    if (!formData.name.trim()) {
+    const trimmedName = formData.name.trim();
+    if (!trimmedName) {
       errors.name = t("checkout.validation.nameRequired", {
         defaultValue: "Please enter your full name",
       });
+    } else if (trimmedName.length > 100) {
+      errors.name = t("checkout.validation.nameTooLong", {
+        defaultValue: "Name must be 100 characters or fewer",
+      });
     }
 
+    const trimmedEmail = formData.email.trim();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.email.trim()) {
+    if (!trimmedEmail) {
       errors.email = t("checkout.validation.emailRequired", {
         defaultValue: "Please enter your email address",
       });
-    } else if (!emailRegex.test(formData.email.trim())) {
+    } else if (trimmedEmail.length > 254 || !emailRegex.test(trimmedEmail)) {
       errors.email = t("checkout.validation.emailInvalid", {
         defaultValue: "Please enter a valid email address",
       });
     }
 
-    if (!formData.phone.trim()) {
+    const trimmedPhone = formData.phone.trim();
+    const phoneDigits = trimmedPhone.replace(/\D/g, "").length;
+    if (!trimmedPhone) {
       errors.phone = t("checkout.validation.phoneRequired", {
         defaultValue: "Please enter your phone number",
       });
-    }
-
-    // Address and postal code are required ONLY for delivery
-    if (formData.fulfillment_type === "delivery") {
-      if (!formData.address.trim()) {
-        errors.address = t("checkout.validation.addressRequired", {
-          defaultValue: "Please enter your street name and house number",
-        });
-      }
-
-      if (!formData.postal_code.trim()) {
-        errors.postal_code = t("checkout.validation.postalCodeRequired", {
-          defaultValue: "Please enter a valid postal code",
-        });
-      }
-    }
-
-    // Date and time slot validation
-    const { dateStr, isAfterClosing } = getStoreNow();
-    if (!formData.requested_date) {
-      errors.requested_date = t("checkout.validation.dateRequired", {
-        defaultValue: "Please choose an order date",
-      });
-    } else if (formData.requested_date === dateStr && isAfterClosing) {
-      errors.slot = t("checkout.validation.todayClosed", {
-        ...OPENING_HOURS,
-        defaultValue: "Tonight's last slot has gone. Choose another date.",
-      });
-    }
-
-    if (!formData.requested_time) {
-      errors.requested_time = t("checkout.validation.timeRequired", {
-        defaultValue: "Please choose a 15-minute time slot",
-      });
     } else if (
-      formData.requested_date &&
-      !isSlotValid(formData.requested_date, formData.requested_time)
+      trimmedPhone.length > 30 ||
+      !PHONE_CHARACTERS.test(trimmedPhone) ||
+      phoneDigits < 7 ||
+      phoneDigits > 15
     ) {
-      errors.slot = t("checkout.validation.slotInPast", {
-        ...OPENING_HOURS,
-        defaultValue: "Choose a collection time between {{open}} and {{close}}.",
+      errors.phone = t("checkout.validation.phoneInvalid", {
+        defaultValue: "Please enter a valid phone number (7 to 15 digits)",
+      });
+    }
+
+    const normalizedVehicle = formData.vehicle_number.trim().replace(/\s+/g, " ");
+    if (!normalizedVehicle) {
+      errors.vehicle_number = t("checkout.validation.vehicleNumberRequired", {
+        defaultValue: "Please enter your vehicle number",
+      });
+    } else if (normalizedVehicle.length > 12) {
+      errors.vehicle_number = t("checkout.validation.vehicleNumberTooLong", {
+        defaultValue: "Vehicle number must be 12 characters or fewer",
       });
     }
 
@@ -225,9 +126,6 @@ export default function CheckoutPage({ navigateToSection }) {
   const handleInputChange = e => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
-    if (name === "order_notes") {
-      setOrderNotes(value);
-    }
     setApiError("");
   };
 
@@ -236,56 +134,19 @@ export default function CheckoutPage({ navigateToSection }) {
     setTouched(prev => ({ ...prev, [name]: true }));
   };
 
-  const handleFulfillmentTypeChange = fulfillmentType => {
-    setFormData(prev => ({ ...prev, fulfillment_type: fulfillmentType }));
-    setFulfillmentType(fulfillmentType);
-    setApiError("");
-  };
-
-  const handleDateChange = date => {
-    const slots = getAvailableTimeSlots(date);
-    const newTime = slots.includes(formData.requested_time)
-      ? formData.requested_time
-      : slots.length > 0
-        ? slots[0]
-        : "";
-    const kind = deriveOrderKind(date);
-
-    setFormData(prev => ({
-      ...prev,
-      requested_date: date,
-      requested_time: newTime,
-      order_kind: kind,
-    }));
-    setScheduleSlot(date, newTime);
-    setApiError("");
-  };
-
-  const handleTimeChange = time => {
-    setFormData(prev => ({ ...prev, requested_time: time }));
-    setScheduleSlot(formData.requested_date, time);
-    setApiError("");
-  };
-
   const handleSubmit = async e => {
     if (e && e.preventDefault) e.preventDefault();
 
-    // Mark all fields as touched to trigger validation display
     setTouched({
       name: true,
       email: true,
       phone: true,
-      address: true,
-      postal_code: true,
-      requested_date: true,
-      requested_time: true,
+      vehicle_number: true,
     });
 
     if (!isValid) {
       const firstErrorKey = Object.keys(validationErrors)[0];
-      const targetId =
-        firstErrorKey === "slot" ? "checkout-requested_time" : `checkout-${firstErrorKey}`;
-      const element = document.getElementById(targetId);
+      const element = document.getElementById(`checkout-${firstErrorKey}`);
       if (element) {
         element.scrollIntoView({ behavior: "smooth", block: "center" });
         element.focus();
@@ -306,7 +167,7 @@ export default function CheckoutPage({ navigateToSection }) {
       setApiError(
         t("cart.itemUnavailable", {
           defaultValue:
-            "Some items in your cart are no longer available at this location. Please remove them to proceed.",
+            "Some items in your cart are no longer available. Please remove them to proceed.",
         })
       );
       return;
@@ -316,60 +177,56 @@ export default function CheckoutPage({ navigateToSection }) {
     setApiError("");
 
     try {
-      const effectiveLocationId = cart.location_id || selectedLocationInfo?.id || "sloc_01";
-      const derivedKind = deriveOrderKind(formData.requested_date);
-      // The form picks a trading day; a slot after midnight is on the next calendar date.
-      const slot = toCalendarSlot(formData.requested_date, formData.requested_time);
+      // Backend CheckoutSchema requires unique variant_id lines (max 20 per line).
+      const byVariant = new Map();
+      for (const item of cart.items) {
+        if (!item.variant_id) continue;
+        const prev = byVariant.get(item.variant_id) || 0;
+        byVariant.set(item.variant_id, prev + (Number(item.quantity) || 1));
+      }
 
       const payload = {
         name: formData.name.trim(),
-        email: formData.email.trim(),
+        email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
-        location_id: effectiveLocationId,
-        fulfillment_type: formData.fulfillment_type,
-        ...(formData.fulfillment_type === "delivery"
-          ? {
-              address: formData.address.trim(),
-              postal_code: formData.postal_code.trim(),
-            }
-          : {}),
-        order_notes: formData.order_notes?.trim() || undefined,
-        order_kind: derivedKind,
-        requested_date: slot.date,
-        requested_time: slot.time,
-        // Never send prices: the backend prices every line. `build` only on composed dishes.
-        items: cart.items.map(item => {
-          const build = normalizeBuild(item.build);
-          return {
-            product_id: item.product_id,
-            variant_id: item.variant_id,
-            quantity: item.quantity,
-            ...(build ? { build } : {}),
-          };
-        }),
+        vehicle_number: formData.vehicle_number.trim().replace(/\s+/g, " ").toUpperCase(),
+        items: Array.from(byVariant.entries()).map(([variant_id, quantity]) => ({
+          variant_id,
+          quantity,
+        })),
       };
 
-      const response = await submitCheckoutStep1(payload);
+      const response = await submitCheckout(payload);
 
-      if (response?.next_step === "payment") {
-        const orderId = response.order_id || response.order?.id;
-        navigate(`/checkout/pay?order_id=${encodeURIComponent(orderId)}`, {
-          state: { order: response.order, orderId },
-        });
-      } else if (response?.next_step === "await_acceptance") {
-        setScheduledConfirmation(response);
-        clearCart();
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        clearCart();
-        navigate("/");
-      }
+      const checkoutSession = {
+        cart_id: response.cart_id,
+        client_secret: response.client_secret ?? null,
+        payment_window_ends_at: response.payment_window_ends_at,
+        customer: {
+          name: payload.name,
+          email: payload.email,
+          phone: payload.phone,
+          vehicle_number: payload.vehicle_number,
+        },
+        items: cart.items,
+        subtotal,
+      };
+
+      saveActiveCheckout(checkoutSession);
+      saveLookupEmail(payload.email);
+
+      navigate(`/checkout/pay?cart_id=${encodeURIComponent(response.cart_id)}`, {
+        state: { checkoutSession },
+      });
     } catch (err) {
-      // "Currently unavailable" items: refetch the menu so the affected lines get flagged
-      if (String(err?.type || "").toLowerCase() === "not_allowed") {
+      if (
+        String(err?.type || "").toLowerCase() === "not_allowed" ||
+        err?.code === "insufficient_inventory" ||
+        err?.data?.code === "insufficient_inventory"
+      ) {
         revalidateCart();
       }
-      setApiError(apiErrorMessage(err, t, "Failed to submit checkout details. Please try again."));
+      setApiError(apiErrorMessage(err, t, "Failed to start checkout. Please try again."));
     } finally {
       setIsSubmitting(false);
     }
@@ -387,31 +244,15 @@ export default function CheckoutPage({ navigateToSection }) {
     if (navigateToSection) {
       navigateToSection("menu");
     } else {
-      navigate("/#menu");
+      navigate("/menu");
     }
   };
 
-  // ── Render Scheduled Order Confirmation Screen ────────────────────────────
-  if (scheduledConfirmation) {
-    return (
-      <CheckoutScheduledConfirmation
-        scheduledConfirmation={scheduledConfirmation}
-        formData={formData}
-        formatEur={formatMoney}
-        handleReturnHome={handleReturnHome}
-      />
-    );
-  }
-
-  // ── Render Empty Cart State ────────────────────────────────────────────────
   if (cart.items.length === 0) {
     return (
       <CheckoutEmptyCart handleGoToMenu={handleGoToMenu} handleReturnHome={handleReturnHome} />
     );
   }
-
-  // ── Main Checkout Step 1 View ──────────────────────────────────────────────
-  const isScheduled = formData.order_kind === "scheduled";
 
   return (
     <main className="relative isolate overflow-hidden bg-(--color-background) py-6 sm:py-8 md:py-10 text-(--color-text-main)">
@@ -428,17 +269,14 @@ export default function CheckoutPage({ navigateToSection }) {
             <button
               type="button"
               onClick={handleReturnHome}
-              className="flex cursor-pointer items-center gap-2 sm:gap-2.5 transition hover:opacity-90"
+              className="flex cursor-pointer items-center overflow-hidden rounded-full transition hover:opacity-90"
               aria-label="Return to home"
             >
               <img
                 src="/sns/logo.webp"
                 alt="Sweet'N'Sip"
-                className="h-8 sm:h-9 w-auto object-contain"
+                className="h-16 w-16 scale-[1.12] rounded-full object-contain sm:h-20 sm:w-20"
               />
-              <span className="text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
-                Sweet'N'Sip
-              </span>
             </button>
 
             <div className="flex items-center gap-2.5 sm:gap-4">
@@ -463,7 +301,7 @@ export default function CheckoutPage({ navigateToSection }) {
                 <span>{t("checkout.step1Badge", { defaultValue: "Step 1 of 2" })}</span>
               </div>
               <h1 className="mt-1 text-lg font-bold tracking-tight text-(--color-text-main) sm:text-xl md:text-2xl">
-                {t("checkout.step1Title", { defaultValue: "Contact & Delivery Details" })}
+                {t("checkout.step1Title", { defaultValue: "Contact Details" })}
               </h1>
             </div>
           </div>
@@ -485,21 +323,14 @@ export default function CheckoutPage({ navigateToSection }) {
         )}
 
         {/* Layout: Form on left, Summary Sidebar on right */}
-        <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1.25fr_0.75fr] xl:gap-8">
-          {/* Step 1 Form — Unified Compact Card */}
-          <form id="checkout-step1-form" onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div className="grid gap-5 sm:gap-6 lg:grid-cols-[1.25fr_0.75fr] lg:gap-y-4 xl:gap-x-8">
+          <form id="checkout-step1-form" onSubmit={handleSubmit} noValidate className="space-y-4 lg:row-start-1">
             <CheckoutFormCard
               formData={formData}
               touched={touched}
               validationErrors={validationErrors}
-              minSelectableDate={minSelectableDate}
-              availableTimeSlots={availableTimeSlots}
-              selectedLocationInfo={selectedLocationInfo}
               handleInputChange={handleInputChange}
               handleBlur={handleBlur}
-              handleFulfillmentTypeChange={handleFulfillmentTypeChange}
-              handleDateChange={handleDateChange}
-              handleTimeChange={handleTimeChange}
             />
 
             {/* Mobile Submit Button inside form */}
@@ -520,9 +351,7 @@ export default function CheckoutPage({ navigateToSection }) {
                 ) : (
                   <>
                     <span>
-                      {isScheduled
-                        ? t("checkout.submitScheduled", { defaultValue: "Submit Scheduled Order" })
-                        : t("checkout.submitImmediate", { defaultValue: "Proceed to Payment" })}
+                      {t("checkout.submitImmediate", { defaultValue: "Proceed to Payment" })}
                     </span>
                     <LuArrowRight className="h-5 w-5" />
                   </>
@@ -536,8 +365,8 @@ export default function CheckoutPage({ navigateToSection }) {
             cart={cart}
             subtotal={subtotal}
             formatEur={formatMoney}
-            formData={formData}
-            isScheduled={isScheduled}
+            formData={{ ...formData, fulfillment_type: "pickup" }}
+            isScheduled={false}
             isSubmitting={isSubmitting}
             openCart={openCart}
             handleSubmit={handleSubmit}

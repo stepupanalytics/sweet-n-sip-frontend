@@ -90,6 +90,8 @@ export async function request(path, options = {}) {
     );
     err.status = response.status;
     err.type = errorData?.type ?? null;
+    err.code = errorData?.code ?? null;
+    err.retryAfter = response.headers.get("retry-after");
     err.errors = errorData?.errors ?? null;
     err.data = errorData;
     throw err;

@@ -57,10 +57,36 @@
   box-sizing: border-box;
 }
 
-/* No global smooth scrolling: keyboard focus must jump into view at once;
-   in-page links ask for smooth scrolling themselves */
 html {
   -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  scrollbar-color: var(--color-sns-cabin) var(--color-sns-blush);
+  scrollbar-width: thin;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-sns-blush);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-sns-cabin);
+  border-radius: 999px;
+  border: 2px solid var(--color-sns-blush);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-sns-cabin-dark);
 }
 
 body {
@@ -162,13 +188,38 @@ textarea {
   display: none;
 }
 
+@keyframes sns-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.sns-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: sns-marquee 26s linear infinite;
+}
+
+.sns-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sns-marquee-track {
+    animation: none;
+  }
+}
+
 section {
-  scroll-margin-top: 72px;
+  scroll-margin-top: 104px;
 }
 
 /* Keyboard focus never scrolls a control under the fixed navbar */
 html {
-  scroll-padding-top: 80px;
+  scroll-padding-top: 112px;
 }
 
 :focus-visible {

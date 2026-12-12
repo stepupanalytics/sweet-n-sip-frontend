@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { calculateCartSubtotal, deriveOrderKind, getInitialSlotState } from "../utils/slotHelper";
+import { calculateCartSubtotal } from "../utils/slotHelper";
 import { getCartLineKey } from "../utils/cartLine";
 import {
   getExtraConflict,
@@ -28,14 +28,10 @@ const LEGACY_STORAGE_KEY = "belqees_cart";
  * @returns {import("../utils/slotHelper").CartState}
  */
 function createEmptyCart() {
-  const initialSlot = getInitialSlotState();
   return {
     location_id: null,
-    fulfillment_type: "delivery", // "pickup" | "delivery"
+    fulfillment_type: "pickup",
     items: [],
-    order_kind: initialSlot.order_kind, // "today" | "scheduled"
-    requested_date: initialSlot.requested_date,
-    requested_time: initialSlot.requested_time,
     order_notes: "",
   };
 }
@@ -49,17 +45,10 @@ function loadCart() {
     if (!saved) return fallbackEmpty;
     const parsed = JSON.parse(saved);
 
-    // Normalize order_kind: replace legacy "immediate", "asap", or undefined
-    const requestedDate = parsed.requested_date || fallbackEmpty.requested_date;
-    const orderKind = deriveOrderKind(requestedDate);
-
     return {
       ...fallbackEmpty,
       ...parsed,
-      fulfillment_type: parsed.fulfillment_type === "pickup" ? "pickup" : "delivery",
-      order_kind: orderKind,
-      requested_date: requestedDate,
-      requested_time: parsed.requested_time || fallbackEmpty.requested_time,
+      fulfillment_type: "pickup",
       order_notes: typeof parsed.order_notes === "string" ? parsed.order_notes : "",
       items: Array.isArray(parsed.items)
         ? parsed.items.map(item => ({ ...item, line_key: getCartLineKey(item) }))
@@ -141,18 +130,6 @@ function cartReducer(cart, action) {
         fulfillment_type: action.fulfillmentType === "pickup" ? "pickup" : "delivery",
       };
 
-    case "SET_SCHEDULE_SLOT": {
-      const date = action.date || cart.requested_date;
-      const time = action.time || cart.requested_time;
-      const orderKind = deriveOrderKind(date);
-      return {
-        ...cart,
-        requested_date: date,
-        requested_time: time,
-        order_kind: orderKind,
-      };
-    }
-
     case "SET_ORDER_NOTES":
       return { ...cart, order_notes: action.orderNotes || "" };
 
@@ -224,6 +201,13 @@ export function CartProvider({ children }) {
         const entry = { item, isBuildDish: isBuildCategory(cat) };
         if (item.variant_id) menuItemsMap.set(item.variant_id, entry);
         if (item.id) menuItemsMap.set(item.id, entry);
+        // Each SKU (e.g. a milkshake flavour) has its own stock: a line is checked against its SKU
+        (item.skus || []).forEach(sku => {
+          menuItemsMap.set(sku.variant_id, {
+            item: { ...item, variant_id: sku.variant_id, available: sku.available },
+            isBuildDish: false,
+          });
+        });
       });
     });
 
@@ -315,16 +299,6 @@ export function CartProvider({ children }) {
   }, [effectiveUnavailableLineKeys]);
 
   /**
-   * Save a date+time slot for the order.
-   * Automatically infers order_kind ("today" | "scheduled").
-   * @param {string} date  YYYY-MM-DD
-   * @param {string} time  HH:mm
-   */
-  const setScheduleSlot = useCallback((date, time) => {
-    dispatch({ type: "SET_SCHEDULE_SLOT", date, time });
-  }, []);
-
-  /**
    * Set order notes instructions
    * @param {string} orderNotes
    */
@@ -377,7 +351,6 @@ export function CartProvider({ children }) {
         syncMenuAvailability,
         setCartLocationId,
         setFulfillmentType,
-        setScheduleSlot,
         setOrderNotes,
         clearCart,
       }}

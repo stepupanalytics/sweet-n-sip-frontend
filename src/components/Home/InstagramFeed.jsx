@@ -12,7 +12,7 @@ export default function InstagramFeed() {
   const { t } = useTranslation();
 
   return (
-    <section aria-labelledby="feed-title" className="bg-milk py-14 md:flex md:h-svh md:items-center md:py-0 md:pt-16">
+    <section aria-labelledby="feed-title" className="bg-milk py-14 md:flex md:h-svh md:items-center md:py-0 md:pt-24">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="feed-title" className="sign-type m-0 text-[clamp(3rem,13vw,5.5rem)] text-night">

@@ -1,158 +1,27 @@
 import { useTranslation } from "react-i18next";
-import { isAfterMidnight, OPENING_HOURS } from "../../utils/slotHelper";
-import {
-  LuUser,
-  LuMail,
-  LuPhone,
-  LuMapPin,
-  LuFileText,
-  LuCalendarDays,
-  LuClock3,
-  LuCheck,
-  LuCircleAlert,
-  LuShieldCheck,
-  LuSparkles,
-  LuBike,
-  LuStore,
-} from "react-icons/lu";
+import { LuUser, LuMail, LuPhone, LuCar } from "react-icons/lu";
 
 export default function CheckoutFormCard({
   formData,
   touched,
   validationErrors,
-  minSelectableDate,
-  availableTimeSlots = [],
-  selectedLocationInfo,
   handleInputChange,
   handleBlur,
-  handleFulfillmentTypeChange,
-  handleDateChange,
-  handleTimeChange,
 }) {
   const { t } = useTranslation();
-  const isDelivery = formData.fulfillment_type === "delivery";
-  const isToday = formData.order_kind === "today";
 
   return (
-    <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
-      {/* ── 1. Fulfillment Type Selection (Pickup vs Delivery) ── */}
-      <div>
-        <div className="mb-3 sm:mb-3.5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-              {isDelivery ? <LuBike className="h-4 w-4" /> : <LuStore className="h-4 w-4" />}
-            </div>
-            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
-              {t("checkout.fulfillmentType", { defaultValue: "Fulfillment Option" })}
-            </h2>
-          </div>
-        </div>
-
-        {/* Fulfillment Type Toggle Cards */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {/* Delivery Option */}
-          <button
-            id="checkout-fulfillment-delivery"
-            type="button"
-            onClick={() => handleFulfillmentTypeChange("delivery")}
-            className={`group flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 text-left transition duration-200 ${
-              isDelivery
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(20,26,68,0.08)]"
-                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/35"
-            }`}
-          >
-            <div className="flex items-start gap-2.5 sm:gap-3">
-              <div
-                className={`mt-0.5 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg sm:rounded-xl transition-transform duration-200 group-hover:scale-105 ${
-                  isDelivery
-                    ? "bg-(--color-highlight) text-white"
-                    : "bg-(--color-highlight)/10 text-(--color-highlight)"
-                }`}
-              >
-                <LuBike className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-              <div>
-                <div className="font-bold text-xs sm:text-sm text-(--color-text-main)">
-                  {t("checkout.delivery", { defaultValue: "Delivery" })}
-                </div>
-                <p className="m-0 mt-0.5 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
-                  {t("checkout.deliveryDesc", {
-                    defaultValue: "Delivered directly to your door",
-                  })}
-                </p>
-              </div>
-            </div>
-            <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
-                isDelivery
-                  ? "border-(--color-highlight) bg-(--color-highlight) text-white"
-                  : "border-(--color-highlight)/30"
-              }`}
-            >
-              {isDelivery && <LuCheck className="h-3 w-3" />}
-            </span>
-          </button>
-
-          {/* Pickup Option */}
-          <button
-            id="checkout-fulfillment-pickup"
-            type="button"
-            onClick={() => handleFulfillmentTypeChange("pickup")}
-            className={`group flex cursor-pointer items-center justify-between rounded-xl sm:rounded-2xl border p-3 sm:p-3.5 text-left transition duration-200 ${
-              !isDelivery
-                ? "border-(--color-highlight) bg-(--color-highlight)/8 shadow-[0_4px_12px_rgba(20,26,68,0.08)]"
-                : "border-(--color-highlight)/15 bg-(--color-component-background)/20 hover:border-(--color-highlight)/35 hover:bg-(--color-component-background)/35"
-            }`}
-          >
-            <div className="flex items-start gap-2.5 sm:gap-3">
-              <div
-                className={`mt-0.5 flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg sm:rounded-xl transition-transform duration-200 group-hover:scale-105 ${
-                  !isDelivery
-                    ? "bg-(--color-highlight) text-white"
-                    : "bg-(--color-highlight)/10 text-(--color-highlight)"
-                }`}
-              >
-                <LuStore className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </div>
-              <div>
-                <div className="font-bold text-xs sm:text-sm text-(--color-text-main)">
-                  {t("checkout.pickup", { defaultValue: "Pickup" })}
-                </div>
-                <p className="m-0 mt-0.5 text-[0.72rem] sm:text-xs text-(--color-text-main)/60">
-                  {t("checkout.pickupDesc", {
-                    defaultValue: "Collect your order at our restaurant",
-                  })}
-                </p>
-              </div>
-            </div>
-            <span
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition ${
-                !isDelivery
-                  ? "border-(--color-highlight) bg-(--color-highlight) text-white"
-                  : "border-(--color-highlight)/30"
-              }`}
-            >
-              {!isDelivery && <LuCheck className="h-3 w-3" />}
-            </span>
-          </button>
-        </div>
+    // Same padding and header as the order summary card, so the two line up side by side
+    <div className="flex flex-col rounded-2xl lg:h-full sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-5 md:p-6 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
+      {/* Contact Information */}
+      <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3 sm:pb-3.5">
+        <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
+          {t("checkout.contactInfo", { defaultValue: "Contact Information" })}
+        </h2>
       </div>
 
-      {/* Divider */}
-      <div className="my-4 sm:my-5 border-t border-(--color-highlight)/10" />
-
-      {/* ── 2. Contact Information ── */}
-      <div>
-        <div className="mb-3 sm:mb-3.5 flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-            <LuUser className="h-4 w-4" />
-          </div>
-          <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
-            {t("checkout.contactInfo", { defaultValue: "Contact Information" })}
-          </h2>
-        </div>
-
-        <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-2">
+      <div className="mt-3 sm:mt-4">
+        <div className="flex flex-col gap-4">
           {/* Full Name */}
           <div>
             <label
@@ -255,250 +124,48 @@ export default function CheckoutFormCard({
               <p className="mt-1 text-xs text-red-600">{validationErrors.email}</p>
             )}
           </div>
-        </div>
-      </div>
 
-      {/* Divider */}
-      <div className="my-4 sm:my-5 border-t border-(--color-highlight)/10" />
-
-      {/* ── 3. Delivery Address OR Pickup Details ── */}
-      {isDelivery ? (
-        <div>
-          <div className="mb-3 sm:mb-3.5 flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-              <LuMapPin className="h-4 w-4" />
-            </div>
-            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
-              {t("checkout.deliveryDetails", { defaultValue: "Delivery Address" })}
-            </h2>
-          </div>
-
-          <div className="grid gap-2.5 sm:gap-3 sm:grid-cols-3">
-            {/* Street & House Number */}
-            <div className="sm:col-span-2">
-              <label
-                htmlFor="checkout-address"
-                className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
-              >
-                {t("checkout.address", { defaultValue: "Street and House Number" })} *
-              </label>
-              <div className="relative">
-                <LuMapPin className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-text-main)/40" />
-                <input
-                  id="checkout-address"
-                  name="address"
-                  type="text"
-                  autoComplete="street-address"
-                  required
-                  placeholder={t("checkout.addressPlaceholder", {
-                    defaultValue: "e.g. Keizersgracht 123",
-                  })}
-                  value={formData.address}
-                  onChange={handleInputChange}
-                  onBlur={handleBlur}
-                  aria-invalid={touched.address && !!validationErrors.address}
-                  className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
-                    touched.address && validationErrors.address
-                      ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
-                      : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
-                  }`}
-                />
-              </div>
-              {touched.address && validationErrors.address && (
-                <p className="mt-1 text-xs text-red-600">{validationErrors.address}</p>
-              )}
-            </div>
-
-            {/* Postal Code */}
-            <div>
-              <label
-                htmlFor="checkout-postal_code"
-                className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
-              >
-                {t("checkout.postalCode", { defaultValue: "Postal Code" })} *
-              </label>
+          {/* Vehicle Number */}
+          <div className="sm:col-span-2">
+            <label
+              htmlFor="checkout-vehicle_number"
+              className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
+            >
+              {t("checkout.vehicleNumber", { defaultValue: "Vehicle Number" })} *
+            </label>
+            <div className="relative">
+              <LuCar className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-(--color-text-main)/40" />
               <input
-                id="checkout-postal_code"
-                name="postal_code"
+                id="checkout-vehicle_number"
+                name="vehicle_number"
                 type="text"
-                autoComplete="postal-code"
+                autoComplete="off"
                 required
-                placeholder={t("checkout.postalCodePlaceholder", { defaultValue: "e.g. 1015 CJ" })}
-                value={formData.postal_code}
+                placeholder={t("checkout.vehicleNumberPlaceholder", {
+                  defaultValue: "e.g. AB12 CDE",
+                })}
+                value={formData.vehicle_number}
                 onChange={handleInputChange}
                 onBlur={handleBlur}
-                aria-invalid={touched.postal_code && !!validationErrors.postal_code}
-                className={`w-full rounded-xl border bg-(--color-component-background)/30 px-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
-                  touched.postal_code && validationErrors.postal_code
+                aria-invalid={touched.vehicle_number && !!validationErrors.vehicle_number}
+                className={`w-full rounded-xl border bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition ${
+                  touched.vehicle_number && validationErrors.vehicle_number
                     ? "border-red-500 bg-red-500/5 focus:border-red-600 focus:ring-2 focus:ring-red-500/15"
                     : "border-(--color-highlight)/20 focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
                 }`}
               />
-              {touched.postal_code && validationErrors.postal_code && (
-                <p className="mt-1 text-xs text-red-600">{validationErrors.postal_code}</p>
-              )}
             </div>
-          </div>
-        </div>
-      ) : (
-        <div>
-          <div className="mb-3 flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-              <LuStore className="h-4 w-4" />
-            </div>
-            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
-              {t("checkout.pickupInfo", { defaultValue: "Pickup Location" })}
-            </h2>
-          </div>
-
-          <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/30 p-3.5 sm:p-4">
-            <p className="m-0 text-sm font-bold text-(--color-text-main)">
-              {selectedLocationInfo?.name || "The Sweet'N'Sip"}
-            </p>
-            {selectedLocationInfo?.address && (
-              <p className="m-0 mt-1 text-xs text-(--color-text-main)/70">
-                {selectedLocationInfo.address}
-              </p>
+            {touched.vehicle_number && validationErrors.vehicle_number && (
+              <p className="mt-1 text-xs text-red-600">{validationErrors.vehicle_number}</p>
             )}
-            <p className="m-0 mt-2 text-xs leading-relaxed text-(--color-text-main)/60">
-              {t("checkout.pickupNotice", {
-                defaultValue:
-                  "Please pick up your order directly from our restaurant location during your selected time slot.",
-              })}
-            </p>
           </div>
-        </div>
-      )}
-
-      {/* Order Notes (Always available) */}
-      <div className="mt-3.5 sm:mt-4">
-        <label
-          htmlFor="checkout-order_notes"
-          className="mb-1 block text-xs font-semibold text-(--color-text-main)/80"
-        >
-          {t("checkout.orderNotes", { defaultValue: "Order & Kitchen Notes (Optional)" })}
-        </label>
-        <div className="relative">
-          <LuFileText className="pointer-events-none absolute left-3 top-2.5 h-3.5 w-3.5 text-(--color-text-main)/40" />
-          <textarea
-            id="checkout-order_notes"
-            name="order_notes"
-            rows={2}
-            placeholder={t("checkout.orderNotesPlaceholder", {
-              defaultValue: "e.g. Ring bell twice, door code, allergy notes...",
-            })}
-            value={formData.order_notes}
-            onChange={handleInputChange}
-            className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-component-background)/30 pl-9 pr-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:bg-(--color-background) focus:ring-2 focus:ring-(--color-highlight)/15"
-          />
         </div>
       </div>
 
-      {/* Divider */}
-      <div className="my-4 sm:my-5 border-t border-(--color-highlight)/10" />
 
-      {/* ── 4. Order Timing / 15-Minute Slot Grid ── */}
-      <div>
-        <div className="mb-3 sm:mb-3.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-(--color-highlight)/10 text-(--color-highlight)">
-              <LuCalendarDays className="h-4 w-4" />
-            </div>
-            <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
-              {t("checkout.orderScheduling", { defaultValue: "Order Date & Time" })}
-            </h2>
-          </div>
-
-          <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[0.7rem] sm:text-xs font-bold uppercase tracking-wider ${
-              isToday
-                ? "border border-emerald-600/30 bg-emerald-500/12 text-emerald-800"
-                : "border border-(--color-sns-cabin)/30 bg-(--color-sns-cabin)/12 text-(--color-sns-cabin-dark)"
-            }`}
-          >
-            <LuSparkles className="h-3 w-3" />
-            {isToday
-              ? t("checkout.orderKind.todayTitle", { defaultValue: "Today's Order" })
-              : t("checkout.orderKind.scheduledTitle", { defaultValue: "Scheduled Order" })}
-          </span>
-        </div>
-
-        {/* Date & 15-Minute Slot Selectors */}
-        <div className="rounded-xl sm:rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/25 p-3.5 sm:p-4">
-          <div className="grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-2">
-            {/* Date Input */}
-            <div>
-              <label
-                htmlFor="checkout-requested_date"
-                className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-text-main)/80"
-              >
-                <LuCalendarDays className="h-3.5 w-3.5 text-(--color-highlight)" />
-                {t("checkout.orderDate", { defaultValue: "Date" })} *
-              </label>
-              <input
-                id="checkout-requested_date"
-                name="requested_date"
-                type="date"
-                min={minSelectableDate}
-                value={formData.requested_date}
-                onChange={e => handleDateChange(e.target.value)}
-                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:ring-2 focus:ring-(--color-highlight)/15"
-              />
-            </div>
-
-            {/* 15-Minute Slot Select Dropdown */}
-            <div>
-              <label
-                htmlFor="checkout-requested_time"
-                className="mb-1 flex items-center gap-1 text-xs font-semibold text-(--color-text-main)/80"
-              >
-                <LuClock3 className="h-3.5 w-3.5 text-(--color-highlight)" />
-                {t("checkout.orderTime", { defaultValue: "Time Slot (15-min)" })} *
-              </label>
-              <select
-                id="checkout-requested_time"
-                name="requested_time"
-                value={formData.requested_time}
-                onChange={e => handleTimeChange(e.target.value)}
-                disabled={availableTimeSlots.length === 0}
-                className="w-full rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3 py-2 text-sm text-(--color-text-main) outline-none transition focus:border-(--color-highlight) focus:ring-2 focus:ring-(--color-highlight)/15 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {availableTimeSlots.length === 0 ? (
-                  <option value="">
-                    {t("checkout.noSlotsToday", { defaultValue: "No slots left" })}
-                  </option>
-                ) : (
-                  availableTimeSlots.map(slot => (
-                    <option key={slot} value={slot}>
-                      {isAfterMidnight(slot)
-                        ? t("cart.afterMidnightSlot", { time: slot, defaultValue: "{{time}} (after midnight)" })
-                        : slot}
-                    </option>
-                  ))
-                )}
-              </select>
-            </div>
-          </div>
-
-          {/* Validation & Slot Info */}
-          {validationErrors.slot ? (
-            <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-red-500/20 bg-red-500/10 px-2.5 py-1.5 text-xs text-red-700">
-              <LuCircleAlert className="h-3.5 w-3.5 shrink-0" />
-              <span>{validationErrors.slot}</span>
-            </div>
-          ) : (
-            <div className="mt-3 flex items-center gap-1.5 text-[0.72rem] text-(--color-text-main)/60">
-              <LuShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              <span>
-                {t("checkout.operatingHoursNotice", {
-                  ...OPENING_HOURS,
-                  defaultValue: "Collection from {{open}} to {{close}}, London time, every day.",
-                })}
-              </span>
-            </div>
-          )}
-        </div>
-      </div>
+      <p className="m-0 mt-4 text-[0.72rem] leading-relaxed text-(--color-text-main)/55 lg:mt-auto lg:pt-4">
+        {t("checkout.requiredNote", { defaultValue: "Fields marked * are required." })}
+      </p>
     </div>
   );
 }

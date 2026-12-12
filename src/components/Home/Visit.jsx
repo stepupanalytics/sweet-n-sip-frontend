@@ -9,7 +9,7 @@ export default function Visit() {
   const { t } = useTranslation();
 
   return (
-    <section id="visit" aria-labelledby="visit-title" className="on-dark bg-cabin-dark py-14 text-white md:flex md:h-svh md:items-center md:py-0 md:pt-16">
+    <section id="visit" aria-labelledby="visit-title" className="on-dark bg-cabin-dark py-14 text-white md:flex md:h-svh md:items-center md:py-0 md:pt-24">
       <div className="wrap grid gap-10 md:grid-cols-2 md:items-start md:gap-6">
         <div>
           <h2 id="visit-title" className="sign-type m-0 text-[clamp(3rem,13vw,5.5rem)]">

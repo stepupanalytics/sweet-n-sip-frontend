@@ -1,33 +1,47 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { getFallbackMenu } from "../../data/fallbackMenu";
+import { getStoreMenu } from "../../services/menuService";
 import { formatPrice } from "../../utils/currency";
 
-// Photos from @thesweetnsip, each matched to the board section it comes from.
+// Photos from @thesweetnsip, each matched to the menu category it comes from. `section` keys the
+// tile's title in the translations; `category` is the category handle from GET /store/menu.
 const SHOTS = [
-  { section: "cookie-dough-club", img: "/sns/cookie.webp", alt: "Warm cookie dough with chocolate drizzle and cream" },
-  { section: "brownie-bar", img: "/sns/brownie-pour.webp", alt: "Warm sauce poured over a brownie" },
-  { section: "milkshakes", img: "/sns/biscoff-shake.webp", alt: "A thick Lotus milkshake with crumb on top" },
-  { section: "sip-society", img: "/sns/lotus.webp", alt: "Hot chocolate with cream and a Lotus biscuit" },
+  { section: "cookie-dough-club", category: "the-cookie-dough-club", img: "/sns/cookie.webp", alt: "Warm cookie dough with chocolate drizzle and cream" },
+  { section: "brownie-bar", category: "the-brownie-bar", img: "/sns/brownie-pour.webp", alt: "Warm sauce poured over a brownie" },
+  { section: "milkshakes", category: "milkshakes", img: "/sns/biscoff-shake.webp", alt: "A thick Lotus milkshake with crumb on top" },
+  { section: "sip-society", category: "the-sip-society", img: "/sns/lotus.webp", alt: "Hot chocolate with cream and a Lotus biscuit" },
 ];
 
-function getShots() {
-  const { categories } = getFallbackMenu();
-  return SHOTS.map(shot => {
-    const category = categories.find(c => c.handle === shot.section);
-    const from = Math.min(...category.items.map(i => i.price));
-    return { ...shot, from };
-  });
+/** Category handle to its cheapest SKU price. */
+function cheapestByCategory(menu) {
+  const prices = {};
+  for (const category of menu.categories) {
+    const all = category.items.flatMap(item => item.skus.map(sku => sku.price)).filter(Number.isFinite);
+    if (all.length) prices[category.handle] = Math.min(...all);
+  }
+  return prices;
 }
-
-// Built once: the prices come from the print menu and don't change while the page is open
-const shots = getShots();
 
 export default function MenuTeaser() {
   const { t } = useTranslation();
+  // "From £x" lines appear once the menu has loaded; without it the tiles show no price
+  const [fromPrices, setFromPrices] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    getStoreMenu()
+      .then(menu => {
+        if (active) setFromPrices(cheapestByCategory(menu));
+      })
+      .catch(err => console.warn("Menu prices for the home page did not load:", err));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
-    <section id="menu" aria-labelledby="menu-teaser-title" className="bg-milk py-14 md:flex md:h-svh md:items-center md:py-0 md:pt-16">
+    <section id="menu" aria-labelledby="menu-teaser-title" className="bg-milk py-14 md:flex md:h-svh md:items-center md:py-0 md:pt-24">
       <div className="wrap">
         <div className="md:flex md:items-end md:justify-between md:gap-12">
           <div>
@@ -44,9 +58,9 @@ export default function MenuTeaser() {
         </div>
 
         <ul className="m-0 mt-9 grid list-none grid-cols-2 gap-x-3 gap-y-6 p-0 md:mt-12 md:grid-cols-4 md:gap-x-5">
-          {shots.map(shot => (
+          {SHOTS.map(shot => (
             <li key={shot.section}>
-              <Link to={`/menu#${shot.section}`} className="group block">
+              <Link to={`/menu#${shot.category}`} className="group block">
                 <div className="aspect-square overflow-hidden bg-rose">
                   <img
                     src={shot.img}
@@ -58,9 +72,11 @@ export default function MenuTeaser() {
                 <h3 className="m-0 mt-3 text-[17px] font-extrabold leading-tight text-night group-hover:text-cabin">
                   {t(`home.teaser.tiles.${shot.section}`)}
                 </h3>
-                <p className="m-0 mt-0.5 text-[15px] font-semibold tabular-nums text-cabin">
-                  {t("home.teaser.from", { price: formatPrice(shot.from) })}
-                </p>
+                {fromPrices[shot.category] !== undefined && (
+                  <p className="m-0 mt-0.5 text-[15px] font-semibold tabular-nums text-cabin">
+                    {t("home.teaser.from", { price: formatPrice(fromPrices[shot.category]) })}
+                  </p>
+                )}
               </Link>
             </li>
           ))}

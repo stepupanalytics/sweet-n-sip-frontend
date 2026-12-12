@@ -22,7 +22,7 @@ function App() {
     const element = document.getElementById(id);
     if (!element) return false;
 
-    const navbarHeight = 64;
+    const navbarHeight = 96;
 
     window.scrollTo({
       top: element.getBoundingClientRect().top + window.scrollY - navbarHeight,
@@ -49,6 +49,11 @@ function App() {
   );
 
   useEffect(() => {
+    if (location.hash) return;
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  }, [location.pathname, location.hash]);
+
+  useEffect(() => {
     if (location.pathname !== "/" || !location.hash) return;
 
     const sectionId = location.hash.slice(1);
@@ -72,7 +77,7 @@ function App() {
     <CartProvider>
       {!isCheckout && <Navbar navigateToSection={navigateToSection} />}
       {/* The navbar is fixed; inner pages need room under it */}
-      {!isCheckout && location.pathname !== "/" && <div aria-hidden="true" className="h-16" />}
+      {!isCheckout && location.pathname !== "/" && <div aria-hidden="true" className="h-24" />}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/menu" element={<MenuPage />} />

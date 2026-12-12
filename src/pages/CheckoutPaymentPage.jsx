@@ -1,23 +1,120 @@
-import { useCallback, useEffect, useState } from "react";
-import { useLocation, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { loadStripe } from "@stripe/stripe-js";
 import {
   LuArrowLeft,
   LuCircleAlert,
+  LuClock3,
   LuCreditCard,
   LuLoaderCircle,
-  LuRefreshCw,
-  LuUtensils,
-  LuNavigation,
   LuShieldCheck,
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
-import { getPaymentEligibility, confirmPayment } from "../services/checkoutService";
+import {
+  clearActiveCheckout,
+  completeCart,
+  getCart,
+  loadActiveCheckout,
+  saveLookupEmail,
+} from "../services/checkoutService";
 import { formatMoney } from "../utils/slotHelper";
 import PaymentHeader from "../components/CheckoutPaymentPageComponents/PaymentHeader";
 import PaymentDetailsCard from "../components/CheckoutPaymentPageComponents/PaymentDetailsCard";
 import PageLoader from "../components/Loader/PageLoader";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
+
+const STRIPE_PUBLISHABLE_KEY = (import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "").trim();
+const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
+
+function formatCountdown(remainingMs) {
+  const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) {
+  const { t } = useTranslation();
+  const stripe = useStripe();
+  const elements = useElements();
+  const [submitting, setSubmitting] = useState(false);
+
+  const handlePaySubmit = async e => {
+    e.preventDefault();
+    if (!stripe || !elements || submitting || isExpired) return;
+
+    setSubmitting(true);
+    onError(null);
+
+    try {
+      const { error, paymentIntent } = await stripe.confirmPayment({
+        elements,
+        confirmParams: {
+          return_url: window.location.href,
+        },
+        redirect: "if_required",
+      });
+
+      if (error) {
+        onError(error.message || "Your payment could not be processed. Please try another card.");
+        setSubmitting(false);
+        return;
+      }
+
+      if (
+        paymentIntent?.status === "succeeded" ||
+        paymentIntent?.status === "requires_capture" ||
+        paymentIntent?.status === "processing"
+      ) {
+        await onCompleteCart();
+      } else {
+        onError("Payment was not completed. Please try again.");
+        setSubmitting(false);
+      }
+    } catch (err) {
+      onError(apiErrorMessage(err, t, "Payment failed. Please try again."));
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <form onSubmit={handlePaySubmit} className="mt-5 space-y-4">
+      <div className="rounded-2xl border border-(--color-highlight)/15 bg-white p-3.5 sm:p-4">
+        <PaymentElement options={{ layout: "tabs" }} />
+      </div>
+
+      <button
+        id="checkout-pay-submit-btn"
+        type="submit"
+        disabled={!stripe || !elements || submitting || isExpired}
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+      >
+        {submitting ? (
+          <>
+            <LuLoaderCircle className="h-5 w-5 animate-spin" />
+            <span>{t("paymentStep.processing", { defaultValue: "Processing Payment..." })}</span>
+          </>
+        ) : (
+          <>
+            <LuCreditCard className="h-5 w-5" />
+            <span>
+              {totalAmount > 0
+                ? t("paymentStep.payButton", {
+                    amount: formatMoney(totalAmount),
+                    defaultValue: `Pay ${formatMoney(totalAmount)} & Place Order`,
+                  })
+                : t("paymentStep.payButtonGeneric", {
+                    defaultValue: "Pay & Place Order",
+                  })}
+            </span>
+          </>
+        )}
+      </button>
+    </form>
+  );
+}
 
 export default function CheckoutPaymentPage({ navigateToSection }) {
   const { t } = useTranslation();
@@ -26,119 +123,119 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
   const [searchParams] = useSearchParams();
   const { clearCart } = useCart();
 
-  const orderId =
-    searchParams.get("order_id") ||
-    searchParams.get("id") ||
-    location.state?.orderId ||
-    location.state?.order?.id ||
-    "";
+  const cartIdFromQuery = searchParams.get("cart_id") || "";
+  const savedSession = useMemo(
+    () => location.state?.checkoutSession || loadActiveCheckout(cartIdFromQuery),
+    [cartIdFromQuery, location.state]
+  );
+  const cartId = cartIdFromQuery || savedSession?.cart_id || "";
 
-  const [order, setOrder] = useState(location.state?.order || null);
-  const [loading, setLoading] = useState(Boolean(orderId));
+  const [cart, setCart] = useState(null);
+  const [loading, setLoading] = useState(Boolean(cartId));
   const [submitting, setSubmitting] = useState(false);
   const [apiError, setApiError] = useState(null);
-  const [isAwaitingAcceptanceError, setIsAwaitingAcceptanceError] = useState(false);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const handledRedirectRef = useRef(false);
 
+  const clientSecret =
+    savedSession?.client_secret ||
+    searchParams.get("payment_intent_client_secret") ||
+    null;
+  const paymentWindowEndsAt = savedSession?.payment_window_ends_at || null;
+  const endsAtMs = paymentWindowEndsAt ? new Date(paymentWindowEndsAt).getTime() : null;
+  const remainingMs = endsAtMs !== null ? Math.max(0, endsAtMs - nowMs) : null;
+  const isExpired = remainingMs !== null && remainingMs <= 0;
+
+  // Countdown tick every second while window is open
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
+    if (!endsAtMs || endsAtMs <= Date.now()) return undefined;
+    const timer = setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [endsAtMs]);
 
-  const fetchEligibility = useCallback(
-    async targetOrderId => {
-      if (!targetOrderId) {
-        setApiError(null);
-        setLoading(false);
-        return;
-      }
+  const fallbackEmail = cart?.email || savedSession?.customer?.email || "";
 
-      setLoading(true);
-      setApiError(null);
-      setIsAwaitingAcceptanceError(false);
-
-      try {
-        const data = await getPaymentEligibility(targetOrderId);
-        // If order is already paid/placed, redirect immediately to tracking
-        if (
-          data?.operational_status === "placed" ||
-          data?.status === "already_paid" ||
-          [
-            "preparing",
-            "ready-for-pickup",
-            "ready_for_pickup",
-            "ready-for-delivery",
-            "ready_for_delivery",
-            "out-for-delivery",
-            "out_for_delivery",
-            "delivered",
-            "picked-up",
-            "picked_up",
-            "completed",
-          ].includes(data?.operational_status)
-        ) {
-          navigate(`/track-order?order_id=${encodeURIComponent(targetOrderId)}`, { replace: true });
-          return;
-        }
-        setOrder(data);
-      } catch (err) {
-        const errMsg = apiErrorMessage(err, t, "Failed to load order details.");
-
-        // Check if error is due to scheduled order not accepted yet
-        const isNotAccepted =
-          errMsg.toLowerCase().includes("not been accepted") ||
-          errMsg.toLowerCase().includes("awaiting acceptance") ||
-          err?.data?.status === "awaiting_acceptance" ||
-          err?.data?.operational_status === "created";
-
-        if (isNotAccepted) {
-          setIsAwaitingAcceptanceError(true);
-          setOrder(
-            prev =>
-              prev || {
-                order_id: targetOrderId,
-                order_kind: "scheduled",
-                operational_status: "created",
-              }
-          );
-        } else {
-          setApiError(errMsg);
-        }
-      } finally {
-        setLoading(false);
-      }
-    },
-    [navigate, t]
-  );
-
-  useEffect(() => {
-    if (orderId) {
-      fetchEligibility(orderId);
-    } else {
-      setLoading(false);
-      setApiError(t("paymentStep.noOrderId", { defaultValue: "No order ID provided in URL." }));
-    }
-  }, [orderId, fetchEligibility, t]);
-
-  const handleConfirmPayment = async () => {
-    if (!orderId || submitting) return;
-
+  const finalizeOrder = useCallback(async () => {
+    if (!cartId) return;
     setSubmitting(true);
     setApiError(null);
 
     try {
-      const response = await confirmPayment(orderId);
+      const response = await completeCart(cartId);
 
-      // Successfully placed & confirmed with kitchen: Clear frontend cart
-      clearCart();
+      if (response?.type === "order" && response?.order?.id) {
+        const email = response.order.email || fallbackEmail;
+        if (email) saveLookupEmail(email);
+        clearCart();
+        clearActiveCheckout();
 
-      // Redirect directly to track order page
-      const targetId = response?.order_id || response?.order?.id || orderId;
-      navigate(`/track-order?order_id=${encodeURIComponent(targetId)}`, { replace: true });
-    } catch (err) {
-      const errMsg = apiErrorMessage(err, t, "Payment confirmation failed. Please try again.");
+        navigate(`/track-order?order_id=${encodeURIComponent(response.order.id)}`, {
+          replace: true,
+          state: { order: response.order },
+        });
+        return;
+      }
+
+      const errMsg =
+        response?.error?.message ||
+        t("paymentStep.completeFailed", {
+          defaultValue: "Could not complete your order. Please try again.",
+        });
       setApiError(errMsg);
       setSubmitting(false);
+    } catch (err) {
+      setApiError(apiErrorMessage(err, t, "Could not complete your order. Please try again."));
+      setSubmitting(false);
     }
-  };
+  }, [cartId, clearCart, fallbackEmail, navigate, t]);
+
+  useEffect(() => {
+    if (!cartId) {
+      return undefined;
+    }
+
+    let active = true;
+
+    getCart(cartId)
+      .then(data => {
+        if (!active) return;
+        const loadedCart = data?.cart || null;
+        setCart(loadedCart);
+        setApiError(null);
+
+        // Handle return from a Stripe redirect (e.g. 3DS)
+        const redirectStatus = searchParams.get("redirect_status");
+        if (redirectStatus === "succeeded" && !handledRedirectRef.current) {
+          handledRedirectRef.current = true;
+          finalizeOrder();
+        } else if (redirectStatus === "failed") {
+          setApiError(
+            t("paymentStep.redirectFailed", {
+              defaultValue: "Your payment did not go through. Please try another card.",
+            })
+          );
+        }
+      })
+      .catch(err => {
+        if (!active) return;
+        setApiError(
+          apiErrorMessage(
+            err,
+            t,
+            "Could not load your checkout session. Please return to checkout and try again."
+          )
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [cartId, finalizeOrder, searchParams, t]);
 
   const handleReturnHome = () => {
     if (navigateToSection) {
@@ -148,38 +245,40 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
     }
   };
 
-  const handleGoToMenu = () => {
-    if (navigateToSection) {
-      navigateToSection("menu");
-    } else {
-      navigate("/#menu");
-    }
+  const handleBackToCheckout = () => {
+    navigate("/checkout");
   };
 
-  // If initial load without existing order data, use the appwide PageLoader
-  if (loading && !order) {
+  const isStripe = typeof clientSecret === "string" && clientSecret.length > 0;
+  const elementsOptions = useMemo(
+    () =>
+      isStripe
+        ? {
+            clientSecret,
+            appearance: { theme: "stripe" },
+          }
+        : null,
+    [clientSecret, isStripe]
+  );
+
+  if (loading && !cart && !savedSession) {
     return <PageLoader />;
   }
 
-  // Derive State Matrix
+  const totalAmount =
+    cart?.total !== undefined && cart?.total !== null
+      ? Number(cart.total)
+      : Number(savedSession?.subtotal ?? 0);
+
+  const stripeMisconfigured = isStripe && !stripePromise;
+
   let stateType = "payable";
-  if (isAwaitingAcceptanceError) {
-    stateType = "awaiting_acceptance";
-  } else if ((apiError && !order) || !orderId) {
+  if (!cartId || (!cart && !savedSession && apiError)) {
     stateType = "error";
-  } else if (order?.operational_status === "rejected" || order?.status === "rejected") {
-    stateType = "rejected";
-  } else if (order?.operational_status === "cancelled" || order?.status === "cancelled") {
-    stateType = "cancelled";
-  } else if (
-    order?.status === "awaiting_acceptance" ||
-    (order?.order_kind === "scheduled" &&
-      order?.operational_status === "created" &&
-      !order?.can_pay)
-  ) {
-    stateType = "awaiting_acceptance";
-  } else if (order?.can_pay === true || order?.status === "payable") {
-    stateType = "payable";
+  } else if (cart?.completed_at) {
+    stateType = "completed";
+  } else if (isExpired) {
+    stateType = "expired";
   }
 
   return (
@@ -196,30 +295,27 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
           <button
             type="button"
             onClick={handleReturnHome}
-            className="flex shrink-0 cursor-pointer items-center gap-2 sm:gap-2.5 transition hover:opacity-90"
+            className="flex shrink-0 cursor-pointer items-center overflow-hidden rounded-full transition hover:opacity-90"
             aria-label="Return to home"
           >
             <img
               src="/sns/logo.webp"
               alt="Sweet'N'Sip"
-              className="h-8 sm:h-9 w-auto object-contain"
+              className="h-16 w-16 scale-[1.12] rounded-full object-contain sm:h-20 sm:w-20"
             />
-            <span className="text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
-              Sweet'N'Sip
-            </span>
           </button>
           <button
             type="button"
-            onClick={handleReturnHome}
+            onClick={handleBackToCheckout}
             className="inline-flex min-w-0 cursor-pointer items-center gap-1 text-right text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
           >
             <LuArrowLeft className="h-3.5 w-3.5 shrink-0" />
-            <span>{t("paymentStep.button", { defaultValue: "Return to Home" })}</span>
+            <span>{t("paymentStep.backToCheckout", { defaultValue: "Edit Details" })}</span>
           </button>
         </header>
 
-        {/* Global API Error Alert (when order is loaded but an action failed) */}
-        {apiError && order && (
+        {/* Global API / Card Error Alert */}
+        {apiError && stateType !== "error" && (
           <div
             role="alert"
             className="mb-5 sm:mb-6 flex items-start gap-3 rounded-2xl border border-red-500/25 bg-red-500/10 p-3.5 text-xs sm:text-sm text-red-800 shadow-xs"
@@ -232,193 +328,146 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
           </div>
         )}
 
-        {/* Content Section */}
-        {!order || !order.items || order.items.length === 0 ? (
+        {stateType === "error" ? (
           <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-6 sm:p-10 text-center shadow-[0_24px_48px_rgba(20,26,68,0.09)] backdrop-blur-md">
-            <PaymentHeader
-              stateType={stateType}
-              orderId={orderId}
-              displayId={order?.display_id || order?.order?.display_id}
-              requestedDate={order?.requested_date || order?.order?.requested_date}
-              requestedTime={order?.requested_time || order?.order?.requested_time}
-              errorMessage={apiError}
-            />
+            <PaymentHeader stateType="error" errorMessage={apiError} />
             <div className="mt-6 flex justify-center">
               <button
                 type="button"
-                onClick={handleReturnHome}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3 text-sm font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40"
+                onClick={handleBackToCheckout}
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3 text-sm font-bold text-(--color-background) transition hover:opacity-95"
               >
                 <LuArrowLeft className="h-4 w-4" />
-                <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
+                <span>{t("paymentStep.returnCheckout", { defaultValue: "Back to Checkout" })}</span>
               </button>
             </div>
           </div>
         ) : (
-          /* Responsive Layout: Horizontal on Tablet & Desktop (md+), Vertical on Mobile */
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-[1fr_1.15fr] lg:grid-cols-[1fr_1.25fr] md:gap-6 lg:gap-8 items-start">
-            {/* Left Column: Status, Message, Actions & Security Note
-                (sticks only when the viewport is tall enough to show all of it; no navbar on checkout) */}
-            <div className="flex min-w-0 flex-col gap-4 md:top-6 md:[@media(min-height:44rem)]:sticky">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.05fr_1fr] lg:grid-cols-[1.15fr_1fr] md:gap-6 lg:gap-8 items-start">
+            {/* Left Column: Payment Form & Countdown */}
+            <div className="flex min-w-0 flex-col gap-4">
               <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
+                {remainingMs !== null && stateType === "payable" && (
+                  <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/20 bg-(--color-component-background)/50 px-3 py-1 text-xs font-bold tabular-nums text-(--color-highlight)">
+                    <LuClock3 className="h-3.5 w-3.5" />
+                    <span>
+                      {t("paymentStep.windowRemaining", {
+                        time: formatCountdown(remainingMs),
+                        defaultValue: `Hold expires in ${formatCountdown(remainingMs)}`,
+                      })}
+                    </span>
+                  </div>
+                )}
+
                 <PaymentHeader
                   stateType={stateType}
-                  orderId={orderId}
-                  displayId={order?.display_id || order?.order?.display_id}
-                  requestedDate={order?.requested_date || order?.order?.requested_date}
-                  requestedTime={order?.requested_time || order?.order?.requested_time}
+                  isStripe={isStripe}
                   errorMessage={apiError}
                   responsiveAlign
                 />
 
-                {/* Action Buttons based on State */}
-                <div className="mt-6 space-y-2.5 sm:space-y-3">
-                  {stateType === "payable" && (
-                    <>
-                      <button
-                        id="checkout-pay-submit-btn"
-                        type="button"
-                        onClick={handleConfirmPayment}
-                        disabled={
-                          submitting ||
-                          (!order?.can_pay &&
-                            order?.operational_status !== "accepted" &&
-                            order?.operational_status !== "created")
-                        }
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
-                      >
-                        {submitting ? (
-                          <>
-                            <LuLoaderCircle className="h-5 w-5 animate-spin" />
-                            <span>
-                              {t("paymentStep.processing", {
-                                defaultValue: "Processing Payment...",
-                              })}
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <LuCreditCard className="h-5 w-5" />
-                            <span>
-                              {(order?.total !== undefined && order?.total !== null) ||
-                              (order?.order?.total !== undefined && order?.order?.total !== null)
-                                ? t("paymentStep.payButton", {
-                                    amount: formatMoney(order?.total ?? order?.order?.total),
-                                    defaultValue: `Pay ${formatMoney(order?.total ?? order?.order?.total)} & Place Order`,
-                                  })
-                                : t("paymentStep.payButtonGeneric", {
-                                    defaultValue: "Confirm Payment & Place Order",
-                                  })}
-                            </span>
-                          </>
-                        )}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleReturnHome}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-5 py-3 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40"
-                      >
-                        <LuArrowLeft className="h-4 w-4" />
-                        <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
-                      </button>
-                    </>
-                  )}
-
-                  {stateType === "awaiting_acceptance" && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => fetchEligibility(orderId)}
-                        disabled={loading}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] disabled:opacity-50"
-                      >
-                        <LuRefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-                        <span>
-                          {t("paymentStep.refreshStatus", { defaultValue: "Check Status Again" })}
-                        </span>
-                      </button>
-                      {orderId && (
-                        <Link
-                          to={`/track-order?order_id=${encodeURIComponent(orderId)}`}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-5 py-3 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40"
-                        >
-                          <LuNavigation className="h-4 w-4 text-(--color-highlight)" />
-                          <span>
-                            {t("paymentStep.trackOrderBtn", {
-                              defaultValue: "View Order Tracking",
-                            })}
-                          </span>
-                        </Link>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleReturnHome}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/20 bg-(--color-background) px-5 py-2.5 text-xs sm:text-sm font-semibold text-(--color-text-main)/80 transition duration-200 hover:bg-(--color-component-background)/40"
-                      >
-                        <LuArrowLeft className="h-4 w-4" />
-                        <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
-                      </button>
-                    </>
-                  )}
-
-                  {(stateType === "rejected" || stateType === "cancelled") && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={handleGoToMenu}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5"
-                      >
-                        <LuUtensils className="h-4 w-4" />
-                        <span>{t("paymentStep.exploreMenu", { defaultValue: "Browse Menu" })}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleReturnHome}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-5 py-3 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40"
-                      >
-                        <LuArrowLeft className="h-4 w-4" />
-                        <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
-                      </button>
-                    </>
-                  )}
-
-                  {stateType === "error" && (
-                    <>
-                      {orderId && (
+                {stateType === "payable" && (
+                  <>
+                    {isStripe ? (
+                      stripeMisconfigured ? (
+                        <div className="mt-5 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-900">
+                          <strong className="font-semibold">Stripe key missing: </strong>
+                          Set <code>VITE_STRIPE_PUBLISHABLE_KEY</code> in <code>.env.local</code>{" "}
+                          and restart Vite to render the card form.
+                        </div>
+                      ) : (
+                        <Elements stripe={stripePromise} options={elementsOptions}>
+                          <StripePaymentForm
+                            totalAmount={totalAmount}
+                            isExpired={isExpired}
+                            onCompleteCart={finalizeOrder}
+                            onError={setApiError}
+                          />
+                        </Elements>
+                      )
+                    ) : (
+                      <div className="mt-6 space-y-2.5 sm:space-y-3">
                         <button
+                          id="checkout-pay-submit-btn"
                           type="button"
-                          onClick={() => fetchEligibility(orderId)}
-                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5"
+                          onClick={finalizeOrder}
+                          disabled={submitting || isExpired}
+                          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
                         >
-                          <LuRefreshCw className="h-4 w-4" />
-                          <span>{t("paymentStep.tryAgain", { defaultValue: "Try Again" })}</span>
+                          {submitting ? (
+                            <>
+                              <LuLoaderCircle className="h-5 w-5 animate-spin" />
+                              <span>
+                                {t("paymentStep.processing", {
+                                  defaultValue: "Processing Payment...",
+                                })}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <LuCreditCard className="h-5 w-5" />
+                              <span>
+                                {totalAmount > 0
+                                  ? t("paymentStep.payButton", {
+                                      amount: formatMoney(totalAmount),
+                                      defaultValue: `Pay ${formatMoney(totalAmount)} & Place Order`,
+                                    })
+                                  : t("paymentStep.payButtonGeneric", {
+                                      defaultValue: "Confirm Payment & Place Order",
+                                    })}
+                              </span>
+                            </>
+                          )}
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleReturnHome}
-                        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-5 py-3 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40"
-                      >
-                        <LuArrowLeft className="h-4 w-4" />
-                        <span>{t("paymentStep.button", { defaultValue: "Back to Home" })}</span>
-                      </button>
-                    </>
-                  )}
-                </div>
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {stateType === "expired" && (
+                  <div className="mt-6">
+                    <button
+                      type="button"
+                      onClick={handleBackToCheckout}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5"
+                    >
+                      <LuArrowLeft className="h-4 w-4" />
+                      <span>
+                        {t("paymentStep.restartCheckout", {
+                          defaultValue: "Restart Checkout",
+                        })}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {stateType === "completed" && (
+                  <div className="mt-6">
+                    <button
+                      type="button"
+                      onClick={finalizeOrder}
+                      disabled={submitting}
+                      className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) transition hover:opacity-95"
+                    >
+                      <span>
+                        {t("paymentStep.viewOrder", { defaultValue: "View Your Order" })}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
 
-              {/* Demo Notice Alert */}
-              {stateType === "payable" && (
+              {stateType === "payable" && !isStripe && (
                 <div className="flex items-start gap-3 rounded-2xl border border-(--color-highlight)/15 bg-(--color-component-background)/35 p-3.5 sm:p-4 text-xs text-(--color-text-main)/80">
                   <LuShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-(--color-highlight)" />
                   <div>
                     <p className="m-0 font-semibold text-(--color-highlight)">
-                      {t("paymentStep.demoNoticeTitle", { defaultValue: "Demo / POC Mode" })}
+                      {t("paymentStep.demoNoticeTitle", { defaultValue: "Test Payment Mode" })}
                     </p>
                     <p className="m-0 mt-0.5 leading-relaxed text-(--color-text-main)/75">
                       {t("paymentStep.demoNotice", {
                         defaultValue:
-                          "External payment gateway redirects are disabled in this demo. Confirming sets the order directly to placed in the kitchen queue.",
+                          "Stripe is not enabled on this store region yet. Confirming uses Medusa's test provider to place the order directly.",
                       })}
                     </p>
                   </div>
@@ -428,7 +477,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
 
             {/* Right Column: Order Details Summary */}
             <div className="w-full min-w-0">
-              <PaymentDetailsCard order={order} showDemoNotice={false} />
+              <PaymentDetailsCard cart={cart} checkoutSession={savedSession} />
             </div>
           </div>
         )}

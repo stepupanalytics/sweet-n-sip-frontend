@@ -30,8 +30,9 @@ export default function CheckoutOrderSummary({
 }) {
   const { t } = useTranslation();
   const fulfillmentType = formData?.fulfillment_type || cart?.fulfillment_type || "delivery";
-  const requestedDate = formData?.requested_date || cart?.requested_date;
-  const requestedTime = formData?.requested_time || cart?.requested_time;
+  // Only a date/time the checkout form chose is shown; the form no longer asks for one
+  const requestedDate = formData?.requested_date;
+  const requestedTime = formData?.requested_time;
   const isDelivery = fulfillmentType === "delivery";
 
   const cartItems = cart?.items;
@@ -39,7 +40,7 @@ export default function CheckoutOrderSummary({
   const nutritionSummary = useMemo(() => sumNutrition(cartItems), [cartItems]);
 
   return (
-    <aside className="h-fit space-y-3.5 sm:space-y-4 lg:sticky lg:top-24 xl:top-28">
+    <aside className="space-y-3.5 sm:space-y-4 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:space-y-0">
       <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-5 md:p-6 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
         <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3 sm:pb-3.5">
           <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">

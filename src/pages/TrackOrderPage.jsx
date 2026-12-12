@@ -35,10 +35,6 @@ export default function TrackOrderPage({ navigateToSection }) {
     selectedOrderRef.current = selectedOrder;
   }, [selectedOrder]);
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
-
   // Initial load runs once on mount: Check for active orders and initial URL params
   useEffect(() => {
     let isMounted = true;
