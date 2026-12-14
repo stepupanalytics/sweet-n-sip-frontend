@@ -6,8 +6,8 @@ import {
   LuArrowRight,
   LuCalendarDays,
   LuClock3,
-  LuBike,
   LuStore,
+  LuShieldCheck,
 } from "react-icons/lu";
 import { Restaurant_Name } from "../../utils/constants";
 import { sumNutrition } from "../../utils/nutrition";
@@ -29,47 +29,36 @@ export default function CheckoutOrderSummary({
   removeUnavailableItems,
 }) {
   const { t } = useTranslation();
-  const fulfillmentType = formData?.fulfillment_type || cart?.fulfillment_type || "delivery";
-  // Only a date/time the checkout form chose is shown; the form no longer asks for one
   const requestedDate = formData?.requested_date;
   const requestedTime = formData?.requested_time;
-  const isDelivery = fulfillmentType === "delivery";
 
   const cartItems = cart?.items;
   // Same rule the backend uses for the saved order, so the numbers match after step 1
   const nutritionSummary = useMemo(() => sumNutrition(cartItems), [cartItems]);
 
   return (
-    <aside className="space-y-3.5 sm:space-y-4 lg:row-span-2 lg:grid lg:grid-rows-subgrid lg:space-y-0">
-      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-5 md:p-6 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
+    <aside className="space-y-3.5 sm:space-y-4 lg:sticky lg:top-6 lg:self-start">
+      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-5 sm:p-6 shadow-[0_16px_36px_rgba(20,26,68,0.06)] backdrop-blur-xs">
         <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3 sm:pb-3.5">
-          <h2 className="text-sm sm:text-base font-bold text-(--color-text-main)">
+          <h2 className="text-base font-bold text-(--color-text-main)">
             {t("checkout.orderSummary", { defaultValue: "Order Summary" })}
           </h2>
           <button
             id="checkout-edit-cart-btn"
             type="button"
             onClick={openCart}
-            className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-(--color-highlight) transition hover:underline"
+            className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-(--color-highlight) transition hover:bg-(--color-highlight)/8"
           >
             <LuPencil className="h-3.5 w-3.5" />
-            {t("checkout.editCart", { defaultValue: "Edit Cart" })}
+            {t("checkout.editCart", { defaultValue: "Edit bag" })}
           </button>
         </div>
 
-        {/* Fulfillment & Timing Quick Overview */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/30 px-3 py-2 text-xs">
+        {/* Fulfillment Quick Overview */}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 rounded-xl border border-(--color-highlight)/10 bg-(--color-component-background)/35 px-3 py-2 text-xs">
           <div className="flex items-center gap-1.5 font-semibold text-(--color-text-main)">
-            {isDelivery ? (
-              <LuBike className="h-3.5 w-3.5 text-(--color-highlight)" />
-            ) : (
-              <LuStore className="h-3.5 w-3.5 text-(--color-highlight)" />
-            )}
-            <span>
-              {isDelivery
-                ? t("checkout.delivery", { defaultValue: "Delivery" })
-                : t("checkout.pickup", { defaultValue: "Pickup" })}
-            </span>
+            <LuStore className="h-3.5 w-3.5 text-(--color-highlight)" />
+            <span>{t("checkout.pickup", { defaultValue: "Pickup at shop" })}</span>
           </div>
           {requestedDate && requestedTime && (
             <div className="flex items-center gap-1.5 text-(--color-text-main)/80 font-medium">
@@ -159,42 +148,32 @@ export default function CheckoutOrderSummary({
             <span>{t("checkout.subtotal", { defaultValue: "Subtotal" })}</span>
             <span className="font-semibold text-(--color-text-main)">{formatEur(subtotal)}</span>
           </div>
-          {isDelivery && (
-            <div className="flex justify-between text-(--color-text-main)/75">
-              <span>{t("checkout.deliveryFee", { defaultValue: "Delivery" })}</span>
-              <span className="text-xs italic text-(--color-text-main)/60">
-                {t("checkout.deliveryCalculated", { defaultValue: "Calculated at next step" })}
-              </span>
-            </div>
-          )}
+          <div className="flex justify-between text-(--color-text-main)/75">
+            <span>{t("checkout.collectionFee", { defaultValue: "Pickup" })}</span>
+            <span className="font-semibold text-emerald-700">
+              {t("checkout.free", { defaultValue: "Free" })}
+            </span>
+          </div>
           <div className="flex items-center justify-between border-t border-(--color-highlight)/12 pt-2.5 text-sm sm:text-base font-bold text-(--color-highlight)">
-            <span>{t("checkout.estimatedTotal", { defaultValue: "Estimated Total" })}</span>
-            <span>{formatEur(subtotal)}</span>
+            <span>{t("checkout.estimatedTotal", { defaultValue: "Total (incl. VAT)" })}</span>
+            <span className="font-mono tabular-nums">{formatEur(subtotal)}</span>
           </div>
         </div>
 
-        {/* Disclaimer */}
-        <p className="mt-3 text-[0.72rem] leading-relaxed text-(--color-text-main)/55">
-          {t("checkout.priceDisclaimer", {
-            defaultValue:
-              "Prices include VAT. Payment is processed securely.",
-          })}
-        </p>
-
-        {/* Desktop Submit Button */}
-        <div className="mt-4 sm:mt-5 hidden lg:block">
+        {/* Desktop Submit Button + calm waiting notice */}
+        <div className="mt-4 sm:mt-5 hidden lg:block space-y-2.5">
           <button
             id="checkout-submit-btn"
             type="button"
             onClick={handleSubmit}
             disabled={isSubmitting || hasUnavailableItems}
-            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isSubmitting ? (
               <>
                 <LuLoaderCircle className="h-5 w-5 animate-spin" />
                 <span>
-                  {t("checkout.submitting", { defaultValue: "Processing your order..." })}
+                  {t("checkout.submitting", { defaultValue: "Preparing secure checkout..." })}
                 </span>
               </>
             ) : (
@@ -208,6 +187,30 @@ export default function CheckoutOrderSummary({
               </>
             )}
           </button>
+
+          {isSubmitting ? (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-950"
+            >
+              <LuClock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+              <p className="m-0">
+                <strong className="font-semibold">Hold tight:</strong>{" "}
+                We&apos;re reserving your items and setting up secure payment. This can take a few
+                seconds — please don&apos;t refresh or press back.
+              </p>
+            </div>
+          ) : (
+            <p className="m-0 flex items-center justify-center gap-1.5 text-[0.72rem] text-(--color-text-main)/55">
+              <LuShieldCheck className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)/70" />
+              <span>
+                {t("checkout.priceDisclaimer", {
+                  defaultValue: "No charge yet — you'll review and pay on the next step.",
+                })}
+              </span>
+            </p>
+          )}
         </div>
       </div>
 

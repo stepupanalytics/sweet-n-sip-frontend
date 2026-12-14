@@ -5,15 +5,14 @@ export default function PaymentHeader({
   stateType = "payable", // "payable" | "expired" | "completed" | "error"
   isStripe = false,
   errorMessage,
-  responsiveAlign = false,
 }) {
   const { t } = useTranslation();
 
-  let icon = <LuCreditCard className="h-10 w-10" />;
+  let icon = <LuCreditCard className="h-5 w-5 sm:h-6 sm:w-6" />;
   let iconBg = "bg-(--color-highlight)/10 text-(--color-highlight)";
   let badgeText = t("paymentStep.badgePayable", { defaultValue: "Step 2 of 2 · Payment" });
   let badgeColor =
-    "border-(--color-highlight)/25 bg-(--color-highlight)/10 text-(--color-highlight)";
+    "border-(--color-highlight)/20 bg-(--color-highlight)/8 text-(--color-highlight)";
   let title = isStripe
     ? t("paymentStep.titleStripe", { defaultValue: "Complete Payment" })
     : t("paymentStep.title", { defaultValue: "Complete Payment (Demo)" });
@@ -27,8 +26,8 @@ export default function PaymentHeader({
       });
 
   if (stateType === "expired") {
-    icon = <LuClock3 className="h-10 w-10" />;
-    iconBg = "bg-amber-500/15 text-amber-600";
+    icon = <LuClock3 className="h-5 w-5 sm:h-6 sm:w-6" />;
+    iconBg = "bg-amber-500/15 text-amber-700";
     badgeText = t("paymentStep.badgeExpired", { defaultValue: "Payment Window Expired" });
     badgeColor = "border-amber-600/25 bg-amber-500/10 text-amber-800";
     title = t("paymentStep.expiredTitle", { defaultValue: "Time to Pay Expired" });
@@ -37,8 +36,8 @@ export default function PaymentHeader({
         "Your 10-minute payment window ended and your reserved items were released. Return to checkout to try again.",
     });
   } else if (stateType === "completed") {
-    icon = <LuCircleCheck className="h-10 w-10" />;
-    iconBg = "bg-emerald-500/15 text-emerald-600";
+    icon = <LuCircleCheck className="h-5 w-5 sm:h-6 sm:w-6" />;
+    iconBg = "bg-emerald-500/15 text-emerald-700";
     badgeText = t("paymentStep.badgeCompleted", { defaultValue: "Order Placed" });
     badgeColor = "border-emerald-600/25 bg-emerald-500/10 text-emerald-800";
     title = t("paymentStep.completedTitle", { defaultValue: "Payment Confirmed" });
@@ -46,7 +45,7 @@ export default function PaymentHeader({
       defaultValue: "Your order has been received by the kitchen.",
     });
   } else if (stateType === "error") {
-    icon = <LuCircleAlert className="h-10 w-10" />;
+    icon = <LuCircleAlert className="h-5 w-5 sm:h-6 sm:w-6" />;
     iconBg = "bg-red-500/15 text-red-600";
     badgeText = t("paymentStep.errorBadge", { defaultValue: "Checkout Error" });
     badgeColor = "border-red-600/25 bg-red-500/10 text-red-700";
@@ -59,32 +58,27 @@ export default function PaymentHeader({
   }
 
   return (
-    <div className={responsiveAlign ? "text-center md:text-left" : "text-center"}>
-      <div
-        className={`mb-4 sm:mb-5 flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-2xl ${iconBg} ${
-          responsiveAlign ? "mx-auto md:mx-0" : "mx-auto"
-        }`}
-      >
-        <span className="[&>svg]:h-8 [&>svg]:w-8 sm:[&>svg]:h-10 sm:[&>svg]:w-10">{icon}</span>
+    <div className="text-left">
+      <div className="flex items-start gap-3.5 sm:gap-4">
+        <div
+          className={`flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}
+        >
+          {icon}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p
+            className={`m-0 inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.68rem] leading-snug font-bold uppercase tracking-wider ${badgeColor}`}
+          >
+            {badgeText}
+          </p>
+          <h1 className="m-0 mt-1.5 text-lg font-bold tracking-tight text-(--color-text-main) sm:text-xl lg:text-2xl">
+            {title}
+          </h1>
+          <p className="m-0 mt-1 text-xs sm:text-sm leading-relaxed text-(--color-text-main)/75">
+            {subtitle}
+          </p>
+        </div>
       </div>
-
-      <p
-        className={`inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 sm:px-4 py-0.5 sm:py-1 text-xs leading-snug font-bold uppercase tracking-wider ${badgeColor}`}
-      >
-        {badgeText}
-      </p>
-
-      <h1 className="mt-3 sm:mt-4 text-xl font-bold tracking-tight text-balance text-(--color-text-main) sm:text-2xl lg:text-3xl">
-        {title}
-      </h1>
-
-      <p
-        className={`mt-2.5 sm:mt-3 text-xs sm:text-sm leading-relaxed text-(--color-text-main)/80 ${
-          responsiveAlign ? "mx-auto md:mx-0 max-w-xl" : "mx-auto max-w-xl"
-        }`}
-      >
-        {subtitle}
-      </p>
     </div>
   );
 }

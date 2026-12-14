@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { LuStore, LuUser, LuCar } from "react-icons/lu";
+import { LuStore, LuUser, LuPhone, LuMail, LuCar, LuPencil } from "react-icons/lu";
 import { formatMoney } from "../../utils/slotHelper";
 import { Restaurant_Name } from "../../utils/constants";
 
@@ -10,7 +10,7 @@ function getItems(cart, fallbackItems) {
   return Array.isArray(fallbackItems) ? fallbackItems : [];
 }
 
-export default function PaymentDetailsCard({ cart, checkoutSession }) {
+export default function PaymentDetailsCard({ cart, checkoutSession, onEditDetails }) {
   const { t } = useTranslation();
   const items = getItems(cart, checkoutSession?.items);
   if (!cart && !checkoutSession) return null;
@@ -36,74 +36,119 @@ export default function PaymentDetailsCard({ cart, checkoutSession }) {
 
   return (
     <div className="w-full text-left">
-      <div className="@container rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-4 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
-        {/* Header Grid: Collection & Vehicle */}
-        <div className="grid grid-cols-1 gap-3.5 border-b border-(--color-highlight)/10 pb-4 @xs:grid-cols-2 sm:gap-4 sm:pb-5">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
-              {t("paymentStep.fulfillmentType", { defaultValue: "Collection" })}
+      <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-5 sm:p-6 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
+        {/* Card Header */}
+        <div className="flex items-center justify-between border-b border-(--color-highlight)/12 pb-3.5">
+          <h2 className="m-0 text-base font-bold tracking-tight text-(--color-text-main)">
+            {t("paymentStep.summaryTitle", { defaultValue: "Order & Customer Details" })}
+          </h2>
+          {onEditDetails && (
+            <button
+              type="button"
+              onClick={onEditDetails}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-(--color-highlight) transition hover:bg-(--color-highlight)/8"
+            >
+              <LuPencil className="h-3.5 w-3.5" />
+              <span>{t("paymentStep.editDetails", { defaultValue: "Edit" })}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Collection & Vehicle Highlight Row */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-(--color-highlight)/12 bg-(--color-component-background)/35 p-3.5">
+          <div className="min-w-0">
+            <span className="block text-[0.68rem] font-bold uppercase tracking-wider text-(--color-text-main)/55">
+              {t("paymentStep.fulfillmentType", { defaultValue: "Pickup" })}
             </span>
-            <p className="m-0 mt-1 flex items-center gap-1.5 font-semibold text-(--color-text-main)">
-              <LuStore className="h-4 w-4 text-(--color-highlight)" />
-              <span>
-                {t("checkout.pickupAtShop", {
-                  defaultValue: "Pickup at {{name}}",
-                  name: Restaurant_Name,
-                })}
-              </span>
+            <p className="m-0 mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-(--color-text-main)">
+              <LuStore className="h-4 w-4 shrink-0 text-(--color-highlight)" />
+              <span className="truncate">{Restaurant_Name}</span>
             </p>
           </div>
 
           {vehicleNumber && (
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
-                {t("checkout.vehicleNumber", { defaultValue: "Vehicle Number" })}
+            <div className="shrink-0">
+              <span className="block text-[0.68rem] font-bold uppercase tracking-wider text-(--color-text-main)/55">
+                {t("checkout.vehicleNumber", { defaultValue: "Vehicle" })}
               </span>
-              <p className="m-0 mt-1 flex items-center gap-1.5 font-mono font-bold text-(--color-highlight)">
-                <LuCar className="h-4 w-4 shrink-0" />
+              <span className="mt-0.5 inline-flex items-center gap-1.5 rounded-lg border border-(--color-highlight)/25 bg-(--color-background) px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-(--color-highlight) shadow-2xs">
+                <LuCar className="h-3.5 w-3.5 shrink-0" />
                 <span>{vehicleNumber}</span>
-              </p>
+              </span>
             </div>
           )}
         </div>
 
-        {/* Customer Details */}
+        {/* Customer Details List */}
         {(customerName || customerPhone || customerEmail) && (
-          <div className="border-b border-(--color-highlight)/10 py-4">
-            <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
+          <div className="mt-4 rounded-2xl border border-(--color-highlight)/10 bg-(--color-background) p-3.5 space-y-2.5">
+            <span className="block text-[0.68rem] font-bold uppercase tracking-wider text-(--color-text-main)/55">
               {t("paymentStep.contactDetails", { defaultValue: "Customer Details" })}
             </span>
-            <div className="mt-1.5 space-y-1 text-xs sm:text-sm">
-              {(customerName || customerPhone) && (
-                <p className="m-0 flex items-start gap-1.5 font-medium text-(--color-text-main)">
-                  <LuUser className="mt-0.5 h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
-                  <span className="min-w-0 wrap-break-word">
-                    {[customerName, customerPhone].filter(Boolean).join(" • ")}
+
+            {customerName && (
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-highlight)/8 text-(--color-highlight)">
+                  <LuUser className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[0.65rem] font-semibold uppercase tracking-wide text-(--color-text-main)/50">
+                    {t("checkout.fullName", { defaultValue: "Name" })}
                   </span>
-                </p>
-              )}
-              {customerEmail && (
-                <p className="m-0 pl-5 text-xs text-(--color-text-main)/75 wrap-anywhere">
-                  {customerEmail}
-                </p>
-              )}
-            </div>
+                  <span className="block truncate font-semibold text-(--color-text-main)">
+                    {customerName}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {customerPhone && (
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-highlight)/8 text-(--color-highlight)">
+                  <LuPhone className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[0.65rem] font-semibold uppercase tracking-wide text-(--color-text-main)/50">
+                    {t("checkout.phone", { defaultValue: "Phone" })}
+                  </span>
+                  <span className="block truncate font-medium text-(--color-text-main)">
+                    {customerPhone}
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {customerEmail && (
+              <div className="flex items-center gap-2.5 text-xs sm:text-sm">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-(--color-highlight)/8 text-(--color-highlight)">
+                  <LuMail className="h-3.5 w-3.5" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[0.65rem] font-semibold uppercase tracking-wide text-(--color-text-main)/50">
+                    {t("checkout.email", { defaultValue: "Email" })}
+                  </span>
+                  <span className="block break-all text-xs sm:text-sm font-medium text-(--color-text-main)/85">
+                    {customerEmail}
+                  </span>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
         {/* Order Items */}
         {items.length > 0 && (
-          <div className="pt-4">
+          <div className="mt-4 pt-4 border-t border-(--color-highlight)/12">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-(--color-text-main)/60">
-                {t("paymentStep.itemsSummary", { defaultValue: "Order Summary" })}
+              <span className="text-[0.7rem] font-bold uppercase tracking-wider text-(--color-text-main)/60">
+                {t("paymentStep.itemsSummary", { defaultValue: "Items in your bag" })}
               </span>
-              <span className="text-xs text-(--color-text-main)/60">
-                {items.length} {items.length === 1 ? "item" : "items"}
+              <span className="text-xs font-medium text-(--color-text-main)/60">
+                {items.reduce((acc, it) => acc + (Number(it.quantity) || 1), 0)} total
               </span>
             </div>
 
-            <ul className="m-0 mt-2.5 list-none space-y-2 p-0">
+            <ul className="m-0 mt-2.5 max-h-52 list-none space-y-2 overflow-y-auto p-0 pr-1 [scrollbar-width:thin]">
               {items.map((item, idx) => {
                 const qty = Number(item.quantity) || 1;
                 const unitPrice = Number(item.unit_price) || 0;
@@ -119,12 +164,13 @@ export default function PaymentDetailsCard({ cart, checkoutSession }) {
                 return (
                   <li
                     key={item.id || item.variant_id || idx}
-                    className="flex items-start justify-between gap-3 text-xs sm:text-sm"
+                    className="flex items-start justify-between gap-3 rounded-xl bg-(--color-component-background)/25 px-3 py-2 text-xs sm:text-sm"
                   >
-                    <span className="min-w-0 flex-1 wrap-break-word">
-                      <strong className="text-(--color-highlight)">{qty}x</strong> {label}
+                    <span className="min-w-0 flex-1 wrap-break-word text-(--color-text-main)">
+                      <strong className="font-bold text-(--color-highlight)">{qty}x</strong>{" "}
+                      <span className="font-medium">{label}</span>
                     </span>
-                    <span className="shrink-0 font-semibold text-(--color-text-main)">
+                    <span className="shrink-0 font-mono text-xs sm:text-sm font-semibold tabular-nums text-(--color-text-main)">
                       {formatMoney(itemTotal)}
                     </span>
                   </li>
@@ -133,11 +179,16 @@ export default function PaymentDetailsCard({ cart, checkoutSession }) {
             </ul>
 
             {/* Total Row */}
-            <div className="mt-4 flex items-center justify-between border-t border-(--color-highlight)/12 pt-3">
-              <span className="text-sm font-bold text-(--color-text-main)">
-                {t("paymentStep.total", { defaultValue: "Total Amount" })}
-              </span>
-              <span className="font-mono text-lg font-bold text-(--color-highlight)">
+            <div className="mt-4 flex items-center justify-between border-t border-(--color-highlight)/12 pt-3.5">
+              <div>
+                <span className="block text-sm font-bold text-(--color-text-main)">
+                  {t("paymentStep.total", { defaultValue: "Total to Pay" })}
+                </span>
+                <span className="block text-[0.7rem] text-(--color-text-main)/55">
+                  {t("checkout.vatIncluded", { defaultValue: "VAT included · Free pickup" })}
+                </span>
+              </div>
+              <span className="font-mono text-xl font-bold tabular-nums text-(--color-highlight)">
                 {formatMoney(totalAmount)}
               </span>
             </div>

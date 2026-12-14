@@ -1,113 +1,79 @@
 /**
  * @file order.js
- * @description Type definitions and status constants for Feature 9: Operational Workflow & Restaurant States.
+ * @description Types and helpers matching sweet-n-sip-backend/docs/api-reference/order-lookup.md.
  */
 
 /**
- * @typedef {("created" | "accepted" | "placed" | "preparing" | "ready-for-delivery" | "ready_for_delivery" | "out-for-delivery" | "out_for_delivery" | "delivered" | "ready-for-pickup" | "ready_for_pickup" | "picked-up" | "picked_up" | "cancelled" | "rejected")} OperationalStatus
+ * @typedef {"placed" | "preparing" | "ready" | "collected" | "cancelled"} OrderStatus
  */
 
 /**
- * @typedef {("today" | "scheduled")} OrderKind
- */
-
-/**
- * @typedef {("pickup" | "delivery")} FulfillmentType
- */
-
-/**
- * @typedef {Object} ViteStatusMeaning
- * @property {string} key - e.g. "awaiting_acceptance", "accepted_payable", "in_kitchen", "ready_pickup", "out_for_delivery", "delivered", "rejected", "cancelled"
- * @property {string} label - Customer-facing localized label
- * @property {string} description - Customer-facing localized description
- * @property {boolean} can_pay - Whether customer is allowed to execute payment for this order
- * @property {string} [pay_url] - Direct payment URL
- */
-
-/**
- * @typedef {Object} StoredBuild
- * @property {"flatbread" | "pita" | "bowl"} base_id
- * @property {string|null} pita_variant_id
- * @property {string|null} bowl_base_id
- * @property {string} main_id
- * @property {string[]} addon_ids
- * @property {string[]} sauce_ids
- * @property {{base: string, pita_variant: string|null, bowl_base: string|null, main: string, addons: string[], sauces: string[]}} selections - Display names
- */
-
-/**
- * Lines stored before the current menu return null for build, nutrition, total_grams and
- * nutrition_includes_extras.
- * @typedef {Object} GuestOrderItem
- * @property {string} id
- * @property {string|null} [title]
- * @property {string|null} [variant_id]
+ * @typedef {Object} LookupOrderItem
+ * @property {string} title
+ * @property {string|null} variant_title
  * @property {number} quantity
- * @property {number|null} [unit_price] - EUR, includes extras
- * @property {number|null} [total]
- * @property {StoredBuild|null} [build] - null for a single item
- * @property {import("../utils/nutrition").Nutrition|null} [nutrition] - Saved at order time, extras not included
- * @property {number|null} [total_grams]
- * @property {boolean|null} [nutrition_includes_extras]
+ * @property {number} unit_price
+ * @property {number} line_total
  */
 
 /**
- * @typedef {Object} GuestOrderTracking
- * @property {string} order_id
- * @property {number|string|null} [display_id]
- * @property {string} status
- * @property {string} payment_status
- * @property {OperationalStatus} operational_status
- * @property {OrderKind} order_kind
- * @property {FulfillmentType} fulfillment_type
- * @property {string|null} [location_id]
- * @property {{id: string, slug: string, name: string, address: string, phone: string, postal_code?: string, city?: string}|null} [location]
- * @property {string|null} [requested_date]
- * @property {string|null} [requested_time]
- * @property {string|null} [customer_name]
- * @property {string} customer_email
- * @property {string|null} [customer_phone]
- * @property {string|null} [order_notes]
- * @property {{address_1?: string|null, postal_code?: string|null, city?: string|null}|null} [shipping_address]
- * @property {GuestOrderItem[]} items
- * @property {import("../utils/nutrition").Nutrition|null} [nutrition] - Sum of items[].nutrition * quantity
- * @property {number} [nutrition_lines_included]
- * @property {number} [nutrition_lines_skipped] - Lines with nutrition === null
- * @property {number|null} [total]
- * @property {string} currency_code
- * @property {string} created_at
- * @property {string|null} [paid_at]
- * @property {ViteStatusMeaning} vite_status_meaning
+ * @typedef {Object} LookupOrder
+ * @property {string} id
+ * @property {number} display_id
+ * @property {string} placed_at - ISO 8601 UTC timestamp
+ * @property {OrderStatus} status
+ * @property {string} status_label - Customer-facing status label from the backend
+ * @property {string} email
+ * @property {string|null} name
+ * @property {LookupOrderItem[]} items
+ * @property {number} total
+ * @property {string} currency_code - "gbp"
  */
 
-export const OPERATIONAL_STATUSES = {
-  CREATED: "created",
-  ACCEPTED: "accepted",
+export const ORDER_STATUSES = {
   PLACED: "placed",
   PREPARING: "preparing",
-  READY_FOR_DELIVERY: "ready-for-delivery",
-  OUT_FOR_DELIVERY: "out-for-delivery",
-  DELIVERED: "delivered",
-  READY_FOR_PICKUP: "ready-for-pickup",
-  PICKED_UP: "picked-up",
+  READY: "ready",
+  COLLECTED: "collected",
   CANCELLED: "cancelled",
-  REJECTED: "rejected",
 };
 
-export const TERMINAL_STATUSES = ["delivered", "picked-up", "picked_up", "rejected", "cancelled"];
+export const TERMINAL_STATUSES = ["collected", "cancelled"];
 
 /**
- * Checks whether an order is in a terminal state (where polling should stop).
+ * Returns true when an order is finished and polling should stop for it.
  * @param {string} status
  * @returns {boolean}
  */
 export function isTerminalStatus(status) {
   if (!status) return false;
-  return TERMINAL_STATUSES.includes(status.toLowerCase());
+  return TERMINAL_STATUSES.includes(String(status).toLowerCase());
+}
+
+const ukDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  day: "2-digit",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/**
+ * Formats an ISO UTC timestamp in UK time (Europe/London).
+ * @param {string} isoString
+ * @returns {string}
+ */
+export function formatUkDateTime(isoString) {
+  if (!isoString) return "";
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return "";
+  return ukDateTimeFormatter.format(date);
 }
 
 export default {
-  OPERATIONAL_STATUSES,
+  ORDER_STATUSES,
   TERMINAL_STATUSES,
   isTerminalStatus,
+  formatUkDateTime,
 };

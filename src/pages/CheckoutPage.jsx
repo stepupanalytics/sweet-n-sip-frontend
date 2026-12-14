@@ -7,6 +7,7 @@ import {
   LuArrowLeft,
   LuLoaderCircle,
   LuShieldCheck,
+  LuClock3,
 } from "react-icons/lu";
 import { useCart } from "../context/CartContext";
 import { getStoreMenu } from "../services/menuService";
@@ -334,18 +335,18 @@ export default function CheckoutPage({ navigateToSection }) {
             />
 
             {/* Mobile Submit Button inside form */}
-            <div className="block lg:hidden pt-1">
+            <div className="block lg:hidden pt-1 space-y-2.5">
               <button
                 id="checkout-submit-btn-mobile"
                 type="submit"
                 disabled={isSubmitting || hasUnavailableItems}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
                   <>
                     <LuLoaderCircle className="h-5 w-5 animate-spin" />
                     <span>
-                      {t("checkout.submitting", { defaultValue: "Processing your order..." })}
+                      {t("checkout.submitting", { defaultValue: "Preparing secure checkout..." })}
                     </span>
                   </>
                 ) : (
@@ -357,6 +358,21 @@ export default function CheckoutPage({ navigateToSection }) {
                   </>
                 )}
               </button>
+
+              {isSubmitting && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-950"
+                >
+                  <LuClock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+                  <p className="m-0">
+                    <strong className="font-semibold">Hold tight:</strong>{" "}
+                    We&apos;re reserving your items and setting up secure payment. This can take a
+                    few seconds — please don&apos;t refresh or press back.
+                  </p>
+                </div>
+              )}
             </div>
           </form>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
 import { useTranslation } from "react-i18next";
 import {
@@ -70,21 +70,29 @@ function QuantityStepper({ item, isUnavailable = false }) {
 // ── Floating cart button ───────────────────────────────────────────────────
 
 function FloatingCartBtn() {
-  const { itemCount, subtotal, openCart } = useCart();
-  if (itemCount < 1) return null;
+  const { itemCount, subtotal, openCart, isOpen } = useCart();
+  const location = useLocation();
+  const isCheckoutRoute = location.pathname.startsWith("/checkout");
+  if (itemCount < 1 || isOpen || isCheckoutRoute) return null;
+
   return (
     <button
       id="floating-cart-btn"
       type="button"
-      aria-label={`Open bag, ${itemCount} items`}
+      aria-label={`View bag, ${itemCount} ${itemCount === 1 ? "item" : "items"}, ${formatMoney(subtotal)}`}
       onClick={openCart}
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-70 mx-auto flex h-14 max-w-md cursor-pointer items-center gap-3 rounded-full bg-night pl-2 pr-6 text-milk shadow-[0_10px_30px_-8px_rgba(13,17,48,0.6)]"
+      className="group fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-70 mx-auto flex h-14 max-w-md cursor-pointer items-center gap-3 rounded-full border border-milk/15 bg-night/95 pl-2.5 pr-5 text-milk shadow-[0_14px_34px_-10px_rgba(13,17,48,0.65)] backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:bg-night hover:shadow-[0_18px_38px_-10px_rgba(13,17,48,0.75)] active:scale-[0.98] sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:h-13 sm:min-w-64 sm:max-w-none"
     >
-      <span className="grid h-10 min-w-10 place-items-center rounded-full bg-yolk px-2 text-sm font-extrabold text-night">
+      <span className="grid h-9 min-w-9 place-items-center rounded-full bg-yolk px-2 text-xs font-extrabold tabular-nums text-night shadow-xs">
         {itemCount > 99 ? "99+" : itemCount}
       </span>
-      <span className="text-base font-bold">View bag</span>
-      <span className="ml-auto text-base font-extrabold text-yolk">{formatMoney(subtotal)}</span>
+      <span className="flex items-center gap-1.5 text-sm font-bold tracking-tight sm:text-[0.95rem]">
+        <LuShoppingBag className="h-4 w-4 text-yolk/90 transition-transform duration-200 group-hover:scale-110" />
+        <span>View bag</span>
+      </span>
+      <span className="ml-auto font-mono text-sm font-extrabold tabular-nums text-yolk sm:text-[0.95rem]">
+        {formatMoney(subtotal)}
+      </span>
     </button>
   );
 }
@@ -160,16 +168,26 @@ export default function CartDrawer() {
         }`}
       >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-(--color-highlight)/10 bg-(--color-component-background) px-5 py-4">
-          <h2 className="m-0 text-lg font-bold tracking-tight text-(--color-text-main)">
-            {t("cart.title", { defaultValue: "Your cart" })}
-          </h2>
+        <div className="flex shrink-0 items-center justify-between border-b border-(--color-highlight)/12 bg-(--color-component-background)/90 px-5 py-4 backdrop-blur-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-(--color-highlight)/10 text-(--color-highlight)">
+              <LuShoppingBag className="h-4 w-4" />
+            </span>
+            <h2 className="m-0 text-base font-bold tracking-tight text-(--color-text-main) sm:text-lg">
+              {t("cart.title", { defaultValue: "Your bag" })}
+            </h2>
+            {items.length > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-(--color-highlight) px-1.5 text-[0.68rem] font-bold tabular-nums text-(--color-background)">
+                {items.reduce((acc, it) => acc + (Number(it.quantity) || 1), 0)}
+              </span>
+            )}
+          </div>
           <button
             id="cart-close-btn"
             type="button"
-            aria-label="Close cart"
+            aria-label="Close bag"
             onClick={closeCart}
-            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-(--color-text-main) transition hover:bg-(--color-highlight)/10 hover:text-(--color-highlight)"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-(--color-text-main)/75 transition hover:bg-(--color-highlight)/10 hover:text-(--color-highlight)"
           >
             <LuX className="h-5 w-5" />
           </button>

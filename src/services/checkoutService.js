@@ -99,6 +99,8 @@ export async function submitCheckout(payload) {
     headers: {
       "x-device-id": getDeviceId(),
     },
+    // Checkout does a lot of work (cart, stock hold, Stripe PaymentIntent); avoid short aborts.
+    timeoutMs: 60000,
   });
 }
 

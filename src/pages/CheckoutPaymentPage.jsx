@@ -63,12 +63,14 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
         return;
       }
 
-      if (
-        paymentIntent?.status === "succeeded" ||
+      if (paymentIntent?.status === "succeeded") {
+        await onCompleteCart({ paymentSucceeded: true });
+      } else if (
         paymentIntent?.status === "requires_capture" ||
         paymentIntent?.status === "processing"
       ) {
-        await onCompleteCart();
+        onError("Your payment is still processing. Please wait a moment.");
+        setSubmitting(false);
       } else {
         onError("Payment was not completed. Please try again.");
         setSubmitting(false);
@@ -89,12 +91,12 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
         id="checkout-pay-submit-btn"
         type="submit"
         disabled={!stripe || !elements || submitting || isExpired}
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:hover:translate-y-0"
+        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
       >
         {submitting ? (
           <>
             <LuLoaderCircle className="h-5 w-5 animate-spin" />
-            <span>{t("paymentStep.processing", { defaultValue: "Processing Payment..." })}</span>
+            <span>{t("paymentStep.processing", { defaultValue: "Confirming your payment..." })}</span>
           </>
         ) : (
           <>
@@ -112,6 +114,30 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
           </>
         )}
       </button>
+
+      {submitting ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs leading-relaxed text-amber-950"
+        >
+          <LuClock3 className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
+          <p className="m-0">
+            <strong className="font-semibold">Please stay on this page:</strong>{" "}
+            Your bank may take a few seconds to confirm the payment. Don&apos;t refresh, close this
+            tab, or press Pay again — you&apos;ll only be charged once.
+          </p>
+        </div>
+      ) : (
+        <p className="m-0 flex items-center justify-center gap-1.5 text-[0.72rem] text-(--color-text-main)/55">
+          <LuShieldCheck className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)/70" />
+          <span>
+            {t("paymentStep.stripeSecurityNote", {
+              defaultValue: "Encrypted and processed securely by Stripe.",
+            })}
+          </span>
+        </p>
+      )}
     </form>
   );
 }
@@ -157,38 +183,60 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
 
   const fallbackEmail = cart?.email || savedSession?.customer?.email || "";
 
-  const finalizeOrder = useCallback(async () => {
+  const finalizeOrder = useCallback(async ({ paymentSucceeded = false } = {}) => {
     if (!cartId) return;
     setSubmitting(true);
     setApiError(null);
 
-    try {
-      const response = await completeCart(cartId);
+    const maxAttempts = paymentSucceeded ? 3 : 1;
+    let lastError = null;
 
-      if (response?.type === "order" && response?.order?.id) {
-        const email = response.order.email || fallbackEmail;
-        if (email) saveLookupEmail(email);
-        clearCart();
-        clearActiveCheckout();
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      try {
+        const response = await completeCart(cartId);
 
-        navigate(`/track-order?order_id=${encodeURIComponent(response.order.id)}`, {
-          replace: true,
-          state: { order: response.order },
-        });
-        return;
+        if (response?.type === "order" && response?.order?.id) {
+          const email = response.order.email || fallbackEmail;
+          if (email) saveLookupEmail(email);
+          clearCart();
+          clearActiveCheckout();
+
+          navigate("/track-order", {
+            replace: true,
+            state: { orderId: response.order.id, justPaid: true },
+          });
+          return;
+        }
+
+        lastError = new Error(
+          response?.error?.message ||
+            t("paymentStep.completeFailed", {
+              defaultValue: "Could not complete your order. Please try again.",
+            })
+        );
+      } catch (err) {
+        lastError = err;
       }
 
-      const errMsg =
-        response?.error?.message ||
-        t("paymentStep.completeFailed", {
-          defaultValue: "Could not complete your order. Please try again.",
-        });
-      setApiError(errMsg);
-      setSubmitting(false);
-    } catch (err) {
-      setApiError(apiErrorMessage(err, t, "Could not complete your order. Please try again."));
-      setSubmitting(false);
+      if (attempt < maxAttempts) {
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
     }
+
+    if (paymentSucceeded) {
+      // Customer has paid: never show the card form again; let order lookup confirm via webhook.
+      if (fallbackEmail) saveLookupEmail(fallbackEmail);
+      clearCart();
+      clearActiveCheckout();
+      navigate("/track-order", {
+        replace: true,
+        state: { justPaid: true },
+      });
+      return;
+    }
+
+    setApiError(apiErrorMessage(lastError, t, "Could not complete your order. Please try again."));
+    setSubmitting(false);
   }, [cartId, clearCart, fallbackEmail, navigate, t]);
 
   useEffect(() => {
@@ -209,7 +257,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
         const redirectStatus = searchParams.get("redirect_status");
         if (redirectStatus === "succeeded" && !handledRedirectRef.current) {
           handledRedirectRef.current = true;
-          finalizeOrder();
+          finalizeOrder({ paymentSucceeded: true });
         } else if (redirectStatus === "failed") {
           setApiError(
             t("paymentStep.redirectFailed", {
@@ -255,7 +303,17 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
       isStripe
         ? {
             clientSecret,
-            appearance: { theme: "stripe" },
+            appearance: {
+              theme: "stripe",
+              variables: {
+                colorPrimary: "#141a44",
+                colorBackground: "#ffffff",
+                colorText: "#141a44",
+                colorDanger: "#dc2626",
+                borderRadius: "12px",
+                spacingUnit: "4px",
+              },
+            },
           }
         : null,
     [clientSecret, isStripe]
@@ -343,18 +401,24 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-[1.05fr_1fr] lg:grid-cols-[1.15fr_1fr] md:gap-6 lg:gap-8 items-start">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr] lg:gap-7 items-start">
             {/* Left Column: Payment Form & Countdown */}
             <div className="flex min-w-0 flex-col gap-4">
-              <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-5 sm:p-6 md:p-7 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
+              <div className="rounded-2xl sm:rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/95 p-5 sm:p-6 shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
                 {remainingMs !== null && stateType === "payable" && (
-                  <div className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/20 bg-(--color-component-background)/50 px-3 py-1 text-xs font-bold tabular-nums text-(--color-highlight)">
-                    <LuClock3 className="h-3.5 w-3.5" />
-                    <span>
-                      {t("paymentStep.windowRemaining", {
-                        time: formatCountdown(remainingMs),
-                        defaultValue: `Hold expires in ${formatCountdown(remainingMs)}`,
-                      })}
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-(--color-highlight)/10 pb-3.5">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/20 bg-(--color-component-background)/50 px-3 py-1 text-xs font-bold tabular-nums text-(--color-highlight)">
+                      <LuClock3 className="h-3.5 w-3.5" />
+                      <span>
+                        {t("paymentStep.windowRemaining", {
+                          time: formatCountdown(remainingMs),
+                          defaultValue: `Items reserved for ${formatCountdown(remainingMs)}`,
+                        })}
+                      </span>
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-[0.72rem] font-semibold text-(--color-text-main)/60">
+                      <LuShieldCheck className="h-3.5 w-3.5 text-(--color-highlight)/75" />
+                      <span>Secure SSL checkout</span>
                     </span>
                   </div>
                 )}
@@ -363,7 +427,6 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
                   stateType={stateType}
                   isStripe={isStripe}
                   errorMessage={apiError}
-                  responsiveAlign
                 />
 
                 {stateType === "payable" && (
@@ -475,9 +538,13 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
               )}
             </div>
 
-            {/* Right Column: Order Details Summary */}
-            <div className="w-full min-w-0">
-              <PaymentDetailsCard cart={cart} checkoutSession={savedSession} />
+            {/* Right Column: Sticky Order & Customer Details Summary */}
+            <div className="w-full min-w-0 lg:sticky lg:top-6">
+              <PaymentDetailsCard
+                cart={cart}
+                checkoutSession={savedSession}
+                onEditDetails={handleBackToCheckout}
+              />
             </div>
           </div>
         )}

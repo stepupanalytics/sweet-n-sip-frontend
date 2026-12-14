@@ -17,9 +17,9 @@ function notConfiguredError() {
 }
 
 /** fetch with a timeout. A timeout or network failure gets err.offline = true. */
-async function fetchWithTimeout(url, init) {
+async function fetchWithTimeout(url, init, timeoutMs = TIMEOUT_MS) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   const outerSignal = init.signal;
   if (outerSignal) outerSignal.addEventListener("abort", () => controller.abort(), { once: true });
   try {
@@ -63,7 +63,7 @@ export async function request(path, options = {}) {
   }
 
   // eslint-disable-next-line no-unused-vars
-  const { params, retries, ...init } = options;
+  const { params, retries, timeoutMs, ...init } = options;
   const method = (init.method || "GET").toUpperCase();
   // Only GETs are retried: a repeated POST could place an order twice.
   const maxRetries = method === "GET" ? (retries ?? GET_RETRIES) : 0;
@@ -71,7 +71,7 @@ export async function request(path, options = {}) {
   let response;
   for (let attempt = 0; ; attempt += 1) {
     try {
-      response = await fetchWithTimeout(url, { credentials: "include", ...init, headers });
+      response = await fetchWithTimeout(url, { credentials: "include", ...init, headers }, timeoutMs);
       if (response.status >= 500 && response.status !== 503 && attempt < maxRetries) {
         await sleep(400 * 2 ** attempt);
         continue;

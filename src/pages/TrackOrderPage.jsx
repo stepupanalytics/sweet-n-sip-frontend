@@ -1,14 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LuLoaderCircle, LuRefreshCw, LuSearch, LuUtensils, LuRadio } from "react-icons/lu";
-import {
-  trackOrder,
-  lookupOrder,
-  getActiveOrders,
-  searchActiveOrders,
-  getOrderById,
-} from "../services/orderService";
+import { LuLoaderCircle, LuRefreshCw, LuSearch, LuUtensils } from "react-icons/lu";
+import { lookupOrdersByEmail } from "../services/orderService";
+import { getLookupEmail, saveLookupEmail } from "../services/checkoutService";
 import { isTerminalStatus } from "../types/order";
 import OrderLookupForm from "../components/TrackOrderComponents/OrderLookupForm";
 import OrderStatusTimeline from "../components/TrackOrderComponents/OrderStatusTimeline";
@@ -16,307 +11,198 @@ import OrderDetailsSummary from "../components/TrackOrderComponents/OrderDetails
 import OrdersSidebar from "../components/TrackOrderComponents/OrdersSidebar";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
 
+// Contract: sweet-n-sip-backend/docs/api-reference/order-lookup.md
+const POLL_INTERVAL_MS = 8000;
+const CONFIRM_WINDOW_MS = 90000;
+
 export default function TrackOrderPage({ navigateToSection }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const params = useParams();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
 
-  const [activeOrders, setActiveOrders] = useState([]);
-  const [selectedOrder, setSelectedOrder] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const justPaid = Boolean(location.state?.justPaid);
+  const preferredOrderId = location.state?.orderId || null;
+
+  const [lookupEmail, setLookupEmail] = useState(() => getLookupEmail());
+  const [orders, setOrders] = useState([]);
+  const [selectedOrderId, setSelectedOrderId] = useState(preferredOrderId);
+  const [loading, setLoading] = useState(() => Boolean(getLookupEmail()));
   const [refreshing, setRefreshing] = useState(false);
+  const [confirmingOrder, setConfirmingOrder] = useState(false);
   const [lookupError, setLookupError] = useState(null);
-  const [showLookupForm, setShowLookupForm] = useState(false);
+  const [showLookupForm, setShowLookupForm] = useState(() => !getLookupEmail());
   const [lastPolledAt, setLastPolledAt] = useState(null);
 
-  const selectedOrderRef = useRef(selectedOrder);
+  const mountedRef = useRef(true);
+  const inFlightRef = useRef(false);
+  const confirmUntilRef = useRef(justPaid ? Date.now() + CONFIRM_WINDOW_MS : 0);
+
   useEffect(() => {
-    selectedOrderRef.current = selectedOrder;
-  }, [selectedOrder]);
-
-  // Initial load runs once on mount: Check for active orders and initial URL params
-  useEffect(() => {
-    let isMounted = true;
-
-    async function initializeOrders() {
-      setLoading(true);
-      setLookupError(null);
-
-      const initialOrderId =
-        params.id || searchParams.get("order_id") || searchParams.get("id") || "";
-      const initialEmail = searchParams.get("email") || "";
-      const initialPhone = searchParams.get("phone") || "";
-
-      let ordersList = [];
-
-      // 1. Fetch active orders for this guest session
-      try {
-        const queryParams = { status: "active" };
-        if (initialEmail) queryParams.email = initialEmail;
-        if (initialPhone) queryParams.phone = initialPhone;
-
-        const data = await getActiveOrders(queryParams);
-        if (Array.isArray(data?.orders)) {
-          ordersList = data.orders;
-        }
-      } catch {
-        ordersList = [];
-      }
-
-      // 2. If a specific order_id was requested in the URL
-      let targetOrder = null;
-      if (initialOrderId) {
-        targetOrder = ordersList.find(
-          o => (o.order_id || o.id) === initialOrderId || String(o.display_id) === initialOrderId
-        );
-
-        if (!targetOrder) {
-          try {
-            let singleOrder = null;
-            try {
-              singleOrder = await getOrderById(initialOrderId);
-            } catch {
-              singleOrder = await trackOrder({ order_id: initialOrderId });
-            }
-
-            if (singleOrder && (singleOrder.order_id || singleOrder.id)) {
-              targetOrder = singleOrder;
-              ordersList = [singleOrder, ...ordersList];
-            }
-          } catch {
-            // Specified order not found
-          }
-        }
-      }
-
-      if (!isMounted) return;
-
-      if (ordersList.length > 0) {
-        setActiveOrders(ordersList);
-        setSelectedOrder(targetOrder || ordersList[0]);
-        setShowLookupForm(false);
-        setLastPolledAt(new Date());
-      } else {
-        setActiveOrders([]);
-        setSelectedOrder(null);
-        setShowLookupForm(true);
-      }
-
-      setLoading(false);
-    }
-
-    initializeOrders();
-
+    mountedRef.current = true;
     return () => {
-      isMounted = false;
+      mountedRef.current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.id]);
-
-  // Silent background fetch to update the current order and list without screen flicker
-  const silentRefreshSelectedOrder = useCallback(async () => {
-    const current = selectedOrderRef.current;
-    if (!current) return;
-
-    const currentStatus = current.operational_status || current.status;
-    if (isTerminalStatus(currentStatus)) return;
-
-    const targetId = current.order_id || current.id;
-    if (!targetId) return;
-
-    try {
-      let updated = null;
-      try {
-        updated = await getOrderById(targetId);
-      } catch {
-        updated = await trackOrder({ order_id: targetId });
-      }
-
-      if (updated && (updated.order_id || updated.id)) {
-        setSelectedOrder(updated);
-        setActiveOrders(prev =>
-          prev.map(ord =>
-            (ord.order_id || ord.id) === (updated.order_id || updated.id) ? updated : ord
-          )
-        );
-        setLastPolledAt(new Date());
-      }
-    } catch {
-      // Ignore background network polling glitches
-    }
   }, []);
 
-  // ── Auto-Polling & Tab Visibility Aware Sync ───────────────────────────────
-  useEffect(() => {
-    if (!selectedOrder) return;
+  const selectedOrder = orders.find(o => o.id === selectedOrderId) || orders[0] || null;
 
-    const currentStatus = selectedOrder.operational_status || selectedOrder.status;
-    if (isTerminalStatus(currentStatus)) return;
+  const hasActiveOrders = orders.some(o => !isTerminalStatus(o.status));
+  const shouldKeepConfirming =
+    confirmingOrder && confirmUntilRef.current > Date.now() && !selectedOrder;
+  const shouldPoll =
+    !showLookupForm && Boolean(lookupEmail) && (hasActiveOrders || shouldKeepConfirming);
 
-    // 10-second polling interval
-    const POLL_INTERVAL_MS = 10000;
-    let timerId = null;
+  const fetchOrders = useCallback(
+    async (email, { isBackground = false } = {}) => {
+      const normalized = String(email || "").trim().toLowerCase();
+      if (!normalized || inFlightRef.current) return;
 
-    const startPolling = () => {
-      if (!timerId) {
-        timerId = setInterval(() => {
-          if (document.visibilityState === "visible") {
-            silentRefreshSelectedOrder();
+      inFlightRef.current = true;
+      if (!isBackground) {
+        setLoading(true);
+        setLookupError(null);
+      }
+
+      try {
+        const result = await lookupOrdersByEmail(normalized);
+        if (!mountedRef.current) return;
+
+        const nextOrders = Array.isArray(result?.orders) ? result.orders : [];
+        setLastPolledAt(new Date());
+
+        if (nextOrders.length > 0) {
+          setOrders(nextOrders);
+          setSelectedOrderId(prev => {
+            if (prev && nextOrders.some(o => o.id === prev)) return prev;
+            if (preferredOrderId && nextOrders.some(o => o.id === preferredOrderId)) {
+              return preferredOrderId;
+            }
+            return nextOrders[0].id;
+          });
+          if (!isBackground) {
+            setShowLookupForm(false);
+            setConfirmingOrder(false);
+            setLookupError(null);
+          } else {
+            setConfirmingOrder(false);
+            setLookupError(null);
           }
-        }, POLL_INTERVAL_MS);
+        } else if (confirmUntilRef.current > Date.now()) {
+          setConfirmingOrder(true);
+          setShowLookupForm(false);
+          setLookupError(null);
+        } else {
+          setOrders([]);
+          setSelectedOrderId(null);
+          setConfirmingOrder(false);
+          setShowLookupForm(true);
+          setLookupError(
+            t("trackOrder.notFoundMessage", {
+              defaultValue:
+                "No orders in the last 24 hours for this email. Check that it's the one you used at checkout.",
+            })
+          );
+        }
+      } catch (err) {
+        if (!mountedRef.current) return;
+        if (!isBackground) {
+          const message =
+            err?.type === "invalid_data"
+              ? t("trackOrder.emailInvalid", { defaultValue: "Enter a valid email address." })
+              : apiErrorMessage(
+                  err,
+                  t,
+                  t("trackOrder.lookupError", {
+                    defaultValue: "Could not look up orders right now. Please try again.",
+                  })
+                );
+          setLookupError(message);
+          setShowLookupForm(true);
+        }
+      } finally {
+        inFlightRef.current = false;
+        if (mountedRef.current && !isBackground) {
+          setLoading(false);
+        }
       }
-    };
+    },
+    [preferredOrderId, t]
+  );
 
-    const stopPolling = () => {
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-      }
+  useEffect(() => {
+    if (lookupEmail) {
+      fetchOrders(lookupEmail, { isBackground: false });
+    }
+    // Run only once on mount with initial sessionStorage email
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!shouldPoll) return undefined;
+
+    let timerId = null;
+    let cancelled = false;
+
+    const scheduleNext = () => {
+      if (cancelled || document.visibilityState !== "visible") return;
+      timerId = setTimeout(async () => {
+        if (cancelled || document.visibilityState !== "visible") return;
+        await fetchOrders(lookupEmail, { isBackground: true });
+        if (confirmUntilRef.current > 0 && confirmUntilRef.current <= Date.now() && orders.length === 0) {
+          setConfirmingOrder(false);
+          setShowLookupForm(true);
+          setLookupError(
+            t("trackOrder.notFoundMessage", {
+              defaultValue:
+                "No orders in the last 24 hours for this email. Check that it's the one you used at checkout.",
+            })
+          );
+        } else {
+          scheduleNext();
+        }
+      }, POLL_INTERVAL_MS);
     };
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === "visible") {
-        // Immediately fetch latest state upon tab return
-        silentRefreshSelectedOrder();
-        startPolling();
-      } else {
-        stopPolling();
+        if (timerId) clearTimeout(timerId);
+        fetchOrders(lookupEmail, { isBackground: true }).then(scheduleNext);
+      } else if (timerId) {
+        clearTimeout(timerId);
+        timerId = null;
       }
     };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    startPolling();
+    scheduleNext();
 
     return () => {
-      stopPolling();
+      cancelled = true;
+      if (timerId) clearTimeout(timerId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [selectedOrder, silentRefreshSelectedOrder]);
+  }, [fetchOrders, lookupEmail, orders.length, shouldPoll, t]);
 
-  // Handle manual lookup submission
-  const handleManualLookup = async (payload, activeTab) => {
-    setLoading(true);
-    setLookupError(null);
-
-    try {
-      if (activeTab === "order_id" || payload.order_id) {
-        const cleanId = payload.order_id || "";
-        let data = null;
-        try {
-          data = await getOrderById(cleanId);
-        } catch {
-          data = await lookupOrder({ order_id: cleanId });
-        }
-
-        if (data && (data.order_id || data.id)) {
-          const exists = activeOrders.some(
-            o => (o.order_id || o.id) === (data.order_id || data.id)
-          );
-          const updatedList = exists ? activeOrders : [data, ...activeOrders];
-
-          setActiveOrders(updatedList);
-          setSelectedOrder(data);
-          setShowLookupForm(false);
-          setLastPolledAt(new Date());
-
-          const newOrderId = data.order_id || data.id;
-          if (newOrderId) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("order_id", newOrderId);
-            window.history.replaceState({}, "", url.toString());
-          }
-        } else {
-          setLookupError(
-            t("trackOrder.notFoundMessage", {
-              defaultValue: "No order found matching the provided details.",
-            })
-          );
-        }
-      } else {
-        // Search by email or phone via POST /store/orders
-        const result = await searchActiveOrders({
-          ...payload,
-          status: "active",
-        });
-
-        const orders = Array.isArray(result?.orders) ? result.orders : [];
-
-        if (orders.length > 0) {
-          setActiveOrders(orders);
-          setSelectedOrder(orders[0]);
-          setShowLookupForm(false);
-          setLastPolledAt(new Date());
-
-          const newOrderId = orders[0].order_id || orders[0].id;
-          if (newOrderId) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("order_id", newOrderId);
-            window.history.replaceState({}, "", url.toString());
-          }
-        } else {
-          setLookupError(
-            t("trackOrder.notFoundMessage", {
-              defaultValue: "No active order was found matching the provided details.",
-            })
-          );
-        }
-      }
-    } catch (err) {
-      const errMsg = apiErrorMessage(
-        err,
-        t,
-        t("trackOrder.notFoundMessage", {
-          defaultValue: "No order found matching the provided details.",
-        })
-      );
-      setLookupError(errMsg);
-    } finally {
-      setLoading(false);
-    }
+  const handleManualLookup = async email => {
+    confirmUntilRef.current = 0;
+    setConfirmingOrder(false);
+    setLookupEmail(email);
+    saveLookupEmail(email);
+    await fetchOrders(email, { isBackground: false });
   };
 
-  // Instant seamless switch between orders (0ms, no network delay, no page reload)
   const handleSelectOrder = orderItem => {
-    setSelectedOrder(orderItem);
+    setSelectedOrderId(orderItem.id);
     setShowLookupForm(false);
-    setLastPolledAt(new Date());
-
-    const targetId = orderItem.order_id || orderItem.id;
-    if (targetId) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("order_id", targetId);
-      window.history.replaceState({}, "", url.toString());
-    }
   };
 
-  // User-triggered manual status refresh
   const handleRefreshStatus = async () => {
-    if (!selectedOrder) return;
+    if (!lookupEmail) return;
     setRefreshing(true);
-
     try {
-      const targetId = selectedOrder.order_id || selectedOrder.id;
-      let updated = null;
-      try {
-        updated = await getOrderById(targetId);
-      } catch {
-        updated = await trackOrder({ order_id: targetId });
-      }
-
-      if (updated && (updated.order_id || updated.id)) {
-        setSelectedOrder(updated);
-        setActiveOrders(prev =>
-          prev.map(ord =>
-            (ord.order_id || ord.id) === (updated.order_id || updated.id) ? updated : ord
-          )
-        );
-        setLastPolledAt(new Date());
-      }
-    } catch (err) {
-      console.warn("Failed to refresh order status:", err);
+      await fetchOrders(lookupEmail, { isBackground: true });
     } finally {
-      setRefreshing(false);
+      if (mountedRef.current) setRefreshing(false);
     }
   };
 
@@ -324,7 +210,7 @@ export default function TrackOrderPage({ navigateToSection }) {
     if (navigateToSection) {
       navigateToSection("menu");
     } else {
-      navigate("/#menu");
+      navigate("/menu");
     }
   };
 
@@ -333,142 +219,140 @@ export default function TrackOrderPage({ navigateToSection }) {
     setLookupError(null);
   };
 
-  const isCurrentOrderActive =
-    selectedOrder && !isTerminalStatus(selectedOrder.operational_status || selectedOrder.status);
+  const isCurrentOrderActive = selectedOrder && !isTerminalStatus(selectedOrder.status);
+  const showingDashboard = !loading && !confirmingOrder && orders.length > 0 && !showLookupForm;
 
   return (
-    <main className="relative isolate min-h-[85vh] overflow-hidden bg-(--color-background) py-8 sm:py-12 lg:py-14 text-(--color-text-main)">
-      {/* Ambient Background Glow with brand palette */}
+    <main className="relative isolate min-h-[calc(100vh-6rem)] overflow-x-clip bg-(--color-background) py-4 sm:py-5 lg:py-6 text-(--color-text-main)">
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(201,109,83,0.12),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(20,26,68,0.1),transparent_40%)]" />
-        <div className="absolute inset-x-0 top-0 h-72 bg-linear-to-b from-(--color-component-background)/45 to-transparent" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(201,109,83,0.1),transparent_35%),radial-gradient(circle_at_85%_80%,rgba(20,26,68,0.08),transparent_40%)]" />
       </div>
 
       <div className="relative mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8">
-        {/* Page Title & Live Sync Badge */}
-        <header className="mb-8 sm:mb-10 text-center">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2">
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-(--color-highlight)/20 bg-(--color-highlight)/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-(--color-highlight)">
-              {t("trackOrder.badge", { defaultValue: "Live Order Tracking" })}
-            </p>
+        {/* Compact Header Bar */}
+        <header
+          className={`mb-4 sm:mb-5 flex flex-col gap-3 ${
+            showingDashboard
+              ? "sm:flex-row sm:items-center sm:justify-between border-b border-(--color-highlight)/12 pb-3.5"
+              : "items-center text-center"
+          }`}
+        >
+          <div className={showingDashboard ? "min-w-0" : ""}>
+            <div
+              className={`flex flex-wrap items-center gap-2 ${
+                showingDashboard ? "" : "justify-center"
+              }`}
+            >
+              <h1
+                className={`m-0 font-bold tracking-tight text-(--color-text-main) ${
+                  showingDashboard ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"
+                }`}
+              >
+                {t("trackOrder.title", { defaultValue: "Track Your Order" })}
+              </h1>
 
-            {isCurrentOrderActive && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-950 shadow-2xs">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-600" />
-                </span>
-                <span>
-                  {t("trackOrder.liveUpdatesActive", { defaultValue: "Live updates active" })}
-                </span>
-                {lastPolledAt && (
-                  <span className="text-[0.65rem] font-semibold text-emerald-900/80">
-                    •{" "}
-                    {lastPolledAt.toLocaleTimeString([], {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      second: "2-digit",
-                    })}
+              {isCurrentOrderActive && showingDashboard && (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-600/30 bg-emerald-500/15 px-2.5 py-0.5 text-[0.68rem] font-bold text-emerald-950">
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+                    <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600" />
                   </span>
-                )}
-              </span>
+                  <span>
+                    {t("trackOrder.liveUpdatesActive", { defaultValue: "Live" })}
+                    {lastPolledAt && (
+                      <span className="font-semibold text-emerald-900/80">
+                        {" "}
+                        ·{" "}
+                        {lastPolledAt.toLocaleTimeString("en-GB", {
+                          timeZone: "Europe/London",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                          second: "2-digit",
+                        })}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              )}
+            </div>
+            {!showingDashboard && (
+              <p className="m-0 mx-auto mt-1.5 max-w-xl text-xs sm:text-sm leading-relaxed text-(--color-text-main)/75">
+                {t("trackOrder.subtitle", {
+                  defaultValue: "Follow your order from received through to ready to collect.",
+                })}
+              </p>
             )}
           </div>
 
-          <h1 className="mt-3 text-2xl font-bold tracking-tight text-(--color-text-main) sm:text-4xl lg:text-5xl">
-            {t("trackOrder.title", { defaultValue: "Track Your Order" })}
-          </h1>
-          <p className="mx-auto mt-2 sm:mt-3 max-w-xl text-xs sm:text-base leading-relaxed text-(--color-text-main)/75">
-            {t("trackOrder.subtitle", {
-              defaultValue:
-                "View live kitchen updates, preparation status, and delivery progress for your order.",
-            })}
-          </p>
+          {showingDashboard && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="track-order-refresh-btn"
+                onClick={handleRefreshStatus}
+                disabled={refreshing}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-(--color-highlight) px-3.5 py-2 text-xs font-bold text-(--color-background) shadow-xs transition hover:opacity-95 active:scale-[0.98] disabled:opacity-50"
+              >
+                <LuRefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+                <span>{t("trackOrder.actionRefresh", { defaultValue: "Refresh" })}</span>
+              </button>
+
+              <button
+                type="button"
+                id="track-another-order-btn"
+                onClick={handleOpenSearchForm}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3.5 py-2 text-xs font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 active:scale-[0.98]"
+              >
+                <LuSearch className="h-3.5 w-3.5" />
+                <span>
+                  {t("trackOrder.actionTrackAnother", { defaultValue: "Search another order" })}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleGoToMenu}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-(--color-highlight)/20 bg-(--color-background) px-3.5 py-2 text-xs font-semibold text-(--color-text-main) transition hover:bg-(--color-component-background)/40 active:scale-[0.98]"
+              >
+                <LuUtensils className="h-3.5 w-3.5" />
+                <span>{t("trackOrder.browseMenu", { defaultValue: "Menu" })}</span>
+              </button>
+            </div>
+          )}
         </header>
 
-        {/* Content View */}
-        {loading ? (
-          <div className="mx-auto max-w-xl rounded-3xl sm:rounded-4xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 sm:p-12 text-center shadow-[0_24px_48px_rgba(20,26,68,0.08)] backdrop-blur-md">
-            <LuLoaderCircle className="mx-auto h-10 w-10 animate-spin text-(--color-highlight)" />
-            <p className="mt-4 text-sm font-semibold text-(--color-text-main)/80">
-              {t("trackOrder.searching", { defaultValue: "Loading orders..." })}
+        {loading || confirmingOrder ? (
+          <div className="mx-auto mt-6 max-w-xl rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 sm:p-10 text-center shadow-[0_20px_40px_rgba(20,26,68,0.08)] backdrop-blur-md">
+            <LuLoaderCircle className="mx-auto h-9 w-9 animate-spin text-(--color-highlight)" />
+            <p className="mt-3 text-sm font-semibold text-(--color-text-main)/80">
+              {confirmingOrder
+                ? t("trackOrder.confirmingOrder", {
+                    defaultValue: "We're confirming your order...",
+                  })
+                : t("trackOrder.searching", { defaultValue: "Loading orders..." })}
             </p>
           </div>
-        ) : activeOrders.length > 0 && !showLookupForm ? (
-          /* Master-Detail 2-Column Layout: Left Sidebar + Right Tracking Details */
-          <div className="grid grid-cols-1 gap-5 md:gap-6 lg:grid-cols-12 lg:gap-8 items-start">
-            {/* Left Column: Orders Sidebar */}
-            <div className="lg:col-span-4 xl:col-span-4">
-              <OrdersSidebar
-                orders={activeOrders}
-                selectedOrder={selectedOrder}
-                onSelectOrder={handleSelectOrder}
-                onSearchAnother={handleOpenSearchForm}
-              />
-            </div>
+        ) : showingDashboard ? (
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr] xl:grid-cols-[300px_1fr] lg:gap-5 items-start">
+            <OrdersSidebar
+              orders={orders}
+              selectedOrder={selectedOrder}
+              onSelectOrder={handleSelectOrder}
+              onSearchAnother={handleOpenSearchForm}
+            />
 
-            {/* Right Column: Order Tracking Details */}
-            <div className="lg:col-span-8 xl:col-span-8 space-y-5 sm:space-y-6">
-              {selectedOrder ? (
+            <div className="min-w-0 space-y-4">
+              {selectedOrder && (
                 <>
-                  {/* 1. Live Progress Stepper & Dynamic Context Cards */}
                   <OrderStatusTimeline order={selectedOrder} />
-
-                  {/* 2. Full Order Details Breakdown */}
                   <OrderDetailsSummary order={selectedOrder} />
-
-                  {/* 3. Action Buttons */}
-                  <div className="flex flex-col items-center justify-start gap-3 pt-2 sm:flex-row">
-                    <button
-                      type="button"
-                      id="track-order-refresh-btn"
-                      onClick={handleRefreshStatus}
-                      disabled={refreshing}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:opacity-50 sm:w-auto"
-                    >
-                      <LuRefreshCw className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
-                      <span>
-                        {t("trackOrder.actionRefresh", { defaultValue: "Refresh Status" })}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      id="track-another-order-btn"
-                      onClick={handleOpenSearchForm}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40 active:scale-[0.99] sm:w-auto"
-                    >
-                      <LuSearch className="h-4 w-4" />
-                      <span>
-                        {t("trackOrder.actionTrackAnother", {
-                          defaultValue: "Search Another Order",
-                        })}
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleGoToMenu}
-                      className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-(--color-highlight)/25 bg-(--color-background) px-6 py-3.5 text-sm font-semibold text-(--color-text-main) transition duration-200 hover:bg-(--color-component-background)/40 active:scale-[0.99] sm:w-auto"
-                    >
-                      <LuUtensils className="h-4 w-4" />
-                      <span>{t("trackOrder.browseMenu", { defaultValue: "Browse Menu" })}</span>
-                    </button>
-                  </div>
                 </>
-              ) : (
-                <div className="rounded-3xl border border-(--color-highlight)/15 bg-(--color-background)/90 p-8 text-center shadow-[0_16px_32px_rgba(20,26,68,0.06)]">
-                  <p className="text-sm text-(--color-text-main)/80">
-                    Select an order from the list on the left to view tracking details.
-                  </p>
-                </div>
               )}
             </div>
           </div>
         ) : (
-          /* Search / Lookup Form View (with link back to active orders if any exist) */
-          <div className="space-y-4">
-            {activeOrders.length > 0 && (
+          <div className="mt-4 space-y-3">
+            {orders.length > 0 && (
               <div className="mx-auto max-w-xl text-left">
                 <button
                   type="button"
@@ -476,9 +360,8 @@ export default function TrackOrderPage({ navigateToSection }) {
                   className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
                 >
                   <span>
-                    ←{" "}
-                    {t("trackOrder.backToActiveOrders", { defaultValue: "Back to Active Orders" })}{" "}
-                    ({activeOrders.length})
+                    ← {t("trackOrder.backToActiveOrders", { defaultValue: "Back to Your Orders" })}{" "}
+                    ({orders.length})
                   </span>
                 </button>
               </div>
@@ -487,6 +370,7 @@ export default function TrackOrderPage({ navigateToSection }) {
               onLookup={handleManualLookup}
               isLoading={loading}
               error={lookupError}
+              defaultEmail={lookupEmail}
             />
           </div>
         )}
