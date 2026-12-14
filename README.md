@@ -3,7 +3,7 @@
 Ordering site for Sweet'N'Sip, 600-610 Western Avenue, Park Royal, London W3 0TE.
 React 19, Vite 7, Tailwind v4, react-router 7, i18next (en, nl). It talks to a Medusa store API.
 
-```sh
+```sh 
 npm install
 cp .env.example .env.local   # then fill it in, see below
 npm run dev
