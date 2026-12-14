@@ -10,6 +10,7 @@ npm run dev
 npm run build                # output in dist/
 ```
 
+
 Pages: `/` (home), `/menu`, `/checkout`, `/checkout/pay`, `/track-order`, `/privacy-policy`.
 
 ## Environment
