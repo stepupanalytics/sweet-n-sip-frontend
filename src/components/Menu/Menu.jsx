@@ -51,8 +51,6 @@ export default function Menu() {
       ),
     [categories, mealBuilder]
   );
-  const buildSections = sections.filter(isBuildCategory);
-  const boardSections = sections.filter(cat => !isBuildCategory(cat));
 
   const [activeHandle, setActiveHandle] = useState(null);
   const chipsRef = useRef(null);
@@ -76,31 +74,51 @@ export default function Menu() {
     };
   }, [hasChips]);
 
-  const scrollToSection = useCallback((handle, behavior = "smooth") => {
-    const el = document.getElementById(handle);
-    if (!el) return;
-    const offset = 96 + (chipsRef.current?.offsetHeight || 0) + 28;
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - offset, behavior });
-  }, []);
+  // How far down the screen a section starts when its chip is clicked
+  const getSectionOffset = useCallback(() => 96 + (chipsRef.current?.offsetHeight || 0) + 28, []);
 
-  // Highlight the chip of the section being read
+  const scrollToSection = useCallback(
+    (handle, behavior = "smooth") => {
+      const el = document.getElementById(handle);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - getSectionOffset();
+      window.scrollTo({ top, behavior });
+    },
+    [getSectionOffset]
+  );
+
+  // Highlight the chip of the section being read: the last one to have reached the chips. At the
+  // end of the page that is the last section, which may be too short to get there.
   useEffect(() => {
     if (!sections.length) return undefined;
-    const observer = new IntersectionObserver(
-      entries => {
-        const visible = entries
-          .filter(e => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveHandle(visible[0].target.id);
-      },
-      { rootMargin: "-140px 0px -55% 0px" }
-    );
-    sections.forEach(cat => {
-      const el = document.getElementById(cat.handle);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
-  }, [sections]);
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const line = getSectionOffset() + 24;
+      const atEnd =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      const reached = atEnd
+        ? sections
+        : sections.filter(cat => {
+            const el = document.getElementById(cat.handle);
+            return el && el.getBoundingClientRect().top <= line;
+          });
+      setActiveHandle((reached.at(-1) ?? sections[0]).handle);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    schedule();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [getSectionOffset, sections]);
 
   // Keep the active chip in view on phones
   useEffect(() => {
@@ -125,10 +143,8 @@ export default function Menu() {
   const statusBox =
     "mx-auto max-w-md rounded-[20px] bg-card p-6 text-center text-night shadow-[0_5px_0_var(--color-sns-cabin-dark)]";
 
-  // inline-block keeps WebKit from splitting a board across columns; the top
-  // padding leaves room for the ribbon, which would be clipped at a column top
   const renderBoard = cat => (
-    <div key={cat.handle} className="mb-6 inline-block w-full break-inside-avoid align-top">
+    <div key={cat.handle} className="mb-6">
       <section
         id={cat.handle}
         aria-labelledby={`${cat.handle}-title`}
@@ -164,7 +180,6 @@ export default function Menu() {
               <MenuItemCard
                 key={`${cat.id}:${item.id}`}
                 item={item}
-                dietTagLegend={dietTagLegend}
                 onAddToCart={handleAddToCart}
               />
             ))}
@@ -244,8 +259,7 @@ export default function Menu() {
             </div>
           ) : (
             <>
-              {buildSections.map(renderBoard)}
-              <div className="gap-8 md:columns-2">{boardSections.map(renderBoard)}</div>
+              {sections.map(renderBoard)}
               {(menuInfo?.dietary_note || menuInfo?.dietary_contact_note) && (
                 <p className="m-0 mt-2 max-w-[70ch] text-sm leading-relaxed text-white/85">
                   {[menuInfo.dietary_note, menuInfo.dietary_contact_note].filter(Boolean).join(" ")}

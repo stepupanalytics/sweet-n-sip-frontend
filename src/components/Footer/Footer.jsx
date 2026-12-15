@@ -54,11 +54,7 @@ export default function Footer() {
 
         <div className="mt-8 border-t border-night/12 pt-5 text-center text-xs text-night/80 sm:text-sm">
           <p className="m-0">
-            Website made with{" "}
-            <span className="text-red-600" aria-label="love">
-              ❤️
-            </span>{" "}
-            by{" "}
+            Website Design and Developed By{" "}
             <a
               href="https://stepupanalytics.com"
               target="_blank"

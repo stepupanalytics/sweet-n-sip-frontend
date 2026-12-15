@@ -334,21 +334,26 @@ export default function TrackOrderPage({ navigateToSection }) {
           </div>
         ) : showingDashboard ? (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[280px_1fr] xl:grid-cols-[300px_1fr] lg:gap-5 items-start">
-            <OrdersSidebar
-              orders={orders}
-              selectedOrder={selectedOrder}
-              onSelectOrder={handleSelectOrder}
-              onSearchAnother={handleOpenSearchForm}
-            />
-
-            <div className="min-w-0 space-y-4">
-              {selectedOrder && (
-                <>
-                  <OrderStatusTimeline order={selectedOrder} />
-                  <OrderDetailsSummary order={selectedOrder} />
-                </>
-              )}
+            {/* One column on a phone: the status, the list of orders, then the details */}
+            <div className="order-2 min-w-0 lg:order-none">
+              <OrdersSidebar
+                orders={orders}
+                selectedOrder={selectedOrder}
+                onSelectOrder={handleSelectOrder}
+                onSearchAnother={handleOpenSearchForm}
+              />
             </div>
+
+            {selectedOrder && (
+              <div className="contents lg:block lg:min-w-0 lg:space-y-4">
+                <div className="order-1 min-w-0">
+                  <OrderStatusTimeline order={selectedOrder} />
+                </div>
+                <div className="order-3 min-w-0">
+                  <OrderDetailsSummary order={selectedOrder} />
+                </div>
+              </div>
+            )}
           </div>
         ) : (
           <div className="mt-4 space-y-3">

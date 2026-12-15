@@ -62,8 +62,6 @@
   "dish": {
     "unavailable": "Niet beschikbaar",
     "nutrition": "Voeding",
-    "nutrition_facts": "Voedingswaarden",
-    "nutrition_unavailable": "Voedingsinformatie is niet beschikbaar voor dit gerecht.",
     "calories": "Calorieën",
     "protein": "Eiwit",
     "carbs": "Koolhydraten",
@@ -75,7 +73,6 @@
     "from_price": "vanaf",
     "dietary_and_allergens": "Allergenen & dieet",
     "tags_disclaimer": "Indicatief. Vraag het personeel bij een ernstige allergie.",
-    "per_100": "per 100 g",
     "extras_not_included": "Extra toppings en sauzen zijn niet meegeteld in de voedingswaarden.",
     "order_nutrition": "Voedingswaarden bestelling",
     "tags": {

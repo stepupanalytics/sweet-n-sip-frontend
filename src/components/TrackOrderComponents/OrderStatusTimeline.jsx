@@ -30,7 +30,7 @@ export default function OrderStatusTimeline({ order }) {
             <p className="m-0 mt-0.5 text-xs sm:text-sm text-stone-700">
               {t("trackOrder.cancelledDesc", {
                 defaultValue:
-                  "This order was cancelled. Please contact the shop with your order number if you have any questions.",
+                  "This order was cancelled. Your refund should reach your account within 5 to 10 business days of being issued. Please contact the shop with your order number if you have any questions.",
               })}
             </p>
           </div>

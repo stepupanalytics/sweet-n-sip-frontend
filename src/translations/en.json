@@ -62,8 +62,6 @@
   "dish": {
     "unavailable": "Unavailable",
     "nutrition": "Nutrition",
-    "nutrition_facts": "Nutrition & Values",
-    "nutrition_unavailable": "Nutrition details are not available for this dish.",
     "calories": "Calories",
     "protein": "Protein",
     "carbs": "Carbs",
@@ -75,7 +73,6 @@
     "from_price": "from",
     "dietary_and_allergens": "Allergens & dietary",
     "tags_disclaimer": "Indicative only. Ask staff if you have a severe allergy.",
-    "per_100": "per 100 g",
     "extras_not_included": "Add-ons and extra sauces are not included in nutrition.",
     "order_nutrition": "Order Nutrition",
     "tags": {
