@@ -9,6 +9,7 @@ import FooterSkeleton from "./components/Footer/FooterSkeleton";
 import PageLoader from "./components/Loader/PageLoader";
 import { CartProvider } from "./context/CartContext";
 import CartDrawer from "./components/Cart/CartDrawer";
+import PickupNotice from "./components/Notices/PickupNotice";
 
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const CheckoutPaymentPage = lazy(() => import("./pages/CheckoutPaymentPage"));
@@ -76,8 +77,10 @@ function App() {
   return (
     <CartProvider>
       {!isCheckout && <Navbar navigateToSection={navigateToSection} />}
-      {/* The navbar is fixed; inner pages need room under it */}
-      {!isCheckout && location.pathname !== "/" && <div aria-hidden="true" className="h-24" />}
+      {/* The navbar is fixed; pages need room under it */}
+      {!isCheckout && <div aria-hidden="true" className="h-24" />}
+      {/* The checkout pages show it under their own header */}
+      {!isCheckout && <PickupNotice />}
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/menu" element={<MenuPage />} />

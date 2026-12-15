@@ -1,6 +1,8 @@
+import { STORE_HOURS } from "../config/storeHours";
+
 /**
  * Turn an apiClient error into text a customer can act on.
- * Offline, rate-limit, stock, and not-configured errors get friendly copy; other errors fall back.
+ * Offline, closed, rate-limit, stock, and not-configured errors get friendly copy; other errors fall back.
  */
 export function apiErrorMessage(err, t, fallback) {
   if (err?.type === "api_not_configured") {
@@ -12,6 +14,12 @@ export function apiErrorMessage(err, t, fallback) {
     return t("api.offline", {
       defaultValue: "We couldn't reach the shop. Check your connection and try again.",
     });
+  }
+  if (err?.code === "shop_closed") {
+    return `${t("notices.closed_title")} ${t("notices.closed_body", {
+      open: STORE_HOURS.open,
+      close: STORE_HOURS.close,
+    })}`;
   }
   if (err?.code === "insufficient_inventory" || err?.data?.code === "insufficient_inventory") {
     return t("checkout.insufficientInventory", {

@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { LuArrowRight, LuClock3 } from "react-icons/lu";
-import { getOpenStatus } from "../../utils/storeHours";
+import { useStoreStatus } from "../../hooks/useStoreStatus";
 
 const TICKER_ITEMS = [
   "Warm Cookie Dough",
@@ -16,17 +15,12 @@ const TICKER_ITEMS = [
 
 export default function Hero() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState(() => getOpenStatus());
-
-  useEffect(() => {
-    const id = setInterval(() => setStatus(getOpenStatus()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+  const status = useStoreStatus();
 
   return (
     <section
       id="home"
-      className="on-dark relative isolate overflow-hidden bg-cabin-dark pt-24 text-white"
+      className="on-dark relative isolate overflow-hidden bg-cabin-dark text-white"
     >
       {/* Main Hero Stage */}
       <div className="wrap grid items-center gap-6 py-6 sm:py-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:py-8">

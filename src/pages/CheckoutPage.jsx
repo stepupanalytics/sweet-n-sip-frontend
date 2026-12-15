@@ -20,6 +20,9 @@ import { formatMoney } from "../utils/slotHelper";
 import CheckoutFormCard from "../components/CheckoutPageComponents/CheckoutFormCard";
 import CheckoutOrderSummary from "../components/CheckoutPageComponents/CheckoutOrderSummary";
 import CheckoutEmptyCart from "../components/CheckoutPageComponents/CheckoutEmptyCart";
+import ClosedNotice from "../components/Notices/ClosedNotice";
+import PickupNotice from "../components/Notices/PickupNotice";
+import { useStoreStatus } from "../hooks/useStoreStatus";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 const PHONE_CHARACTERS = /^[\d\s()+-]+$/;
@@ -27,6 +30,7 @@ const PHONE_CHARACTERS = /^[\d\s()+-]+$/;
 export default function CheckoutPage({ navigateToSection }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { isOpen: isStoreOpen } = useStoreStatus();
   const {
     cart,
     subtotal,
@@ -137,6 +141,7 @@ export default function CheckoutPage({ navigateToSection }) {
 
   const handleSubmit = async e => {
     if (e && e.preventDefault) e.preventDefault();
+    if (!isStoreOpen) return;
 
     setTouched({
       name: true,
@@ -308,6 +313,9 @@ export default function CheckoutPage({ navigateToSection }) {
           </div>
         </header>
 
+        <PickupNotice className="mb-5 rounded-2xl sm:mb-6" />
+        {!isStoreOpen && <ClosedNotice className="mb-5 sm:mb-6" />}
+
         {/* Global Server / Validation Alert */}
         {apiError && (
           <div
@@ -339,7 +347,7 @@ export default function CheckoutPage({ navigateToSection }) {
               <button
                 id="checkout-submit-btn-mobile"
                 type="submit"
-                disabled={isSubmitting || hasUnavailableItems}
+                disabled={isSubmitting || hasUnavailableItems || !isStoreOpen}
                 className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
               >
                 {isSubmitting ? (
@@ -384,6 +392,7 @@ export default function CheckoutPage({ navigateToSection }) {
             formData={{ ...formData, fulfillment_type: "pickup" }}
             isScheduled={false}
             isSubmitting={isSubmitting}
+            isStoreOpen={isStoreOpen}
             openCart={openCart}
             handleSubmit={handleSubmit}
             unavailableLineKeys={unavailableLineKeys}
