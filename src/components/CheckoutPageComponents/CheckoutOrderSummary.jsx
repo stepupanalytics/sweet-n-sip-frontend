@@ -22,6 +22,7 @@ export default function CheckoutOrderSummary({
   formData,
   isScheduled,
   isSubmitting,
+  isStoreOpen,
   openCart,
   handleSubmit,
   unavailableLineKeys = [],
@@ -166,7 +167,7 @@ export default function CheckoutOrderSummary({
             id="checkout-submit-btn"
             type="button"
             onClick={handleSubmit}
-            disabled={isSubmitting || hasUnavailableItems}
+            disabled={isSubmitting || hasUnavailableItems || !isStoreOpen}
             className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-5 py-3.5 text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
           >
             {isSubmitting ? (

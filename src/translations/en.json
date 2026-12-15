@@ -268,6 +268,12 @@
       "feed_cta": "Follow @{{handle}}"
     }
   },
+  "notices": {
+    "pickup_title": "Not parked outside?",
+    "pickup_body": "If you order from home or anywhere else, you must come and collect your order yourself. We don't deliver.",
+    "closed_title": "We're closed right now.",
+    "closed_body": "You can order from {{open}} to {{close}}, London time, every day."
+  },
   "api": {
     "not_configured": "Online ordering is being set up. Order at the window on Western Avenue for now.",
     "offline": "We couldn't reach the shop. Check your connection and try again."

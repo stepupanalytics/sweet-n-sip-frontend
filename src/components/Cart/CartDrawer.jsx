@@ -18,6 +18,8 @@ import { sumNutrition } from "../../utils/nutrition";
 import { getCartLineKey, hasBuildExtras } from "../../utils/cartLine";
 import LineSelections from "./LineSelections";
 import NutritionSummary from "../Nutrition/NutritionSummary";
+import ClosedNotice from "../Notices/ClosedNotice";
+import { useStoreStatus } from "../../hooks/useStoreStatus";
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
@@ -111,6 +113,7 @@ export default function CartDrawer() {
   } = useCart();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { isOpen: isStoreOpen } = useStoreStatus();
   const overlayRef = useRef(null);
 
   // Close on Escape
@@ -319,13 +322,15 @@ export default function CartDrawer() {
               </p>
             )}
 
+            {!isStoreOpen && <ClosedNotice />}
+
             {/* Checkout CTA */}
             <button
               id="cart-checkout-btn"
               type="button"
-              disabled={hasUnavailableItems}
+              disabled={hasUnavailableItems || !isStoreOpen}
               onClick={() => {
-                if (hasUnavailableItems) return;
+                if (hasUnavailableItems || !isStoreOpen) return;
                 closeCart();
                 navigate("/checkout");
               }}

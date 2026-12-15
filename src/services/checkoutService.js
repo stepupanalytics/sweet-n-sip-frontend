@@ -125,7 +125,12 @@ export async function getCart(cartId) {
  * @returns {Promise<{ type: "order", order: any } | { type: "cart", cart: any, error?: { message?: string, name?: string, type?: string } }>}
  */
 export async function completeCart(cartId) {
-  return apiClient.post(`/store/carts/${encodeURIComponent(cartId)}/complete`, {});
+  return apiClient.post(
+    `/store/carts/${encodeURIComponent(cartId)}/complete`,
+    {},
+    // The customer has usually paid by now, so give the server time to create the order.
+    { timeoutMs: 60000 }
+  );
 }
 
 export default {

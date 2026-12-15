@@ -23,10 +23,17 @@ import { formatMoney } from "../utils/slotHelper";
 import PaymentHeader from "../components/CheckoutPaymentPageComponents/PaymentHeader";
 import PaymentDetailsCard from "../components/CheckoutPaymentPageComponents/PaymentDetailsCard";
 import PageLoader from "../components/Loader/PageLoader";
+import PickupNotice from "../components/Notices/PickupNotice";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
 
 const STRIPE_PUBLISHABLE_KEY = (import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY || "").trim();
 const stripePromise = STRIPE_PUBLISHABLE_KEY ? loadStripe(STRIPE_PUBLISHABLE_KEY) : null;
+
+// Without a default, Stripe picks the country from the visitor's IP address.
+const PAYMENT_ELEMENT_OPTIONS = {
+  layout: "tabs",
+  defaultValues: { billingDetails: { address: { country: "GB" } } },
+};
 
 function formatCountdown(remainingMs) {
   const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
@@ -40,10 +47,13 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
   const stripe = useStripe();
   const elements = useElements();
   const [submitting, setSubmitting] = useState(false);
+  const [formReady, setFormReady] = useState(false);
+  const [formLoadFailed, setFormLoadFailed] = useState(false);
+  const canPay = Boolean(stripe && elements && formReady && !formLoadFailed && !submitting && !isExpired);
 
   const handlePaySubmit = async e => {
     e.preventDefault();
-    if (!stripe || !elements || submitting || isExpired) return;
+    if (!canPay) return;
 
     setSubmitting(true);
     onError(null);
@@ -84,13 +94,30 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
   return (
     <form onSubmit={handlePaySubmit} className="mt-5 space-y-4">
       <div className="rounded-2xl border border-(--color-highlight)/15 bg-white p-3.5 sm:p-4">
-        <PaymentElement options={{ layout: "tabs" }} />
+        <PaymentElement
+          options={PAYMENT_ELEMENT_OPTIONS}
+          onReady={() => setFormReady(true)}
+          onLoadError={({ error }) => {
+            console.error("Stripe card form failed to load:", error);
+            setFormLoadFailed(true);
+          }}
+        />
       </div>
+
+      {formLoadFailed && (
+        // Stripe also refuses to load the form for a payment that has already succeeded.
+        <p role="alert" className="m-0 text-xs leading-relaxed text-red-800 sm:text-sm">
+          {t("paymentStep.formLoadFailed", {
+            defaultValue:
+              "The card form couldn't load. If you've already paid, don't pay again: check Track Order first. Otherwise, go back to checkout and try again.",
+          })}
+        </p>
+      )}
 
       <button
         id="checkout-pay-submit-btn"
         type="submit"
-        disabled={!stripe || !elements || submitting || isExpired}
+        disabled={!canPay}
         className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-(--color-highlight) px-6 py-3.5 text-sm sm:text-base font-bold text-(--color-background) shadow-[0_10px_24px_rgba(20,26,68,0.22)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(20,26,68,0.3)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 disabled:shadow-none disabled:hover:translate-y-0"
       >
         {submitting ? (
@@ -371,6 +398,8 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
             <span>{t("paymentStep.backToCheckout", { defaultValue: "Edit Details" })}</span>
           </button>
         </header>
+
+        <PickupNotice className="mb-5 rounded-2xl sm:mb-6" />
 
         {/* Global API / Card Error Alert */}
         {apiError && stateType !== "error" && (
