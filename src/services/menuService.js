@@ -13,6 +13,7 @@ import apiClient from "./apiClient.js";
  * @property {string|null} sku
  * @property {string} title - The choice's name, e.g. "Banana"
  * @property {Record<string, string>} options - e.g. { Flavour: "Banana" }; {} for a one-SKU item
+ * @property {string|null} description - What this choice is like; when null, show the item's
  * @property {number} price - Pounds, VAT included: 8.45 is £8.45. Never divide by 100.
  * @property {string} currency_code - "gbp"
  * @property {StockStatus} stock_status
@@ -27,7 +28,8 @@ import apiClient from "./apiClient.js";
  * @property {string} product_id - Same as id
  * @property {string} handle
  * @property {string} name - The item's title
- * @property {string|null} description
+ * @property {string|null} subtitle - A short label, e.g. "Dubai Kunafa"
+ * @property {string|null} description - A sentence or two
  * @property {string|null} image - The photo URL, or null
  * @property {string|null} portion - e.g. "Portion of 12", ready to show
  * @property {StockStatus} stock_status - For the whole item; don't work it out from the SKUs
@@ -55,6 +57,7 @@ function toSku(sku) {
     sku: sku.sku ?? null,
     title: sku.title,
     options: sku.options ?? {},
+    description: sku.description ?? null,
     price: Number(sku.price?.amount),
     currency_code: sku.price?.currency_code ?? "gbp",
     stock_status: sku.stock_status,
@@ -71,6 +74,7 @@ function toItem(item, category) {
     product_id: item.id,
     handle: item.handle,
     name: item.title,
+    subtitle: item.subtitle ?? null,
     description: item.description ?? null,
     image: item.thumbnail ?? null,
     portion: item.portion ?? null,

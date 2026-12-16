@@ -6,9 +6,9 @@ import { formatPrice } from "../../utils/currency";
 import MenuItemImage from "./MenuItemImage";
 
 /**
- * One menu item as a row: photo, name, short description, price and an add button.
- * An item with several SKUs (a milkshake's flavours) shows a picker, and the add button adds the
- * chosen SKU. Stock labels come from the API ready to show.
+ * One menu item as a row: photo, name, short label, description, price and an add button.
+ * An item with several SKUs (a milkshake's flavours) shows a picker: the description follows the
+ * chosen SKU, and the add button adds it. Stock labels come from the API ready to show.
  * @param {{
  *   item: import("../../services/menuService").MenuItem,
  *   onAddToCart?: (item: object, sku: object) => { ok: boolean, conflict?: object },
@@ -50,6 +50,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
 
   const displayName = hasChoices && chosen ? `${item.name} (${chosen.title})` : item.name;
   const price = chosen?.price ?? item.price;
+  const description = chosen?.description ?? item.description;
 
   return (
     <article
@@ -76,13 +77,16 @@ export default function MenuItemCard({ item, onAddToCart }) {
           <span aria-hidden="true" className="leader" />
           <span className="shrink-0 text-base font-black tabular-nums text-cabin">{formatPrice(price)}</span>
         </span>
+        {item.subtitle && (
+          <span className="mt-0.5 block text-sm font-bold leading-snug text-cabin-dark">{item.subtitle}</span>
+        )}
         {item.portion && (
           <span className="mt-0.5 block text-xs font-bold uppercase tracking-wide text-cabin-dark">
             {item.portion}
           </span>
         )}
-        {item.description && (
-          <span className="mt-0.5 block text-sm leading-snug text-muted">{item.description}</span>
+        {description && (
+          <span className="mt-0.5 block text-sm leading-snug text-muted">{description}</span>
         )}
 
         {item.stock_label && (
