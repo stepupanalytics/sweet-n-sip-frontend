@@ -6,6 +6,7 @@ Built with React 19, Vite 7, Tailwind v4, react-router 7, i18next and Stripe. It
 
 ## Getting started
 
+
 ```sh
 npm install
 cp .env.example .env.local   # then fill it in, see below
