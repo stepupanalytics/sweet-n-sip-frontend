@@ -28,3 +28,6 @@ dist-ssr
 
 # design checker working files
 .taste-skill/
+
+.agents/skills
+.claude/skills
