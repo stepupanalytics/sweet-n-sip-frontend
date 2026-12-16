@@ -6,7 +6,7 @@ import { useCart } from "../../context/CartContext";
 import { formatCategoryName, isBuildCategory } from "../../utils/mealBuilder";
 import MenuItemCard from "./MenuItemCard";
 import MealBuilder from "./MealBuilder";
-import MenuSkeleton from "./MenuSkeleton";
+import MenuSkeleton, { MenuChipsSkeleton } from "./MenuSkeleton";
 
 export default function Menu() {
   const { t } = useTranslation();
@@ -202,6 +202,7 @@ export default function Menu() {
         </div>
       </section>
 
+      {loading && <MenuChipsSkeleton />}
       {hasChips && (
         <div
           ref={chipsRef}
