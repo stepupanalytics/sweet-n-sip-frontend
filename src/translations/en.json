@@ -272,10 +272,10 @@
     "closed_body": "You can order from {{open}} to {{close}}, London time, every day."
   },
   "cookie_banner": {
-    "title": "Cookies?",
-    "body": "We'd like to use Google Analytics and Microsoft Clarity to see how the site is used and improve it. They only run if you accept.",
+    "title": "Cookies",
+    "body": "This site uses cookies to enhance user experience.",
     "accept": "Accept",
-    "decline": "Decline",
+    "decline": "Close without accepting",
     "settings": "Cookie settings"
   },
   "api": {

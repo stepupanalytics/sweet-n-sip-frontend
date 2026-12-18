@@ -272,10 +272,10 @@
     "closed_body": "Je kunt elke dag bestellen van {{open}} tot {{close}}, Londense tijd."
   },
   "cookie_banner": {
-    "title": "Cookies?",
-    "body": "We willen Google Analytics en Microsoft Clarity gebruiken om te zien hoe de site wordt gebruikt en die te verbeteren. Ze werken alleen als je accepteert.",
+    "title": "Cookies",
+    "body": "Deze site gebruikt cookies om de gebruikerservaring te verbeteren.",
     "accept": "Accepteren",
-    "decline": "Weigeren",
+    "decline": "Sluiten zonder te accepteren",
     "settings": "Cookie-instellingen"
   },
   "api": {
