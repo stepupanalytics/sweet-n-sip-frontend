@@ -273,9 +273,9 @@
   },
   "cookie_banner": {
     "title": "Cookies",
-    "body": "This site uses cookies to enhance user experience.",
+    "body": "We use cookies to see how our site is used and make it better.",
     "accept": "Accept",
-    "decline": "Close without accepting",
+    "decline": "No thanks",
     "settings": "Cookie settings"
   },
   "api": {
