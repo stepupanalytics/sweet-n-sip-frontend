@@ -10,6 +10,7 @@ import {
 } from "react";
 import { calculateCartSubtotal } from "../utils/slotHelper";
 import { getCartLineKey } from "../utils/cartLine";
+import { trackAddToCart } from "../utils/analytics";
 import {
   getExtraConflict,
   isAvailable,
@@ -257,6 +258,7 @@ export function CartProvider({ children }) {
       type: "ADD_ITEM",
       item: lineItem,
     });
+    trackAddToCart(lineItem);
     return { ok: true };
   }, []);
 

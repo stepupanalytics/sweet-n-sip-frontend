@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Instagram_Url, Restaurant_Address } from "../../utils/constants";
 
-export default function Footer() {
+export default function Footer({ onOpenCookieSettings }) {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
 
@@ -49,6 +49,13 @@ export default function Footer() {
             <Link to="/privacy-policy" className="transition-colors hover:text-cabin">
               {t("nav.privacy")}
             </Link>
+            <button
+              type="button"
+              onClick={onOpenCookieSettings}
+              className="cursor-pointer font-bold transition-colors hover:text-cabin"
+            >
+              {t("cookie_banner.settings")}
+            </button>
           </nav>
         </div>
 

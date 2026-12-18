@@ -20,6 +20,7 @@ import {
   saveLookupEmail,
 } from "../services/checkoutService";
 import { formatMoney } from "../utils/slotHelper";
+import { trackPurchase } from "../utils/analytics";
 import PaymentHeader from "../components/CheckoutPaymentPageComponents/PaymentHeader";
 import PaymentDetailsCard from "../components/CheckoutPaymentPageComponents/PaymentDetailsCard";
 import PageLoader from "../components/Loader/PageLoader";
@@ -225,6 +226,11 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
         if (response?.type === "order" && response?.order?.id) {
           const email = response.order.email || fallbackEmail;
           if (email) saveLookupEmail(email);
+          trackPurchase({
+            cartId,
+            value: response.order.total ?? savedSession?.subtotal,
+            items: savedSession?.items || response.order.items,
+          });
           clearCart();
           clearActiveCheckout();
 
@@ -253,6 +259,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
     if (paymentSucceeded) {
       // Customer has paid: never show the card form again; let order lookup confirm via webhook.
       if (fallbackEmail) saveLookupEmail(fallbackEmail);
+      trackPurchase({ cartId, value: savedSession?.subtotal, items: savedSession?.items });
       clearCart();
       clearActiveCheckout();
       navigate("/track-order", {
@@ -264,7 +271,7 @@ export default function CheckoutPaymentPage({ navigateToSection }) {
 
     setApiError(apiErrorMessage(lastError, t, "Could not complete your order. Please try again."));
     setSubmitting(false);
-  }, [cartId, clearCart, fallbackEmail, navigate, t]);
+  }, [cartId, clearCart, fallbackEmail, navigate, savedSession, t]);
 
   useEffect(() => {
     if (!cartId) {

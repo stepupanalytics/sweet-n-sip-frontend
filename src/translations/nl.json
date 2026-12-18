@@ -47,7 +47,7 @@
       },
       "cookies": {
         "title": "8. Cookies",
-        "body": "Noodzakelijke cookies kunnen worden gebruikt om de website veilig en functioneel te houden. Optionele analyses of vergelijkbare technologieen mogen alleen worden gebruikt waar dat wettelijk is toegestaan en, waar nodig, op basis van jouw toestemming. Je kunt cookies ook beheren via de instellingen van je browser."
+        "body": "We gebruiken browseropslag die nodig is om de website te laten werken, bijvoorbeeld om je winkelwagen te onthouden. Met jouw toestemming gebruiken we ook Google Analytics en Microsoft Clarity om te begrijpen hoe de website wordt gebruikt. Ze werken niet tenzij je accepteert. Je kunt je keuze altijd wijzigen via de link Cookie-instellingen onderaan de pagina."
       },
       "security": {
         "title": "9. Beveiliging",
@@ -270,6 +270,13 @@
     "pickup_body": "Bestel je vanaf huis of ergens anders, dan moet je je bestelling zelf komen ophalen. We bezorgen niet.",
     "closed_title": "We zijn nu gesloten.",
     "closed_body": "Je kunt elke dag bestellen van {{open}} tot {{close}}, Londense tijd."
+  },
+  "cookie_banner": {
+    "title": "Cookies?",
+    "body": "We willen Google Analytics en Microsoft Clarity gebruiken om te zien hoe de site wordt gebruikt en die te verbeteren. Ze werken alleen als je accepteert.",
+    "accept": "Accepteren",
+    "decline": "Weigeren",
+    "settings": "Cookie-instellingen"
   },
   "api": {
     "not_configured": "Online bestellen wordt nog ingericht. Bestel voorlopig aan het loket op Western Avenue.",

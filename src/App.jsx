@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Route, Routes, useLocation, useNavigate } from "react-router-dom";
 
 import Navbar from "./components/Navabar/Navbar";
@@ -10,6 +10,8 @@ import PageLoader from "./components/Loader/PageLoader";
 import { CartProvider } from "./context/CartContext";
 import CartDrawer from "./components/Cart/CartDrawer";
 import PickupNotice from "./components/Notices/PickupNotice";
+import CookieBanner from "./components/CookieBanner/CookieBanner";
+import { getCookieConsent, saveCookieConsent } from "./utils/cookieConsent";
 
 const CheckoutPage = lazy(() => import("./pages/CheckoutPage"));
 const CheckoutPaymentPage = lazy(() => import("./pages/CheckoutPaymentPage"));
@@ -19,6 +21,13 @@ const Footer = lazy(() => import("./components/Footer/Footer"));
 function App() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [showCookieBanner, setShowCookieBanner] = useState(() => getCookieConsent() === null);
+
+  const chooseCookies = choice => {
+    setShowCookieBanner(false);
+    saveCookieConsent(choice);
+  };
+
   const goToSection = useCallback((id, behavior = "smooth") => {
     const element = document.getElementById(id);
     if (!element) return false;
@@ -112,10 +121,14 @@ function App() {
       </Routes>
       {!isCheckout && (
         <Suspense fallback={<FooterSkeleton />}>
-          <Footer navigateToSection={navigateToSection} />
+          <Footer
+            navigateToSection={navigateToSection}
+            onOpenCookieSettings={() => setShowCookieBanner(true)}
+          />
         </Suspense>
       )}
       <CartDrawer />
+      {showCookieBanner && <CookieBanner onChoose={chooseCookies} />}
     </CartProvider>
   );
 }
