@@ -269,7 +269,9 @@
     "pickup_title": "Not parked outside?",
     "pickup_body": "If you order from home or anywhere else, you must come and collect your order yourself. We don't deliver.",
     "closed_title": "We're closed right now.",
-    "closed_body": "You can order from {{open}} to {{close}}, London time, every day."
+    "closed_body": "You can order from {{open}} to {{close}}, London time, every day.",
+    "paused_title": "We're not taking online orders right now.",
+    "paused_body": "Online ordering is temporarily paused. Please check back shortly or order at the window."
   },
   "cookie_banner": {
     "title": "Cookies",

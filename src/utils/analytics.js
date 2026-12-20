@@ -15,7 +15,6 @@ function track(eventName, params) {
     window.gtag?.("event", eventName, {
       ...params,
       currency: Currency_Code,
-      // No query string: on the payment page it can hold Stripe's client secret
       page_location: window.location.origin + window.location.pathname,
     });
   } catch {

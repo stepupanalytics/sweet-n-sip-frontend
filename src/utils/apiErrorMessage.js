@@ -15,10 +15,18 @@ export function apiErrorMessage(err, t, fallback) {
       defaultValue: "We couldn't reach the shop. Check your connection and try again.",
     });
   }
-  if (err?.code === "shop_closed") {
+  if (err?.code === "shop_closed" || err?.data?.code === "shop_closed") {
     return `${t("notices.closed_title")} ${t("notices.closed_body", {
       open: STORE_HOURS.open,
       close: STORE_HOURS.close,
+    })}`;
+  }
+  if (err?.code === "orders_paused" || err?.data?.code === "orders_paused") {
+    return `${t("notices.paused_title", {
+      defaultValue: "We're not taking online orders right now.",
+    })} ${t("notices.paused_body", {
+      defaultValue:
+        "Online ordering is temporarily paused. Please check back shortly or order at the window.",
     })}`;
   }
   if (err?.code === "insufficient_inventory" || err?.data?.code === "insufficient_inventory") {

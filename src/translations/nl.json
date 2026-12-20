@@ -269,7 +269,9 @@
     "pickup_title": "Niet bij ons geparkeerd?",
     "pickup_body": "Bestel je vanaf huis of ergens anders, dan moet je je bestelling zelf komen ophalen. We bezorgen niet.",
     "closed_title": "We zijn nu gesloten.",
-    "closed_body": "Je kunt elke dag bestellen van {{open}} tot {{close}}, Londense tijd."
+    "closed_body": "Je kunt elke dag bestellen van {{open}} tot {{close}}, Londense tijd.",
+    "paused_title": "We nemen momenteel geen online bestellingen aan.",
+    "paused_body": "Online bestellen is tijdelijk gepauzeerd. Probeer het later opnieuw of bestel aan het loket."
   },
   "cookie_banner": {
     "title": "Cookies",

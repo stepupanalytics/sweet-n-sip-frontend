@@ -30,7 +30,7 @@ const PHONE_CHARACTERS = /^[\d\s()+-]+$/;
 export default function CheckoutPage({ navigateToSection }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isOpen: isStoreOpen } = useStoreStatus();
+  const { isOpen: isStoreOpen, closedReason } = useStoreStatus();
   const {
     cart,
     subtotal,
@@ -314,7 +314,9 @@ export default function CheckoutPage({ navigateToSection }) {
         </header>
 
         <PickupNotice className="mb-5 rounded-2xl sm:mb-6" />
-        {!isStoreOpen && <ClosedNotice className="mb-5 sm:mb-6" />}
+        {!isStoreOpen && (
+          <ClosedNotice reason={closedReason ?? "closed"} className="mb-5 sm:mb-6" />
+        )}
 
         {/* Global Server / Validation Alert */}
         {apiError && (

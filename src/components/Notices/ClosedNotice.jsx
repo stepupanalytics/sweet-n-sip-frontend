@@ -2,9 +2,10 @@ import { useTranslation } from "react-i18next";
 import { LuClock3 } from "react-icons/lu";
 import { STORE_HOURS } from "../../config/storeHours";
 
-/** Says that ordering is closed, and when it opens. */
-export default function ClosedNotice({ className = "" }) {
+/** Says that ordering is closed (outside hours) or paused by staff. */
+export default function ClosedNotice({ reason = "closed", className = "" }) {
   const { t } = useTranslation();
+  const isPaused = reason === "paused";
 
   return (
     <div
@@ -13,8 +14,24 @@ export default function ClosedNotice({ className = "" }) {
     >
       <LuClock3 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p className="m-0">
-        <strong className="font-bold">{t("notices.closed_title")}</strong>{" "}
-        {t("notices.closed_body", { open: STORE_HOURS.open, close: STORE_HOURS.close })}
+        {isPaused ? (
+          <>
+            <strong className="font-bold">
+              {t("notices.paused_title", {
+                defaultValue: "We're not taking online orders right now.",
+              })}
+            </strong>{" "}
+            {t("notices.paused_body", {
+              defaultValue:
+                "Online ordering is temporarily paused. Please check back shortly or order at the window.",
+            })}
+          </>
+        ) : (
+          <>
+            <strong className="font-bold">{t("notices.closed_title")}</strong>{" "}
+            {t("notices.closed_body", { open: STORE_HOURS.open, close: STORE_HOURS.close })}
+          </>
+        )}
       </p>
     </div>
   );

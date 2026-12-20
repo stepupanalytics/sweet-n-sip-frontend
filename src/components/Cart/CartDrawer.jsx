@@ -113,7 +113,7 @@ export default function CartDrawer() {
   } = useCart();
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { isOpen: isStoreOpen } = useStoreStatus();
+  const { isOpen: isStoreOpen, closedReason } = useStoreStatus();
   const overlayRef = useRef(null);
 
   // Close on Escape
@@ -322,7 +322,7 @@ export default function CartDrawer() {
               </p>
             )}
 
-            {!isStoreOpen && <ClosedNotice />}
+            {!isStoreOpen && <ClosedNotice reason={closedReason ?? "closed"} />}
 
             {/* Checkout CTA */}
             <button

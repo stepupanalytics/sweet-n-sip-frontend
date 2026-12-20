@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { apiClient, isApiConfigured } from "../services/apiClient";
 import { getOpenStatus } from "../utils/storeHours";
 
 const REFRESH_MS = 30_000;
@@ -8,11 +9,43 @@ const IS_LOCAL = (import.meta.env.VITE_APP_ENV || "").trim() === "local";
 /** Whether the shop takes orders, kept up to date while the page stays open. */
 export function useStoreStatus() {
   const [status, setStatus] = useState(() => getOpenStatus());
+  const [acceptingOrders, setAcceptingOrders] = useState(true);
 
   useEffect(() => {
-    const id = setInterval(() => setStatus(getOpenStatus()), REFRESH_MS);
-    return () => clearInterval(id);
+    let active = true;
+
+    async function refresh() {
+      setStatus(getOpenStatus());
+      if (!isApiConfigured) return;
+      try {
+        const res = await apiClient.get("/store/status");
+        if (active && typeof res?.accepting_orders === "boolean") {
+          setAcceptingOrders(res.accepting_orders);
+        }
+      } catch {
+        // Keep the last known toggle state if the status check fails; checkout still enforces it.
+      }
+    }
+
+    refresh();
+    const id = setInterval(refresh, REFRESH_MS);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      clearInterval(id);
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
 
-  return IS_LOCAL ? { ...status, isOpen: true } : status;
+  const isHoursOpen = IS_LOCAL ? true : status.isOpen;
+  const isOpen = isHoursOpen && acceptingOrders;
+  const closedReason = !isHoursOpen ? "closed" : !acceptingOrders ? "paused" : null;
+
+  return {
+    ...status,
+    isHoursOpen,
+    isAcceptingOrders: acceptingOrders,
+    isOpen,
+    closedReason,
+  };
 }
