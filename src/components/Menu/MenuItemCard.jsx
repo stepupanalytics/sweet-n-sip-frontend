@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuCheck, LuCircleAlert, LuPlus } from "react-icons/lu";
 import { formatExtraConflict } from "../../utils/mealBuilder";
 import { formatPrice } from "../../utils/currency";
@@ -125,7 +125,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
                   <span>{sku.title}</span>
                   {sku.stock_label && (
                     <span className={`font-semibold no-underline ${selected ? "text-white/85" : "text-muted"}`}>
-                      · {sku.stock_label}
+                      Â· {sku.stock_label}
                     </span>
                   )}
                 </button>

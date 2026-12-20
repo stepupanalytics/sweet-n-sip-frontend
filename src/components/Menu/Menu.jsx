@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { useMenu } from "../../hooks/useMenu";
 import { useCart } from "../../context/CartContext";
 import { formatCategoryName, isBuildCategory } from "../../utils/mealBuilder";
@@ -154,11 +154,11 @@ export default function Menu() {
           id={`${cat.handle}-title`}
           className="sign-type m-0 mb-3 text-balance rounded-full border-[3px] border-card bg-cabin px-4 py-2.5 text-center text-[1.5rem] text-white"
         >
-          <span aria-hidden="true">★ </span>
+          <span aria-hidden="true">â˜… </span>
           {isBuildCategory(cat) && mealBuilder?.name
             ? mealBuilder.name
             : formatCategoryName(cat.name)}
-          <span aria-hidden="true"> ★</span>
+          <span aria-hidden="true"> â˜…</span>
         </h2>
         {cat.description && (
           <p className="m-0 mb-1 text-center text-sm font-semibold leading-snug text-muted">

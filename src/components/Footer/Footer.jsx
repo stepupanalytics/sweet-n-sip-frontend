@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { Instagram_Url, Restaurant_Address } from "../../utils/constants";
 
 export default function Footer({ onOpenCookieSettings }) {
@@ -70,7 +70,7 @@ export default function Footer({ onOpenCookieSettings }) {
             >
               StepUp Analytics
             </a>{" "}
-            © {year}, all rights reserved
+            Â© {year}, all rights reserved
           </p>
         </div>
       </div>

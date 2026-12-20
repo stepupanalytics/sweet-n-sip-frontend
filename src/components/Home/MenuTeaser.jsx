@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { getStoreMenu } from "../../services/menuService";
 import { formatPrice } from "../../utils/currency";
 
@@ -25,7 +25,7 @@ function cheapestByCategory(menu) {
 
 export default function MenuTeaser() {
   const { t } = useTranslation();
-  // "From £x" lines appear once the menu has loaded; without it the tiles show no price
+  // "From Â£x" lines appear once the menu has loaded; without it the tiles show no price
   const [fromPrices, setFromPrices] = useState({});
 
   useEffect(() => {

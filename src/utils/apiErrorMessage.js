@@ -25,8 +25,7 @@ export function apiErrorMessage(err, t, fallback) {
     return `${t("notices.paused_title", {
       defaultValue: "We're not taking online orders right now.",
     })} ${t("notices.paused_body", {
-      defaultValue:
-        "Online ordering is temporarily paused. Please check back shortly or order at the window.",
+      defaultValue: "Online ordering is temporarily paused. Please check back shortly.",
     })}`;
   }
   if (err?.code === "insufficient_inventory" || err?.data?.code === "insufficient_inventory") {

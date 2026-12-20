@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 
 const BUTTON_CLASS =
   "min-h-11 flex-1 cursor-pointer whitespace-nowrap rounded-full bg-cabin px-5 text-sm font-bold text-milk transition-colors hover:bg-cabin-dark sm:flex-none";

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuArrowRight, LuClock3 } from "react-icons/lu";
 import { useStoreStatus } from "../../hooks/useStoreStatus";
 
@@ -9,8 +9,8 @@ const TICKER_ITEMS = [
   "Thick Milkshakes",
   "Soft Serve Cups",
   "Karak Chai & Hot Choc",
-  "Open Daily 5PM – 2AM",
-  "Park Royal · W3 0TE",
+  "Open Daily 5PM â€“ 2AM",
+  "Park Royal Â· W3 0TE",
 ];
 
 export default function Hero() {
@@ -94,7 +94,7 @@ export default function Hero() {
             >
               <span>{item}</span>
               <span aria-hidden="true" className="text-cabin">
-                ★
+                â˜…
               </span>
             </span>
           ))}

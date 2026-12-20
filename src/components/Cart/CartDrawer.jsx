@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import {
   LuShoppingCart,
   LuX,
@@ -21,7 +21,7 @@ import NutritionSummary from "../Nutrition/NutritionSummary";
 import ClosedNotice from "../Notices/ClosedNotice";
 import { useStoreStatus } from "../../hooks/useStoreStatus";
 
-// ── Quantity stepper ───────────────────────────────────────────────────────
+// â”€â”€ Quantity stepper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function QuantityStepper({ item, isUnavailable = false }) {
   const { updateQuantity, removeFromCart } = useCart();
@@ -69,7 +69,7 @@ function QuantityStepper({ item, isUnavailable = false }) {
   );
 }
 
-// ── Floating cart button ───────────────────────────────────────────────────
+// â”€â”€ Floating cart button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 function FloatingCartBtn() {
   const { itemCount, subtotal, openCart, isOpen } = useCart();
@@ -99,7 +99,7 @@ function FloatingCartBtn() {
   );
 }
 
-// ── Main Drawer ────────────────────────────────────────────────────────────
+// â”€â”€ Main Drawer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export default function CartDrawer() {
   const {
@@ -147,7 +147,7 @@ export default function CartDrawer() {
 
   return (
     <>
-      {/* Floating cart button — fixed bottom-right */}
+      {/* Floating cart button â€” fixed bottom-right */}
       <FloatingCartBtn />
 
       {/* Overlay */}
@@ -224,7 +224,7 @@ export default function CartDrawer() {
           </div>
         )}
 
-        {/* Body — item list or empty state */}
+        {/* Body â€” item list or empty state */}
         <div data-lenis-prevent className="flex-1 overflow-y-auto">
           {items.length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center gap-3 px-6 py-10 text-center">
@@ -282,7 +282,7 @@ export default function CartDrawer() {
           )}
         </div>
 
-        {/* Footer — only shown when there are items */}
+        {/* Footer â€” only shown when there are items */}
         {items.length > 0 && (
           <div className="flex shrink-0 flex-col gap-3 border-t border-(--color-highlight)/10 bg-(--color-component-background) px-5 py-4">
             {/* Total Nutrition Summary in Cart Drawer */}

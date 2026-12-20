@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import {
   LuInfo,
   LuLeaf,
@@ -24,7 +24,7 @@ const TAG_ICONS = {
   sesame: LuFlower2,
 };
 
-/** Tag ids of a dish in diet → faith → allergen order. Any of the arrays can be null. */
+/** Tag ids of a dish in diet â†’ faith â†’ allergen order. Any of the arrays can be null. */
 function getDietTagIds(source, legend) {
   const ids = [
     ...(source?.diet || []),

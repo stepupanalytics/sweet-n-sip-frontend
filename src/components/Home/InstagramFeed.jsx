@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { Instagram_Handle, Instagram_Url } from "../../utils/constants";
 
 const FEED = [

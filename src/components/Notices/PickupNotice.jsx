@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuCar } from "react-icons/lu";
 
 /** Tells customers who aren't parked at the shop that they must collect their order. */

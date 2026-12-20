@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuClock3 } from "react-icons/lu";
 import { STORE_HOURS } from "../../config/storeHours";
 
@@ -22,8 +22,7 @@ export default function ClosedNotice({ reason = "closed", className = "" }) {
               })}
             </strong>{" "}
             {t("notices.paused_body", {
-              defaultValue:
-                "Online ordering is temporarily paused. Please check back shortly or order at the window.",
+              defaultValue: "Online ordering is temporarily paused. Please check back shortly.",
             })}
           </>
         ) : (

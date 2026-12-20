@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../translations/en";
 import { LuLoaderCircle, LuRefreshCw, LuSearch, LuUtensils } from "react-icons/lu";
 import { lookupOrdersByEmail } from "../services/orderService";
 import { getLookupEmail, saveLookupEmail } from "../services/checkoutService";
@@ -262,7 +262,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                     {lastPolledAt && (
                       <span className="font-semibold text-emerald-900/80">
                         {" "}
-                        ·{" "}
+                        Â·{" "}
                         {lastPolledAt.toLocaleTimeString("en-GB", {
                           timeZone: "Europe/London",
                           hour: "2-digit",
@@ -365,7 +365,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                   className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
                 >
                   <span>
-                    ← {t("trackOrder.backToActiveOrders", { defaultValue: "Back to Your Orders" })}{" "}
+                    â† {t("trackOrder.backToActiveOrders", { defaultValue: "Back to Your Orders" })}{" "}
                     ({orders.length})
                   </span>
                 </button>

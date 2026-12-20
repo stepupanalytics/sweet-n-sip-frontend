@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuSearch, LuMail, LuLoaderCircle, LuCircleAlert } from "react-icons/lu";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

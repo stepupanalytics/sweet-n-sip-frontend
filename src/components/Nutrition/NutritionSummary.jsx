@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuFlame, LuInfo, LuScale } from "react-icons/lu";
 
 /**
@@ -72,7 +72,7 @@ export default function NutritionSummary({
                   key === "calories" ? "text-(--color-highlight)" : "text-(--color-text-main)"
                 }`}
               >
-                {nutrition[key] ?? "—"}
+                {nutrition[key] ?? "â€”"}
                 {unit === "kcal" ? <span className="text-[0.55rem] font-normal"> kcal</span> : unit}
               </span>
             </div>
@@ -88,7 +88,7 @@ export default function NutritionSummary({
               >
                 <span>{label}:</span>
                 <strong className="font-semibold text-(--color-text-main)">
-                  {nutrition[key] ?? "—"}g
+                  {nutrition[key] ?? "â€”"}g
                 </strong>
               </div>
             ))}

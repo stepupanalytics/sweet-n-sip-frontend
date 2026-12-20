@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import {
   Restaurant_Address_Lines,
   Restaurant_Maps_Url,

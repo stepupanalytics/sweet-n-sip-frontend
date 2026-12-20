@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../translations/en";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 import {
@@ -153,7 +153,7 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
           <p className="m-0">
             <strong className="font-semibold">Please stay on this page:</strong>{" "}
             Your bank may take a few seconds to confirm the payment. Don&apos;t refresh, close this
-            tab, or press Pay again — you&apos;ll only be charged once.
+            tab, or press Pay again â€” you&apos;ll only be charged once.
           </p>
         </div>
       ) : (

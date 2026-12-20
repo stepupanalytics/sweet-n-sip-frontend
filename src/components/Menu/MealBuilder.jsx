@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuCheck, LuCircleAlert, LuShoppingCart } from "react-icons/lu";
 import NutritionSummary from "../Nutrition/NutritionSummary";
 import DietTagChips from "./DietTagChips";
@@ -106,14 +106,14 @@ function ExtraChip({ extra, selected, disabled, note, onToggle }) {
       <span className={selected ? "text-(--color-background)/80" : "text-(--color-text-main)/55"}>
         +{formatPrice(extra.price)}
       </span>
-      {note && <span className="font-medium italic">· {note}</span>}
+      {note && <span className="font-medium italic">Â· {note}</span>}
     </button>
   );
 }
 
 /**
  * "Build your own", driven entirely by `menu.meal_builder`:
- * base → main → pita type / bowl filling → optional extras → one cart line with a `build`.
+ * base â†’ main â†’ pita type / bowl filling â†’ optional extras â†’ one cart line with a `build`.
  * @param {{
  *   menu: object,
  *   dietTagLegend?: object | null,
@@ -443,7 +443,7 @@ export default function MealBuilder({ menu, dietTagLegend = null, cartItems, onA
               </p>
               {summaryParts.length > 0 && (
                 <p className="m-0 mt-0.5 text-xs font-medium text-(--color-text-main)/60">
-                  {summaryParts.join(" · ")}
+                  {summaryParts.join(" Â· ")}
                 </p>
               )}
             </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../translations/en";
 import {
   LuCircleAlert,
   LuArrowRight,
@@ -379,7 +379,7 @@ export default function CheckoutPage({ navigateToSection }) {
                   <p className="m-0">
                     <strong className="font-semibold">Hold tight:</strong>{" "}
                     We&apos;re reserving your items and setting up secure payment. This can take a
-                    few seconds — please don&apos;t refresh or press back.
+                    few seconds â€” please don&apos;t refresh or press back.
                   </p>
                 </div>
               )}

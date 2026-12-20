@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../translations/en";
 import { LuMenu, LuShoppingBag, LuX } from "react-icons/lu";
 import { useCart } from "../../context/CartContext";
 import { Restaurant_Name } from "../../utils/constants";
