@@ -70,7 +70,7 @@ export default function Footer({ onOpenCookieSettings }) {
             >
               StepUp Analytics
             </a>{" "}
-            Â© {year}, all rights reserved
+            © {year}, all rights reserved
           </p>
         </div>
       </div>

@@ -185,7 +185,7 @@ export default function PaymentDetailsCard({ cart, checkoutSession, onEditDetail
                   {t("paymentStep.total", { defaultValue: "Total to Pay" })}
                 </span>
                 <span className="block text-[0.7rem] text-(--color-text-main)/55">
-                  {t("checkout.vatIncluded", { defaultValue: "VAT included Â· Free pickup" })}
+                  {t("checkout.vatIncluded", { defaultValue: "VAT included · Free pickup" })}
                 </span>
               </div>
               <span className="font-mono text-xl font-bold tabular-nums text-(--color-highlight)">

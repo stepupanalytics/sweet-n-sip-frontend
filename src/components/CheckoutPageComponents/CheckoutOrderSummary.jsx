@@ -199,7 +199,7 @@ export default function CheckoutOrderSummary({
               <p className="m-0">
                 <strong className="font-semibold">Hold tight:</strong>{" "}
                 We&apos;re reserving your items and setting up secure payment. This can take a few
-                seconds â€” please don&apos;t refresh or press back.
+                seconds — please don&apos;t refresh or press back.
               </p>
             </div>
           ) : (
@@ -207,7 +207,7 @@ export default function CheckoutOrderSummary({
               <LuShieldCheck className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)/70" />
               <span>
                 {t("checkout.priceDisclaimer", {
-                  defaultValue: "No charge yet â€” you'll review and pay on the next step.",
+                  defaultValue: "No charge yet — you'll review and pay on the next step.",
                 })}
               </span>
             </p>

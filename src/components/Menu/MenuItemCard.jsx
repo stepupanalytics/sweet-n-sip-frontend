@@ -125,7 +125,7 @@ export default function MenuItemCard({ item, onAddToCart }) {
                   <span>{sku.title}</span>
                   {sku.stock_label && (
                     <span className={`font-semibold no-underline ${selected ? "text-white/85" : "text-muted"}`}>
-                      Â· {sku.stock_label}
+                      · {sku.stock_label}
                     </span>
                   )}
                 </button>

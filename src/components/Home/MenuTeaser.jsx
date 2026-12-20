@@ -25,7 +25,7 @@ function cheapestByCategory(menu) {
 
 export default function MenuTeaser() {
   const { t } = useTranslation();
-  // "From Â£x" lines appear once the menu has loaded; without it the tiles show no price
+  // "From £x" lines appear once the menu has loaded; without it the tiles show no price
   const [fromPrices, setFromPrices] = useState({});
 
   useEffect(() => {

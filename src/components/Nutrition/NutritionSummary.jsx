@@ -72,7 +72,7 @@ export default function NutritionSummary({
                   key === "calories" ? "text-(--color-highlight)" : "text-(--color-text-main)"
                 }`}
               >
-                {nutrition[key] ?? "â€”"}
+                {nutrition[key] ?? "—"}
                 {unit === "kcal" ? <span className="text-[0.55rem] font-normal"> kcal</span> : unit}
               </span>
             </div>
@@ -88,7 +88,7 @@ export default function NutritionSummary({
               >
                 <span>{label}:</span>
                 <strong className="font-semibold text-(--color-text-main)">
-                  {nutrition[key] ?? "â€”"}g
+                  {nutrition[key] ?? "—"}g
                 </strong>
               </div>
             ))}

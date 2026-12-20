@@ -10,7 +10,7 @@ export default function PaymentHeader({
 
   let icon = <LuCreditCard className="h-5 w-5 sm:h-6 sm:w-6" />;
   let iconBg = "bg-(--color-highlight)/10 text-(--color-highlight)";
-  let badgeText = t("paymentStep.badgePayable", { defaultValue: "Step 2 of 2 Â· Payment" });
+  let badgeText = t("paymentStep.badgePayable", { defaultValue: "Step 2 of 2 · Payment" });
   let badgeColor =
     "border-(--color-highlight)/20 bg-(--color-highlight)/8 text-(--color-highlight)";
   let title = isStripe

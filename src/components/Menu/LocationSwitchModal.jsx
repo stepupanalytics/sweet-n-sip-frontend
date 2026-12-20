@@ -100,7 +100,7 @@ export default function LocationSwitchModal({
         <div className="mt-4 flex items-center justify-center gap-2 rounded-xl border border-(--color-highlight)/12 bg-(--color-component-background)/40 px-3 py-2 text-xs font-semibold text-(--color-text-main)">
           <LuMapPin className="h-3.5 w-3.5 text-(--color-highlight)" />
           <span className="line-through opacity-70">{currentName}</span>
-          <span className="text-(--color-highlight)">âž”</span>
+          <span className="text-(--color-highlight)">➔</span>
           <span className="font-bold text-(--color-highlight)">{targetName}</span>
         </div>
 

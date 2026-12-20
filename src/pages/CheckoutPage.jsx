@@ -379,7 +379,7 @@ export default function CheckoutPage({ navigateToSection }) {
                   <p className="m-0">
                     <strong className="font-semibold">Hold tight:</strong>{" "}
                     We&apos;re reserving your items and setting up secure payment. This can take a
-                    few seconds â€” please don&apos;t refresh or press back.
+                    few seconds — please don&apos;t refresh or press back.
                   </p>
                 </div>
               )}

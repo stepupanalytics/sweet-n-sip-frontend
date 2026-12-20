@@ -262,7 +262,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                     {lastPolledAt && (
                       <span className="font-semibold text-emerald-900/80">
                         {" "}
-                        Â·{" "}
+                        ·{" "}
                         {lastPolledAt.toLocaleTimeString("en-GB", {
                           timeZone: "Europe/London",
                           hour: "2-digit",
@@ -365,7 +365,7 @@ export default function TrackOrderPage({ navigateToSection }) {
                   className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-(--color-highlight) transition hover:underline sm:text-sm"
                 >
                   <span>
-                    â† {t("trackOrder.backToActiveOrders", { defaultValue: "Back to Your Orders" })}{" "}
+                    ← {t("trackOrder.backToActiveOrders", { defaultValue: "Back to Your Orders" })}{" "}
                     ({orders.length})
                   </span>
                 </button>

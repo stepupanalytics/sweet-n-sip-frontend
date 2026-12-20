@@ -153,7 +153,7 @@ function StripePaymentForm({ totalAmount, isExpired, onCompleteCart, onError }) 
           <p className="m-0">
             <strong className="font-semibold">Please stay on this page:</strong>{" "}
             Your bank may take a few seconds to confirm the payment. Don&apos;t refresh, close this
-            tab, or press Pay again â€” you&apos;ll only be charged once.
+            tab, or press Pay again — you&apos;ll only be charged once.
           </p>
         </div>
       ) : (

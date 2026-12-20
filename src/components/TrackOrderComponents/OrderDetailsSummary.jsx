@@ -59,7 +59,7 @@ export default function OrderDetailsSummary({ order }) {
           </span>
           <p className="m-0 mt-1 flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-(--color-text-main)">
             <LuClock3 className="h-3.5 w-3.5 shrink-0 text-(--color-highlight)" />
-            <span className="truncate">{placedAtLabel || "â€”"}</span>
+            <span className="truncate">{placedAtLabel || "—"}</span>
           </p>
         </div>
 
@@ -118,7 +118,7 @@ export default function OrderDetailsSummary({ order }) {
                     <strong className="font-bold text-(--color-highlight)">{item.quantity}x</strong>{" "}
                     <span className="font-medium text-(--color-text-main)">{item.title}</span>
                     {item.variant_title && (
-                      <span className="text-(--color-text-main)/60"> Â· {item.variant_title}</span>
+                      <span className="text-(--color-text-main)/60"> · {item.variant_title}</span>
                     )}
                   </span>
                   <span className="shrink-0 font-mono text-xs sm:text-sm font-semibold tabular-nums text-(--color-text-main)">

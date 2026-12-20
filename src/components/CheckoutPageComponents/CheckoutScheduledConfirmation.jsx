@@ -122,7 +122,7 @@ export default function CheckoutScheduledConfirmation({
                 })}
               </span>
               <p className="m-0 mt-0.5 sm:mt-1 font-semibold text-(--color-text-main)">
-                {order.customer_name || formData.name} â€¢ {order.customer_phone || formData.phone}
+                {order.customer_name || formData.name} • {order.customer_phone || formData.phone}
               </p>
               {isDelivery && (
                 <p className="m-0 mt-0.5 text-xs text-(--color-text-main)/75">
