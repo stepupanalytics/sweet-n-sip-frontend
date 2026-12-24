@@ -2,12 +2,24 @@ import { useTranslation } from "../../translations/en";
 import { LuStore, LuUser, LuPhone, LuMail, LuCar, LuPencil } from "react-icons/lu";
 import { formatMoney } from "../../utils/slotHelper";
 import { Restaurant_Name } from "../../utils/constants";
+import { groupCartLinesWithAddons } from "../../utils/cartLine";
 
+/**
+ * The lines to show, each with its add-ons under it: from Medusa's cart, where each add-on is a
+ * line of its own, or else from the bag saved at checkout.
+ */
 function getItems(cart, fallbackItems) {
   if (Array.isArray(cart?.items) && cart.items.length > 0) {
-    return cart.items;
+    return groupCartLinesWithAddons(cart.items);
   }
-  return Array.isArray(fallbackItems) ? fallbackItems : [];
+  return (Array.isArray(fallbackItems) ? fallbackItems : []).map(item => ({
+    id: item.line_key,
+    title: item.title,
+    variant_title: null,
+    quantity: Number(item.quantity) || 1,
+    total: (Number(item.unit_price) || 0) * (Number(item.quantity) || 1),
+    addons: (item.addons || []).map(addon => ({ title: addon.title, quantity: item.quantity })),
+  }));
 }
 
 export default function PaymentDetailsCard({ cart, checkoutSession, onEditDetails }) {
@@ -150,16 +162,11 @@ export default function PaymentDetailsCard({ cart, checkoutSession, onEditDetail
 
             <ul className="m-0 mt-2.5 max-h-52 list-none space-y-2 overflow-y-auto p-0 pr-1 [scrollbar-width:thin]">
               {items.map((item, idx) => {
-                const qty = Number(item.quantity) || 1;
-                const unitPrice = Number(item.unit_price) || 0;
-                const itemTotal =
-                  item.total !== undefined && item.total !== null
-                    ? Number(item.total)
-                    : unitPrice * qty;
-                const label =
-                  item.variant_title && item.variant_title !== item.title
-                    ? `${item.title} (${item.variant_title})`
-                    : item.title || item.product_title || "Item";
+                const qty = item.quantity;
+                const itemTotal = item.total;
+                const label = item.variant_title
+                  ? `${item.title} (${item.variant_title})`
+                  : item.title;
 
                 return (
                   <li
@@ -169,6 +176,17 @@ export default function PaymentDetailsCard({ cart, checkoutSession, onEditDetail
                     <span className="min-w-0 flex-1 wrap-break-word text-(--color-text-main)">
                       <strong className="font-bold text-(--color-highlight)">{qty}x</strong>{" "}
                       <span className="font-medium">{label}</span>
+                      {item.addons.length > 0 && (
+                        <span className="block text-xs font-medium text-(--color-text-main)/55">
+                          {item.addons
+                            .map(addon =>
+                              addon.quantity !== qty
+                                ? `+\u00a0${addon.title} ×${addon.quantity}`
+                                : `+\u00a0${addon.title}`
+                            )
+                            .join(" · ")}
+                        </span>
+                      )}
                     </span>
                     <span className="shrink-0 font-mono text-xs sm:text-sm font-semibold tabular-nums text-(--color-text-main)">
                       {formatMoney(itemTotal)}

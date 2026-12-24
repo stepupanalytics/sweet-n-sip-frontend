@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "../../translations/en";
 import { LuClock3, LuUser, LuMail, LuCopy, LuCheck, LuStore } from "react-icons/lu";
 import { formatMoney } from "../../utils/slotHelper";
-import { formatUkDateTime } from "../../types/order";
+import { formatUkDateTime, getAddonLabels, getItemTotalWithAddons } from "../../types/order";
 
 export default function OrderDetailsSummary({ order }) {
   const { t } = useTranslation();
@@ -108,7 +108,8 @@ export default function OrderDetailsSummary({ order }) {
 
           <ul className="m-0 mt-2 max-h-44 list-none space-y-1.5 overflow-y-auto p-0 pr-1 [scrollbar-width:thin]">
             {items.map((item, idx) => {
-              const lineTotal = item.line_total ?? (item.unit_price || 0) * (item.quantity || 1);
+              const lineTotal = getItemTotalWithAddons(item);
+              const addonLabels = getAddonLabels(item);
               return (
                 <li
                   key={`${item.title}-${item.variant_title ?? "default"}-${idx}`}
@@ -119,6 +120,11 @@ export default function OrderDetailsSummary({ order }) {
                     <span className="font-medium text-(--color-text-main)">{item.title}</span>
                     {item.variant_title && (
                       <span className="text-(--color-text-main)/60"> · {item.variant_title}</span>
+                    )}
+                    {addonLabels.length > 0 && (
+                      <span className="block truncate text-xs text-(--color-text-main)/55">
+                        {addonLabels.join(" · ")}
+                      </span>
                     )}
                   </span>
                   <span className="shrink-0 font-mono text-xs sm:text-sm font-semibold tabular-nums text-(--color-text-main)">

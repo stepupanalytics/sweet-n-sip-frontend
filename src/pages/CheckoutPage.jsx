@@ -22,8 +22,10 @@ import CheckoutOrderSummary from "../components/CheckoutPageComponents/CheckoutO
 import CheckoutEmptyCart from "../components/CheckoutPageComponents/CheckoutEmptyCart";
 import ClosedNotice from "../components/Notices/ClosedNotice";
 import PickupNotice from "../components/Notices/PickupNotice";
+import RemovedAddonsNotice from "../components/Notices/RemovedAddonsNotice";
 import { useStoreStatus } from "../hooks/useStoreStatus";
 import { apiErrorMessage } from "../utils/apiErrorMessage";
+import { MAX_PER_SKU, normalizeAddonIds } from "../utils/cartLine";
 
 const PHONE_CHARACTERS = /^[\d\s()+-]+$/;
 
@@ -179,27 +181,47 @@ export default function CheckoutPage({ navigateToSection }) {
       return;
     }
 
+    // A line is one SKU with one set of add-ons. Lines that match (same SKU, same add-ons in any
+    // order) are merged, since checkout refuses them; a SKU can have 20 at most across its lines.
+    const byLine = new Map();
+    const perVariant = new Map();
+    for (const item of cart.items) {
+      if (!item.variant_id) continue;
+      const addonIds = normalizeAddonIds(item.addon_variant_ids);
+      const key = `${item.variant_id}::${addonIds.join(",")}`;
+      const quantity = Number(item.quantity) || 1;
+      const line = byLine.get(key) || { variant_id: item.variant_id, quantity: 0, addonIds };
+      line.quantity += quantity;
+      byLine.set(key, line);
+      perVariant.set(item.variant_id, (perVariant.get(item.variant_id) || 0) + quantity);
+    }
+    const overLimit = cart.items.find(item => (perVariant.get(item.variant_id) || 0) > MAX_PER_SKU);
+    if (overLimit) {
+      setApiError(
+        t("cart.max_quantity_named", {
+          name: overLimit.title,
+          max: MAX_PER_SKU,
+          defaultValue:
+            "You can order up to {{max}} of {{name}}, with or without extras. Please lower the quantity.",
+        })
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     setApiError("");
 
     try {
-      // Backend CheckoutSchema requires unique variant_id lines (max 20 per line).
-      const byVariant = new Map();
-      for (const item of cart.items) {
-        if (!item.variant_id) continue;
-        const prev = byVariant.get(item.variant_id) || 0;
-        byVariant.set(item.variant_id, prev + (Number(item.quantity) || 1));
-      }
-
       const payload = {
         name: formData.name.trim(),
         email: formData.email.trim().toLowerCase(),
         phone: formData.phone.trim(),
         vehicle_number: formData.vehicle_number.trim().replace(/\s+/g, " ").toUpperCase(),
-        items: Array.from(byVariant.entries()).map(([variant_id, quantity]) => ({
-          variant_id,
-          quantity,
-        })),
+        items: Array.from(byLine.values()).map(({ variant_id, quantity, addonIds }) =>
+          addonIds.length
+            ? { variant_id, quantity, addon_variant_ids: addonIds }
+            : { variant_id, quantity }
+        ),
       };
 
       const response = await submitCheckout(payload);
@@ -317,6 +339,7 @@ export default function CheckoutPage({ navigateToSection }) {
         {!isStoreOpen && (
           <ClosedNotice reason={closedReason ?? "closed"} className="mb-5 sm:mb-6" />
         )}
+        <RemovedAddonsNotice className="mb-5 sm:mb-6" />
 
         {/* Global Server / Validation Alert */}
         {apiError && (

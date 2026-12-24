@@ -155,6 +155,12 @@ export function resolveBuild(menu, build) {
 /** Guest-facing text for a conflict returned by `getExtraConflict`. */
 export function formatExtraConflict(t, conflict) {
   if (!conflict) return "";
+  if (conflict.kind === "max_quantity") {
+    return t("cart.max_quantity", {
+      max: 20,
+      defaultValue: "You can order up to {{max}} of each item, with or without extras.",
+    });
+  }
   const params = { extra: conflict.extraName, dish: conflict.dishTitle };
   return conflict.kind === "extra_in_build"
     ? t("cart.extra_in_build", {
