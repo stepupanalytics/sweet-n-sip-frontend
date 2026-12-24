@@ -73,6 +73,7 @@ export function useMenu() {
   return {
     menu,
     categories: menu?.categories || [],
+    addons: menu?.addons || [],
     mealBuilder: menu?.meal_builder || null,
     dietTagLegend: menu?.diet_tag_legend || null,
     menuInfo: menu?.info || null,

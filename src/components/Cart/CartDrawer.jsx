@@ -19,15 +19,17 @@ import { getCartLineKey, hasBuildExtras } from "../../utils/cartLine";
 import LineSelections from "./LineSelections";
 import NutritionSummary from "../Nutrition/NutritionSummary";
 import ClosedNotice from "../Notices/ClosedNotice";
+import RemovedAddonsNotice from "../Notices/RemovedAddonsNotice";
 import { useStoreStatus } from "../../hooks/useStoreStatus";
 
 // ── Quantity stepper ───────────────────────────────────────────────────────
 
 function QuantityStepper({ item, isUnavailable = false }) {
-  const { updateQuantity, removeFromCart } = useCart();
+  const { updateQuantity, removeFromCart, canIncrease } = useCart();
+  const atMax = !canIncrease(getCartLineKey(item));
 
   function change(delta) {
-    if (delta > 0 && isUnavailable) return;
+    if (delta > 0 && (isUnavailable || atMax)) return;
     const newQty = item.quantity + delta;
     const lineKey = getCartLineKey(item);
     if (newQty <= 0) {
@@ -59,7 +61,8 @@ function QuantityStepper({ item, isUnavailable = false }) {
       <button
         id={`cart-increase-${stepperId}`}
         aria-label="Increase quantity"
-        disabled={isUnavailable}
+        disabled={isUnavailable || atMax}
+        title={atMax ? "You can order up to 20 of each item, with or without extras." : undefined}
         onClick={() => change(1)}
         className="flex h-8 w-8 cursor-pointer items-center justify-center text-(--color-highlight) transition hover:bg-(--color-highlight)/10 disabled:cursor-not-allowed disabled:opacity-40"
       >
@@ -223,6 +226,8 @@ export default function CartDrawer() {
             </button>
           </div>
         )}
+
+        <RemovedAddonsNotice className="mx-4 mt-3" />
 
         {/* Body — item list or empty state */}
         <div data-lenis-prevent className="flex-1 overflow-y-auto">

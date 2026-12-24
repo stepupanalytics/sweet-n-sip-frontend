@@ -90,8 +90,10 @@ export function getLookupEmail() {
  *   email: string,
  *   phone: string,
  *   vehicle_number: string,
- *   items: Array<{ variant_id: string, quantity: number }>
+ *   items: Array<{ variant_id: string, quantity: number, addon_variant_ids?: string[] }>
  * }} payload
+ * A line is one SKU with one set of add-ons (`addon_variant_ids`, from the menu's `addons`).
+ * The same SKU can be on several lines only with different add-ons, and 20 at most across them.
  * @returns {Promise<{ cart_id: string, client_secret: string | null, payment_window_ends_at: string }>}
  */
 export async function submitCheckout(payload) {

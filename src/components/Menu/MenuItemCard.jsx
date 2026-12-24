@@ -9,12 +9,17 @@ import MenuItemImage from "./MenuItemImage";
  * One menu item as a row: photo, name, short label, description, price and an add button.
  * An item with several SKUs (a milkshake's flavours) shows a picker: the description follows the
  * chosen SKU, and the add button adds it. Stock labels come from the API ready to show.
+ *
+ * An item that can have extras (`hasExtras`) doesn't add straight away: the add button opens the
+ * item sheet, where the guest picks the flavour and extras. Its card shows no flavour picker.
  * @param {{
  *   item: import("../../services/menuService").MenuItem,
+ *   hasExtras?: boolean,
  *   onAddToCart?: (item: object, sku: object) => { ok: boolean, conflict?: object },
+ *   onOpenOptions?: (item: object, trigger: HTMLElement, onAdded: () => void) => void,
  * }} props
  */
-export default function MenuItemCard({ item, onAddToCart }) {
+export default function MenuItemCard({ item, hasExtras = false, onAddToCart, onOpenOptions }) {
   const { t } = useTranslation();
   const skus = item.skus || [];
   const hasChoices = skus.length > 1;
@@ -35,22 +40,35 @@ export default function MenuItemCard({ item, onAddToCart }) {
     return () => pending.forEach(clearTimeout);
   }, []);
 
-  function handleAdd() {
+  function showAdded() {
+    setAddMessage("");
+    setAdded(true);
+    timers.current.push(setTimeout(() => setAdded(false), 1200));
+  }
+
+  function handleAdd(event) {
     if (!onAddToCart || added || !isAvailable) return;
+    if (hasExtras && onOpenOptions) {
+      onOpenOptions(item, event.currentTarget, showAdded);
+      return;
+    }
     const result = onAddToCart(item, chosen);
     if (result?.ok === false) {
       setAddMessage(formatExtraConflict(t, result.conflict));
       timers.current.push(setTimeout(() => setAddMessage(""), 5000));
       return;
     }
-    setAddMessage("");
-    setAdded(true);
-    timers.current.push(setTimeout(() => setAdded(false), 1200));
+    showAdded();
   }
 
   const displayName = hasChoices && chosen ? `${item.name} (${chosen.title})` : item.name;
   const price = chosen?.price ?? item.price;
-  const description = chosen?.description ?? item.description;
+  // On a sheet item the flavour is picked in the sheet, so the card prices from the cheapest
+  const sheetPrices = skus.filter(sku => sku.available).map(sku => Number(sku.price));
+  const fromPrice = sheetPrices.length ? Math.min(...sheetPrices) : price;
+  const showFrom = hasExtras && hasChoices && new Set(sheetPrices).size > 1;
+  const description =
+    hasExtras && hasChoices ? item.description : (chosen?.description ?? item.description);
 
   return (
     <article
@@ -75,7 +93,11 @@ export default function MenuItemCard({ item, onAddToCart }) {
         <span className="flex items-baseline gap-2">
           <span className="text-base font-extrabold leading-snug text-night">{item.name}</span>
           <span aria-hidden="true" className="leader" />
-          <span className="shrink-0 text-base font-black tabular-nums text-cabin">{formatPrice(price)}</span>
+          <span className="shrink-0 text-base font-black tabular-nums text-cabin">
+            {showFrom
+              ? t("menu.from_price", { price: formatPrice(fromPrice), defaultValue: "from {{price}}" })
+              : formatPrice(hasExtras && hasChoices ? fromPrice : price)}
+          </span>
         </span>
         {item.subtitle && (
           <span className="mt-0.5 block text-sm font-bold leading-snug text-cabin-dark">{item.subtitle}</span>
@@ -99,7 +121,23 @@ export default function MenuItemCard({ item, onAddToCart }) {
           </p>
         )}
 
-        {hasChoices && (
+        {hasExtras && isAvailable && (
+          <p className="m-0 mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
+            {hasChoices && (
+              <span className="rounded-full bg-cabin/8 px-2 py-0.5 text-cabin">
+                {t("menu.choices_count", {
+                  count: skus.filter(sku => sku.available).length,
+                  defaultValue: "{{count}} flavours",
+                })}
+              </span>
+            )}
+            <span className="rounded-full bg-yolk/35 px-2 py-0.5 text-night">
+              {t("menu.extras_available", { defaultValue: "+ Extras available" })}
+            </span>
+          </p>
+        )}
+
+        {hasChoices && !hasExtras && (
           <div
             role="radiogroup"
             aria-label={t("menu.choose_option", { defaultValue: "Choose one for {{name}}", name: item.name })}
@@ -148,7 +186,12 @@ export default function MenuItemCard({ item, onAddToCart }) {
           type="button"
           disabled={added}
           onClick={handleAdd}
-          aria-label={t("cart.add_named", { defaultValue: "Add {{name}} to bag", name: displayName })}
+          aria-haspopup={hasExtras ? "dialog" : undefined}
+          aria-label={
+            hasExtras
+              ? t("menu.choose_named", { defaultValue: "Choose options for {{name}}", name: item.name })
+              : t("cart.add_named", { defaultValue: "Add {{name}} to bag", name: displayName })
+          }
           className={`mt-0.5 grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-full text-night shadow-[0_2px_0_var(--color-sns-pill-dark)] transition-colors disabled:cursor-default ${
             added ? "bg-yolk" : "bg-pill"
           }`}

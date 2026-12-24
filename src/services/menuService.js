@@ -19,6 +19,16 @@ import apiClient from "./apiClient.js";
  * @property {StockStatus} stock_status
  * @property {string|null} stock_label - Ready to show, e.g. "Limited stock"
  * @property {boolean} available - false when out of stock
+ * @property {boolean} addons_available - true when the guest can have add-ons on this SKU
+ */
+
+/**
+ * An extra a guest can have on a SKU, such as Strawberry. Listed once for the whole menu.
+ * @typedef {Object} MenuAddon
+ * @property {string} variant_id - Send this in addon_variant_ids at checkout
+ * @property {string} title - e.g. "Strawberry"
+ * @property {number} price - Pounds, for one item
+ * @property {string} currency_code - "gbp"
  */
 
 /**
@@ -63,6 +73,16 @@ function toSku(sku) {
     stock_status: sku.stock_status,
     stock_label: sku.stock_label ?? null,
     available: isInStock(sku.stock_status),
+    addons_available: sku.addons_available === true,
+  };
+}
+
+function toAddon(addon) {
+  return {
+    variant_id: addon.variant_id,
+    title: addon.title,
+    price: Number(addon.price?.amount),
+    currency_code: addon.price?.currency_code ?? "gbp",
   };
 }
 
@@ -99,7 +119,8 @@ function toItem(item, category) {
 /**
  * Turns a GET /store/menu response into what the menu page renders. The API's order is the
  * display order, so nothing is re-sorted. Items without a SKU are left out.
- * @returns {{ categories: MenuCategory[], info: null, diet_tag_legend: null, meal_builder: null }}
+ * Add-ons come back A–Z by title, already filtered to the ones staff have switched on.
+ * @returns {{ categories: MenuCategory[], addons: MenuAddon[], info: null, diet_tag_legend: null, meal_builder: null }}
  */
 export function normalizeMenu(data) {
   const categories = (data?.categories ?? [])
@@ -114,11 +135,15 @@ export function normalizeMenu(data) {
     }))
     .filter(category => category.items.length > 0);
 
-  return { categories, info: null, diet_tag_legend: null, meal_builder: null };
+  const addons = (data?.addons ?? [])
+    .map(toAddon)
+    .filter(addon => addon.variant_id && Number.isFinite(addon.price));
+
+  return { categories, addons, info: null, diet_tag_legend: null, meal_builder: null };
 }
 
 /**
- * The whole menu: categories, items, SKUs, prices and today's stock status.
+ * The whole menu: categories, items, SKUs, prices, today's stock status and add-ons.
  * Endpoint: GET /store/menu (no query parameters; the publishable key picks the shop)
  * @returns {Promise<ReturnType<typeof normalizeMenu>>}
  */

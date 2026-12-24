@@ -28,6 +28,12 @@ export function apiErrorMessage(err, t, fallback) {
       defaultValue: "Online ordering is temporarily paused. Please check back shortly.",
     })}`;
   }
+  if (err?.code === "addons_unavailable" || err?.data?.code === "addons_unavailable") {
+    return t("checkout.addonsUnavailable", {
+      defaultValue:
+        "Some extras in your bag are no longer available. Please check your bag and try again. If nothing has changed, try again in a minute.",
+    });
+  }
   if (err?.code === "insufficient_inventory" || err?.data?.code === "insufficient_inventory") {
     return t("checkout.insufficientInventory", {
       defaultValue: "One or more items in your bag just sold out. Please review your bag and try again.",

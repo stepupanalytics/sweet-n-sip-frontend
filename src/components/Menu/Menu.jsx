@@ -6,6 +6,7 @@ import { useCart } from "../../context/CartContext";
 import { formatCategoryName, isBuildCategory } from "../../utils/mealBuilder";
 import MenuItemCard from "./MenuItemCard";
 import MealBuilder from "./MealBuilder";
+import ItemOptionsSheet from "./ItemOptionsSheet";
 import MenuSkeleton, { MenuChipsSkeleton } from "./MenuSkeleton";
 
 export default function Menu() {
@@ -13,6 +14,7 @@ export default function Menu() {
   const {
     menu,
     categories,
+    addons,
     mealBuilder,
     dietTagLegend,
     menuInfo,
@@ -27,8 +29,9 @@ export default function Menu() {
     return addToCart(line);
   }
 
-  // Single items: never carry a build. `sku` is the chosen SKU (the item's only one, or a flavour).
-  function handleAddToCart(item, sku) {
+  // Single items: never carry a build. `sku` is the chosen SKU (the item's only one, or a flavour),
+  // `pickedAddons` the add-ons ticked for it. The cart adds their prices to the SKU's.
+  function handleAddToCart(item, sku, pickedAddons = [], quantity = 1) {
     const chosen = sku || item.skus?.[0];
     const hasChoices = (item.skus?.length || 0) > 1;
     return addLine({
@@ -37,9 +40,28 @@ export default function Menu() {
       handle: chosen?.sku || item.handle,
       title: hasChoices && chosen ? `${item.name} (${chosen.title})` : item.name,
       unit_price: Number(chosen?.price ?? item.price),
+      addons: chosen?.addons_available ? pickedAddons : [],
+      quantity,
       nutrition: item.nutrition,
       total_grams: item.total_grams,
     });
+  }
+
+  // An item opens the item sheet when any of its flavours can have extras and some are on
+  const itemHasExtras = item =>
+    addons.length > 0 && (item.skus || []).some(sku => sku.addons_available);
+
+  // The item sheet: { item, trigger, onAdded } while open
+  const [sheet, setSheet] = useState(null);
+  const openSheet = useCallback((item, trigger, onAdded) => {
+    setSheet({ item, trigger, onAdded });
+  }, []);
+  function closeSheet(added) {
+    const current = sheet;
+    setSheet(null);
+    if (added) current?.onAdded?.();
+    // Back to the button that opened it, for keyboard users
+    current?.trigger?.focus?.({ preventScroll: true });
   }
 
   const sections = useMemo(
@@ -180,7 +202,9 @@ export default function Menu() {
               <MenuItemCard
                 key={`${cat.id}:${item.id}`}
                 item={item}
+                hasExtras={itemHasExtras(item)}
                 onAddToCart={handleAddToCart}
+                onOpenOptions={openSheet}
               />
             ))}
           </div>
@@ -271,6 +295,15 @@ export default function Menu() {
         </div>
       </section>
 
+      {sheet && (
+        <ItemOptionsSheet
+          key={sheet.item.id}
+          item={sheet.item}
+          addons={addons}
+          onAdd={(sku, picked, quantity) => handleAddToCart(sheet.item, sku, picked, quantity)}
+          onClose={closeSheet}
+        />
+      )}
     </>
   );
 }
